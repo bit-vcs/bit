@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 bit contributors
+name: Publish npm package
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the package to npm
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install MoonBit CLI
+        uses: ./.github/actions/setup-moonbit
+
+      - name: Install pkfire
+        uses: mizchi/pkfire@v0.12.1
+        with:
+          version: 0.12.1
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+
+      - name: Build and test the npm package
+        run: |
+          pkf run --no-cache build-npm test-js-build
+          node src/cmd/wasip1/smoke.mjs
+
+      - name: Pack the npm package
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          npm pack ./npm --pack-destination "$RUNNER_TEMP/npm-package"
+
+      - name: Upload the npm tarball
+        uses: actions/upload-artifact@v5
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/*.tgz
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+
+      - name: Download the npm tarball
+        uses: actions/download-artifact@v5
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package
+
+      - name: Publish to npm with OIDC
+        run: npm publish "$RUNNER_TEMP/npm-package/"*.tgz

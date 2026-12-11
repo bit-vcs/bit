@@ -137,6 +137,8 @@ options(
     "history_reword_wbtest.mbt": [ "js" ],
     "js_exports_wbtest.mbt": [ "js" ],
     "last_modified_wbtest.mbt": [ "js" ],
+    "profile.mbt": [ "native", "llvm", "js", "wasm-gc" ],
+    "profile_wasm.mbt": [ "wasm" ],
     "js_host_bridge.mbt": [ "js" ],
     "js_transport_bridge.mbt": [ "js" ],
   },

@@ -1,0 +1,26 @@
+import {
+  "mizchi/bit_config" @config,
+  "mizchi/bit_core" @core,
+  "mizchi/bit_io" @io,
+  "mizchi/bit_lib" @git,
+  "mizchi/bit_object" @object,
+  "mizchi/bit_pack" @pack,
+  "mizchi/bit_repo" @repo,
+  "mizchi/bit_types" @types,
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "peter-jerry-ye/wasi",
+  "peter-jerry-ye/wasi/async" @wasi_async,
+  "peter-jerry-ye/wasi/fs",
+  "peter-jerry-ye/wasi/sync_io",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "wasm"
+
+options(
+  link: { "wasm": { "export-memory-name": "memory" } },
+)

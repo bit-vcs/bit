@@ -117,6 +117,7 @@ pub fn zlib_decompress_at(
             OutputLimitExceeded(limit~, observed~)
           Cancelled => Cancelled
           InvalidArgument => InvalidArgument
+          @flate.InflateErrorKind::.. => InvalidDeflate
         },
         msg,
       )

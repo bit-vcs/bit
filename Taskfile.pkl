@@ -119,10 +119,27 @@ local syncNpmBitMjs: Task = new {
   outputs { "npm/bit.mjs" }
 }
 
+local syncNpmBitWasm: Task = new {
+  name = "sync-npm-bit-wasm"
+  description = "Build and stage the WASI CLI for npm"
+  cmd = "src/cmd/wasip1/build.sh && cp _build/bit.wasm npm/bit.wasm"
+  inputs {
+    for (source in moonbitSources) {
+      source
+    }
+    "src/cmd/wasip1/*.mbt"
+    "src/cmd/wasip1/moon.*"
+    "src/cmd/wasip1/build.sh"
+    "src/cmd/wasip1/*.patch"
+    "flake.lock"
+  }
+  outputs { "npm/bit.wasm" }
+}
+
 local buildNpm: Task = new {
   name = "build-npm"
-  description = "Build the JS lib + CLI and stage them into npm/ for publish"
-  deps { syncNpmLibRaw; syncNpmBitMjs }
+  description = "Build and stage the JS library, JS CLI, and WASI CLI for npm"
+  deps { syncNpmLibRaw; syncNpmBitMjs; syncNpmBitWasm }
 }
 
 local bundleJsLibMinimal: Task = new {
@@ -621,7 +638,7 @@ local releaseCheck: Task = new {
 
 local releaseNpm: Task = new {
   name = "release-npm"
-  description = "Build, validate, and `npm publish` the @mizchi/bit JS package"
+  description = "Build, validate, and publish the @mizchi/bit npm package"
   cmd = #"""
     cd npm && npm publish
     """#
@@ -684,6 +701,7 @@ tasks {
   buildJsCli
   syncNpmLibRaw
   syncNpmBitMjs
+  syncNpmBitWasm
   buildNpm
   bundleJsLibMinimal
   bundleJsLibGitOps

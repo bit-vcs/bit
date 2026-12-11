@@ -6,6 +6,7 @@ This package exposes:
 
 - `bit` CLI
 - a tree-shakable JS library API at `@mizchi/bit`
+- a WASI Preview 1 command at `@mizchi/bit/bit.wasm`
 
 ## Install
 
@@ -28,6 +29,18 @@ Or use the installed binary:
 bit init
 bit status
 ```
+
+## WASI Preview 1
+
+The package includes `bit.wasm` for WASI hosts such as unkernel. Browser
+consumers can fetch it from jsDelivr using a published package version.
+
+```text
+https://cdn.jsdelivr.net/npm/@mizchi/bit@<version>/bit.wasm
+```
+
+Node consumers can resolve the local file with
+`import.meta.resolve("@mizchi/bit/bit.wasm")`.
 
 ## JS Library
 

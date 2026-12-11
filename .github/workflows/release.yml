@@ -64,8 +64,36 @@ jobs:
           name: ${{ matrix.asset }}
           path: ${{ matrix.asset }}
 
+  build-wasip1:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install MoonBit CLI
+        uses: ./.github/actions/setup-moonbit
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Build and test WASI CLI
+        run: |
+          ./src/cmd/wasip1/build.sh
+          node src/cmd/wasip1/smoke.mjs
+
+      - name: Upload WASI artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: bit.wasm
+          path: _build/bit.wasm
+          if-no-files-found: error
+
   release:
-    needs: build
+    needs: [build, build-wasip1]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

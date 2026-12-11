@@ -52,6 +52,7 @@ xxxx
 .bench-baseline
 .local
 npm/bit.mjs
+npm/bit.wasm
 npm/lib.raw.js
 /result
 apps/

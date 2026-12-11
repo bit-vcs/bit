@@ -1,7 +1,7 @@
 {
   "name": "@mizchi/bit",
   "version": "0.50.1",
-  "description": "Pure MoonBit Git implementation (JS target)",
+  "description": "Git implementation in MoonBit with JavaScript and WASI builds",
   "type": "module",
   "sideEffects": false,
   "license": "Apache-2.0",
@@ -16,6 +16,7 @@
     },
     "./bit.js": "./bit.js",
     "./bit.mjs": "./bit.mjs",
+    "./bit.wasm": "./bit.wasm",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -28,6 +29,7 @@
     "bin/",
     "bit.js",
     "bit.mjs",
+    "bit.wasm",
     "lib.js",
     "lib.d.ts",
     "lib.raw.js",

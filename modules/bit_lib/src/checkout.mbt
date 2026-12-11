@@ -104,6 +104,9 @@ pub fn restore_paths(
       smudge_for_checkout(data, attrs, autocrlf, core_eol~)
     }
     fs.write_file(abs_path, output)
+    if entry.mode == 0o120000 {
+      tree_ops_apply_entry_mode(fs, abs_path, entry.mode, o.data)
+    }
     restored[entry.path] = { id: entry.id, mode: entry.mode }
   }
 }

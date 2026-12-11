@@ -16,6 +16,12 @@ curl -fsSL https://raw.githubusercontent.com/mizchi/bit-vcs/main/install.sh | ba
 moon install mizchi/bit
 ```
 
+### WASI Preview 1
+
+GitHub releases include `bit.wasm` and its SHA-256 checksum. See the
+[WASI CLI instructions](src/cmd/wasip1/README.md) for local builds and use
+in unkernel.
+
 ### Nix
 
 The repository is a flake, so no cloning is required:
