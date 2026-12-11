@@ -46,7 +46,8 @@ jobs:
 
       - name: Build and test the npm package
         run: |
-          pkf run --no-cache build-npm test-js-build
+          pkf run --no-cache build-npm
+          pkf run --no-cache test-js-build
           node src/cmd/wasip1/smoke.mjs
 
       - name: Pack the npm package
