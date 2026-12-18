@@ -49,16 +49,6 @@ pub fn update_subdir_base(OsFs, String, String) -> Unit
 // Errors
 
 // Types and methods
-type AiCherryPickCommandOptions
-
-type AiCommitCommandOptions
-
-type AiDiffUnit
-
-type AiMergeCommandOptions
-
-type AiRevertCommandOptions
-
 pub enum AliasResolution {
   Resolved(String, Array[String])
   Shell(String)
@@ -193,8 +183,6 @@ type PushSourceKind
 type PushTargetPlan
 
 type PushUpstreamConfigUpdate
-
-type RebaseAiArgs
 
 type RebaseTodoEntry
 
