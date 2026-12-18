@@ -2174,8 +2174,3 @@ async fn print_rebase_result_with_commit(
     }
   }
 }
-
-///|
-async fn print_rebase_result(result : @bitlib.RebaseResult) -> Unit {
-  print_rebase_result_with_commit(result, None)
-}
