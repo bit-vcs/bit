@@ -1180,6 +1180,7 @@ fn js_finalize_commit(
 }
 
 ///|
+#export_name("init")
 pub fn js_git_init(
   host_id : Int,
   root : String,
@@ -1191,6 +1192,7 @@ pub fn js_git_init(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("add")
 pub fn js_add_paths(
   host_id : Int,
   root : String,
@@ -1211,6 +1213,7 @@ fn js_add_paths_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("status")
 pub fn js_status(host_id : Int, root : String) -> Result[JsStatus, String] {
   js_status_impl(host_id, root).map(JsStatus::from_status)
 }
@@ -1287,6 +1290,7 @@ fn js_status_impl(host_id : Int, root : String) -> Result[Status, String] {
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("statusPorcelain")
 pub fn js_status_porcelain(
   host_id : Int,
   root : String,
@@ -1317,6 +1321,7 @@ pub async fn js_status_text(
 }
 
 ///|
+#export_name("statusText")
 pub fn js_status_text_promise(
   host_id : Int,
   root : String,
@@ -1325,6 +1330,7 @@ pub fn js_status_text_promise(
 }
 
 ///|
+#export_name("commit")
 pub fn js_commit(
   host_id : Int,
   root : String,
@@ -1340,6 +1346,7 @@ pub fn js_commit(
 }
 
 ///|
+#export_name("commitAmend")
 pub fn js_commit_amend(
   host_id : Int,
   root : String,
@@ -1373,6 +1380,7 @@ pub fn js_commit_amend(
 }
 
 ///|
+#export_name("buildCommitPayload")
 pub fn js_build_commit_payload(
   host_id : Int,
   root : String,
@@ -1388,6 +1396,7 @@ pub fn js_build_commit_payload(
 }
 
 ///|
+#export_name("commitSigned")
 pub fn js_commit_signed(
   host_id : Int,
   root : String,
@@ -1406,6 +1415,7 @@ pub fn js_commit_signed(
 }
 
 ///|
+#export_name("commitSignedChecked")
 pub fn js_commit_signed_checked(
   host_id : Int,
   root : String,
@@ -1436,6 +1446,7 @@ pub async fn js_resolve_ssh_ed25519_public_key(
 }
 
 ///|
+#export_name("resolveSshEd25519PublicKey")
 pub fn js_resolve_ssh_ed25519_public_key_promise(
   private_key_pem : String,
   comment : String,
@@ -1456,6 +1467,7 @@ pub async fn js_sign_git_payload_ssh_ed25519(
 }
 
 ///|
+#export_name("signGitPayloadSshEd25519")
 pub fn js_sign_git_payload_ssh_ed25519_promise(
   private_key_pem : String,
   payload : String,
@@ -1477,6 +1489,7 @@ pub async fn js_verify_git_payload_ssh_ed25519(
 }
 
 ///|
+#export_name("verifyGitPayloadSshEd25519")
 pub fn js_verify_git_payload_ssh_ed25519_promise(
   public_key : String,
   payload : String,
@@ -1522,6 +1535,7 @@ pub async fn js_verify_commit_ssh_ed25519(
 }
 
 ///|
+#export_name("verifyCommitSshEd25519")
 pub fn js_verify_commit_ssh_ed25519_promise(
   host_id : Int,
   root : String,
@@ -1535,6 +1549,7 @@ pub fn js_verify_commit_ssh_ed25519_promise(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("log")
 pub fn js_log(
   host_id : Int,
   root : String,
@@ -1568,6 +1583,7 @@ fn js_log_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("logOneline")
 pub fn js_log_oneline(
   host_id : Int,
   root : String,
@@ -1590,6 +1606,7 @@ fn js_log_oneline_impl(
 }
 
 ///|
+#export_name("revParse")
 pub fn js_rev_parse(
   host_id : Int,
   root : String,
@@ -1607,6 +1624,7 @@ pub fn js_rev_parse(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("showRef")
 pub fn js_show_ref(
   host_id : Int,
   root : String,
@@ -1634,6 +1652,7 @@ fn js_show_ref_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("reflog")
 pub fn js_reflog(
   host_id : Int,
   root : String,
@@ -1669,6 +1688,7 @@ fn js_reflog_impl(
 }
 
 ///|
+#export_name("gc")
 pub fn js_gc(host_id : Int, root : String) -> Result[JsGcResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1691,6 +1711,7 @@ pub fn js_gc(host_id : Int, root : String) -> Result[JsGcResult, String] {
 }
 
 ///|
+#export_name("fsck")
 pub fn js_fsck(host_id : Int, root : String) -> Result[JsFsckResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1718,6 +1739,7 @@ pub fn js_fsck(host_id : Int, root : String) -> Result[JsFsckResult, String] {
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("worktreeList")
 pub fn js_worktree_list(
   host_id : Int,
   root : String,
@@ -1752,6 +1774,7 @@ fn js_worktree_list_impl(
 }
 
 ///|
+#export_name("merge")
 pub fn js_merge(
   host_id : Int,
   root : String,
@@ -1778,6 +1801,7 @@ pub fn js_merge(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("mergeBase")
 pub fn js_merge_base(
   host_id : Int,
   root : String,
@@ -1810,6 +1834,7 @@ fn js_merge_base_impl(
 }
 
 ///|
+#export_name("isAncestor")
 pub fn js_merge_base_is_ancestor(
   host_id : Int,
   root : String,
@@ -1827,6 +1852,7 @@ pub fn js_merge_base_is_ancestor(
 }
 
 ///|
+#export_name("checkout")
 pub fn js_checkout(
   host_id : Int,
   root : String,
@@ -1837,6 +1863,7 @@ pub fn js_checkout(
 }
 
 ///|
+#export_name("checkoutB")
 pub fn js_checkout_b(
   host_id : Int,
   root : String,
@@ -1850,6 +1877,7 @@ pub fn js_checkout_b(
 }
 
 ///|
+#export_name("switchBranch")
 pub fn js_switch_branch(
   host_id : Int,
   root : String,
@@ -1865,6 +1893,7 @@ pub fn js_switch_branch(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("restore")
 pub fn js_restore_paths(
   host_id : Int,
   root : String,
@@ -1885,6 +1914,7 @@ fn js_restore_paths_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("branchList")
 pub fn js_branch_list(
   host_id : Int,
   root : String,
@@ -1914,6 +1944,7 @@ fn js_branch_list_impl(
 }
 
 ///|
+#export_name("branchCreate")
 pub fn js_branch_create(
   host_id : Int,
   root : String,
@@ -1924,6 +1955,7 @@ pub fn js_branch_create(
 }
 
 ///|
+#export_name("branchDelete")
 pub fn js_branch_delete(
   host_id : Int,
   root : String,
@@ -1934,6 +1966,7 @@ pub fn js_branch_delete(
 }
 
 ///|
+#export_name("branchRename")
 pub fn js_branch_rename(
   host_id : Int,
   root : String,
@@ -1964,6 +1997,7 @@ pub fn js_branch_rename(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("tagList")
 pub fn js_tag_list(
   host_id : Int,
   root : String,
@@ -1981,6 +2015,7 @@ fn js_tag_list_impl(
 }
 
 ///|
+#export_name("tagDelete")
 pub fn js_tag_delete(
   host_id : Int,
   root : String,
@@ -1991,6 +2026,7 @@ pub fn js_tag_delete(
 }
 
 ///|
+#export_name("tagCreateLightweight")
 pub fn js_tag_create_lightweight(
   host_id : Int,
   root : String,
@@ -2006,6 +2042,7 @@ pub fn js_tag_create_lightweight(
 }
 
 ///|
+#export_name("tagCreateAnnotated")
 pub fn js_tag_create_annotated(
   host_id : Int,
   root : String,
@@ -2033,6 +2070,7 @@ pub fn js_tag_create_annotated(
 }
 
 ///|
+#export_name("rebaseStart")
 pub async fn js_rebase_start(
   host_id : Int,
   root : String,
@@ -2046,6 +2084,7 @@ pub async fn js_rebase_start(
 }
 
 ///|
+#export_name("rebaseStartWithOnto")
 pub async fn js_rebase_start_with_onto(
   host_id : Int,
   root : String,
@@ -2063,6 +2102,7 @@ pub async fn js_rebase_start_with_onto(
 }
 
 ///|
+#export_name("rebaseContinue")
 pub async fn js_rebase_continue(
   host_id : Int,
   root : String,
@@ -2074,6 +2114,7 @@ pub async fn js_rebase_continue(
 }
 
 ///|
+#export_name("rebaseAbort")
 pub async fn js_rebase_abort(
   host_id : Int,
   root : String,
@@ -2085,6 +2126,7 @@ pub async fn js_rebase_abort(
 }
 
 ///|
+#export_name("rebaseSkip")
 pub async fn js_rebase_skip(
   host_id : Int,
   root : String,
@@ -2096,6 +2138,7 @@ pub async fn js_rebase_skip(
 }
 
 ///|
+#export_name("reset")
 pub fn js_reset(
   host_id : Int,
   root : String,
@@ -2110,6 +2153,7 @@ pub fn js_reset(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("stashList")
 pub fn js_stash_list(
   host_id : Int,
   root : String,
@@ -2152,6 +2196,7 @@ pub async fn js_stash_push(
 }
 
 ///|
+#export_name("stashPush")
 pub fn js_stash_push_promise(
   host_id : Int,
   root : String,
@@ -2165,6 +2210,7 @@ pub fn js_stash_push_promise(
 }
 
 ///|
+#export_name("stashApply")
 pub fn js_stash_apply(
   host_id : Int,
   root : String,
@@ -2176,6 +2222,7 @@ pub fn js_stash_apply(
 }
 
 ///|
+#export_name("stashDrop")
 pub fn js_stash_drop(
   host_id : Int,
   root : String,
@@ -2186,6 +2233,7 @@ pub fn js_stash_drop(
 }
 
 ///|
+#export_name("cherryPick")
 pub fn js_cherry_pick(
   host_id : Int,
   root : String,
@@ -2227,6 +2275,7 @@ pub async fn js_diff_worktree(
 }
 
 ///|
+#export_name("diffWorktree")
 pub fn js_diff_worktree_promise(
   host_id : Int,
   root : String,
@@ -2248,6 +2297,7 @@ pub async fn js_diff_worktree_stat(
 }
 
 ///|
+#export_name("diffWorktreeStat")
 pub fn js_diff_worktree_stat_promise(
   host_id : Int,
   root : String,
@@ -2259,6 +2309,7 @@ pub fn js_diff_worktree_stat_promise(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("diffIndex")
 pub fn js_diff_index(
   host_id : Int,
   root : String,
@@ -2277,6 +2328,7 @@ fn js_diff_index_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("diffIndexStat")
 pub fn js_diff_index_stat(
   host_id : Int,
   root : String,
@@ -2295,6 +2347,7 @@ fn js_diff_index_stat_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("listRemotes")
 pub fn js_list_remotes(
   host_id : Int,
   root : String,
@@ -2313,6 +2366,7 @@ fn js_list_remotes_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("listRemotesVerbose")
 pub fn js_list_remotes_verbose(
   host_id : Int,
   root : String,
@@ -2338,6 +2392,7 @@ fn js_list_remotes_verbose_impl(
 }
 
 ///|
+#export_name("getRemoteUrl")
 pub fn js_get_remote_url(
   host_id : Int,
   root : String,
@@ -2350,6 +2405,7 @@ pub fn js_get_remote_url(
 }
 
 ///|
+#export_name("sparseCheckoutInit")
 pub fn js_sparse_checkout_init(
   host_id : Int,
   root : String,
@@ -2361,6 +2417,7 @@ pub fn js_sparse_checkout_init(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("sparseCheckoutSet")
 pub fn js_sparse_checkout_set(
   host_id : Int,
   root : String,
@@ -2381,6 +2438,7 @@ fn js_sparse_checkout_set_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("sparseCheckoutAdd")
 pub fn js_sparse_checkout_add(
   host_id : Int,
   root : String,
@@ -2400,6 +2458,7 @@ fn js_sparse_checkout_add_impl(
 }
 
 ///|
+#export_name("sparseCheckoutDisable")
 pub fn js_sparse_checkout_disable(
   host_id : Int,
   root : String,
@@ -2409,6 +2468,7 @@ pub fn js_sparse_checkout_disable(
 }
 
 ///|
+#export_name("sparseCheckoutReapply")
 pub fn js_sparse_checkout_reapply(
   host_id : Int,
   root : String,
@@ -2418,6 +2478,7 @@ pub fn js_sparse_checkout_reapply(
 }
 
 ///|
+#export_name("sparseCheckoutEnabled")
 pub fn js_sparse_checkout_enabled(
   host_id : Int,
   root : String,
@@ -2429,6 +2490,7 @@ pub fn js_sparse_checkout_enabled(
 }
 
 ///|
+#export_name("sparseCheckoutConeEnabled")
 pub fn js_sparse_checkout_cone_enabled(
   host_id : Int,
   root : String,
@@ -2441,6 +2503,7 @@ pub fn js_sparse_checkout_cone_enabled(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("sparseCheckoutPatterns")
 pub fn js_sparse_checkout_patterns(
   host_id : Int,
   root : String,
@@ -2459,6 +2522,7 @@ fn js_sparse_checkout_patterns_impl(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("sparseCheckoutDisplayPatterns")
 pub fn js_sparse_checkout_display_patterns(
   host_id : Int,
   root : String,
@@ -2845,6 +2909,7 @@ pub async fn js_clone_remote(
 }
 
 ///|
+#export_name("clone")
 pub fn js_clone_remote_promise(
   host_id : Int,
   root : String,
@@ -2951,6 +3016,7 @@ pub async fn js_fetch_remote(
 }
 
 ///|
+#export_name("fetch")
 pub fn js_fetch_remote_promise(
   host_id : Int,
   root : String,
@@ -3038,6 +3104,7 @@ pub async fn js_push_remote(
 }
 
 ///|
+#export_name("push")
 pub fn js_push_remote_promise(
   host_id : Int,
   root : String,
@@ -3053,6 +3120,7 @@ pub fn js_push_remote_promise(
 
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
+#export_name("rm")
 pub fn js_rm_paths(
   host_id : Int,
   root : String,
@@ -3074,6 +3142,7 @@ fn js_rm_paths_impl(
 }
 
 ///|
+#export_name("mv")
 pub fn js_mv_path(
   host_id : Int,
   root : String,
