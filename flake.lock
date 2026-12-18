@@ -76,11 +76,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1794910974,
-        "narHash": "sha256-RgB9LllrNf11RBcRc45TeW2S5cQ9wsOlnzs3/V41QcY=",
+        "lastModified": 1797580482,
+        "narHash": "sha256-wD+SjKllwF5HkSyVtt7t/vs3V9ti9ymwxnkAmdtPRP8=",
         "owner": "moonbit-community",
         "repo": "moonbit-overlay",
-        "rev": "09418527dd588fd56adf1698288f14a152ff91d4",
+        "rev": "49f1b17a1eefdccac85fcd0e68fc2d29eace75b3",
         "type": "github"
       },
       "original": {

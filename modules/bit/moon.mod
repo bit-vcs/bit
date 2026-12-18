@@ -7,7 +7,7 @@ import {
   "mizchi/simd@0.6.1",
   "mizchi/tempfile@0.1.3",
   "mizchi/bitflow@0.4.3",
-  "mizchi/x@0.8.0",
+  "mizchi/x@0.8.1",
   "moonbitlang/regexp@0.3.7",
   "moonbit-community/toml@0.5.1",
   "mizchi/experimental_crypto@0.0.2",

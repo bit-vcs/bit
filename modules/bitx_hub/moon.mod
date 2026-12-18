@@ -12,7 +12,7 @@ import {
   "mizchi/bit_types@0.50.0",
   "mizchi/bit_pack@0.50.0",
   "mizchi/bit_protocol@0.50.0",
-  "mizchi/x@0.8.0",
+  "mizchi/x@0.8.1",
   "moonbitlang/regexp@0.3.7",
   "moonbitlang/x@0.5.7",
 }
