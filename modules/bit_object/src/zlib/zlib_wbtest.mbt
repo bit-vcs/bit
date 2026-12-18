@@ -53,3 +53,77 @@ fn fails(f : () -> Unit raise) -> Bool {
     _ => false
   }
 }
+
+///|
+test "decompress spans several input and output steps" {
+  // Incompressible data keeps the stream larger than one input slice, and
+  // the output is larger than one output chunk.
+  let mut seed = 12345U
+  let data = Bytes::from_array(
+    FixedArray::makei(300000, _ => {
+      seed = seed * 1103515245U + 12345U
+      (seed >> 16).to_byte()
+    }),
+  )
+  for c in [zlib_compress(data), zlib_compress_stored(data)] {
+    assert_true(c.length() > decode_input_max)
+    let joined = Bytes::from_array(FixedArray::from_array([..c, ..b"tail"]))
+    let (out, next) = zlib_decompress_at(joined, 0)
+    assert_eq(out, data)
+    assert_eq(next, c.length())
+  }
+}
+
+///|
+test "decompress_at walks many small streams back to back" {
+  let parts : Array[Bytes] = []
+  let buf = @buffer.Buffer()
+  for i in 0..<200 {
+    let part = Bytes::from_array(
+      FixedArray::makei(i % 37 + 1, j => ((i + j) % 256).to_byte()),
+    )
+    parts.push(part)
+    buf.write_bytes(if i % 2 == 0 { zlib_compress(part) } else { zlib_compress_stored(part) })
+  }
+  let joined = buf.to_bytes()
+  let mut pos = 0
+  for part in parts {
+    let (out, next) = zlib_decompress_at(joined, pos)
+    assert_eq(out, part)
+    pos = next
+  }
+  assert_eq(pos, joined.length())
+}
+
+///|
+test "max_size allows exactly the limit and rejects one byte more" {
+  let data = Bytes::from_array(FixedArray::makei(100000, i => (i % 7).to_byte()))
+  let c = zlib_compress(data)
+  assert_eq(zlib_decompress(c, max_size=100000), data)
+  let err = try zlib_decompress(c, max_size=99999) catch {
+    ZlibError(kind, _) => Some(kind)
+  } noraise {
+    _ => None
+  }
+  assert_true(err is Some(OutputLimitExceeded(..)))
+}
+
+///|
+test "truncated body reports Truncated" {
+  let data = Bytes::from_array(FixedArray::makei(5000, i => (i * 31 % 256).to_byte()))
+  let c = zlib_compress(data)
+  for cut in [1, 2, c.length() / 2, c.length() - 4, c.length() - 1] {
+    let err = try zlib_decompress_at(c[:cut].to_owned(), 0) catch {
+      ZlibError(kind, _) => Some(kind)
+    } noraise {
+      _ => None
+    }
+    assert_true(err is Some(Truncated), msg="cut=\{cut}")
+  }
+}
+
+///|
+test "max_size of the largest Int does not overflow" {
+  let data = b"no overflow here"
+  assert_eq(zlib_decompress(zlib_compress(data), max_size=@int.max_value), data)
+}

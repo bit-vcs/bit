@@ -1,7 +1,8 @@
 // Thin zlib (RFC 1950) helpers for git objects and packfiles, built on
-// `moonbitlang/core/compress`. Core's `@czlib.decompress` only accepts a whole
-// stream; packfiles need to decode a stream that starts at an offset and learn
-// where it ends, which `zlib_decompress_at` provides via `@flate.inflate_prefix`.
+// `moonbitlang/core/compress/zlib`. Core's `@czlib.decompress` only accepts a
+// whole stream; packfiles need to decode a stream that starts at an offset and
+// learn where it ends, which `zlib_decompress_at` gets from the streaming
+// `@czlib.Decoder` and its `unused_input` read-ahead.
 
 ///|
 /// Default ceiling for decompressed output (256 MiB), guarding against
@@ -64,6 +65,19 @@ fn zlib_encode(data : BytesView, level : Int) -> Bytes {
 }
 
 ///|
+/// First input slice offered to the decoder; doubled while it asks for more.
+let decode_input_initial : Int = 1024
+
+///|
+/// Largest input slice offered at once (the decoder's own buffering limit).
+let decode_input_max : Int = 65536
+
+///|
+/// Initial output capacity; doubled while the decoder asks for room, so a tiny
+/// object doesn't pay for allocating and zeroing a large buffer.
+let decode_output_initial : Int = 1024
+
+///|
 /// Decompress a complete zlib stream; trailing bytes are rejected.
 pub fn zlib_decompress(
   data : BytesView,
@@ -94,48 +108,66 @@ pub fn zlib_decompress_at(
   if max_size < 0 {
     raise ZlibError(InvalidArgument, "zlib: max_size must be non-negative")
   }
-  if len - start < 2 {
-    raise ZlibError(Truncated, "zlib: truncated header")
-  }
-  let cmf = data[start].to_int()
-  let flg = data[start + 1].to_int()
-  if (cmf & 0x0f) != 8 || cmf >> 4 > 7 || ((cmf << 8) | flg) % 31 != 0 {
-    raise ZlibError(InvalidHeader, "zlib: invalid header")
-  }
-  if (flg & 0x20) != 0 {
-    raise ZlibError(DictionaryRequired, "zlib: preset dictionary not supported")
-  }
-  let body = start + 2
-  let decoded = @flate.inflate_prefix(data[body:], max_output_bytes=max_size) catch {
-    @flate.InflateError(kind, msg) =>
+  let decoder = @czlib.Decoder()
+  // Decode straight into one growing buffer; one byte past `max_size` is
+  // enough room to tell that the limit was exceeded. (Callers may pass the
+  // largest `Int`, so neither this nor the doubling below may overflow.)
+  let limit = if max_size < @int.max_value { max_size + 1 } else { max_size }
+  let mut out = FixedArray::make(decode_output_initial.min(limit), b'\x00')
+  let mut pos = start
+  let mut produced = 0
+  // Offer input in growing slices: when the stream ends, the decoder copies
+  // whatever it accepted past the trailer, so a small object packed among
+  // many others must not drag a large read-ahead along with it.
+  let mut offer = decode_input_initial
+  let mut ended = false
+  for ;; {
+    let input_end = if len - pos > offer { pos + offer } else { len }
+    let step = decoder.step(data[pos:input_end], out.mut_view(start=produced)) catch {
+      @czlib.ZlibError(kind, msg) => raise ZlibError(kind, msg)
+    }
+    pos += step.consumed
+    produced += step.produced
+    if produced > max_size {
       raise ZlibError(
-        match kind {
-          Truncated => Truncated
-          TrailingData => TrailingData
-          OutputLimitExceeded(limit~, observed~) =>
-            OutputLimitExceeded(limit~, observed~)
-          Cancelled => Cancelled
-          InvalidArgument => InvalidArgument
-          // `Corrupt`, plus any kind a newer core adds: core marks this enum
-          // `#non_exhaustive` in newer releases, and `_` must still match a
-          // real constructor so older releases don't flag it as unused.
-          _ => InvalidDeflate
-        },
-        msg,
+        OutputLimitExceeded(
+          limit=max_size.to_uint64(),
+          observed=produced.to_uint64(),
+        ),
+        "zlib: decompressed size exceeds limit",
       )
+    }
+    match step.status {
+      Done => break
+      NeedMoreOutput =>
+        if produced == out.length() {
+          let grown_len = if out.length() <= limit / 2 {
+            out.length() * 2
+          } else {
+            limit
+          }
+          let grown = FixedArray::make(grown_len, b'\x00')
+          out.blit_to(grown, len=produced)
+          out = grown
+        }
+      NeedMoreInput =>
+        if pos < len {
+          offer = (offer * 2).min(decode_input_max)
+        } else if !ended {
+          // Every byte has been offered: declaring EOF turns an incomplete
+          // header, body or trailer into a `Truncated` error.
+          ended = true
+          ignore(
+            decoder.check_end() catch {
+              @czlib.ZlibError(kind, msg) => raise ZlibError(kind, msg)
+            },
+          )
+        } else {
+          raise ZlibError(Truncated, "zlib: truncated stream")
+        }
+    }
   }
-  let trailer = body + decoded.consumed
-  if len - trailer < 4 {
-    raise ZlibError(Truncated, "zlib: truncated Adler-32 trailer")
-  }
-  let expected = (data[trailer].to_uint() << 24) |
-    (data[trailer + 1].to_uint() << 16) |
-    (data[trailer + 2].to_uint() << 8) |
-    data[trailer + 3].to_uint()
-  if adler32(decoded.data) != expected {
-    raise ZlibError(ChecksumMismatch, "zlib: Adler-32 checksum mismatch")
-  }
-  (decoded.data, trailer + 4)
+  (Bytes::from_array(out[:produced]), pos - decoder.unused_input().length())
 }
 
 ///|
