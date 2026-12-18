@@ -9,7 +9,7 @@ async fn handle_fetch_pack(args : Array[String]) -> Unit raise Error {
   let mut keep = false
   let mut no_progress = false
   let mut verbose = false
-  let mut depth : Int? = None
+  let mut depth : Int32? = None
   let mut upload_pack : String? = None
   let positional : Array[String] = []
   let mut i = 0

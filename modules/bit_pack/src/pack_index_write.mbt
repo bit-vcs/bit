@@ -3,15 +3,15 @@
 ///|
 priv struct PackIndexEntry {
   id : @bit.ObjectId
-  offset : Int
-  crc : UInt
+  offset : Int32
+  crc : UInt32
 }
 
 ///|
 /// Build a pack index (v2) from packfile bytes.
 pub fn build_pack_index(
   pack : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes raise @bit.GitError {
   let objects = parse_packfile(pack, hash_size~)
   build_pack_index_from_objects(pack, objects, hash_size~)
@@ -24,7 +24,7 @@ pub fn build_pack_index(
 pub fn build_pack_index_from_objects(
   pack : Bytes,
   objects : Array[@bit.PackObject],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes raise @bit.GitError {
   // Validate that object offsets are plausible for this pack.
   // Objects may carry stale offsets from a different (source) pack,
@@ -71,7 +71,7 @@ pub fn build_pack_index_from_objects(
   pos += 4
 
   // Fanout table
-  let counts : FixedArray[Int] = FixedArray::make(256, 0)
+  let counts : FixedArray[Int32] = FixedArray::make(256, 0)
   for obj in objects {
     let first = obj.id.bytes[0].to_int()
     counts[first] = counts[first] + 1
@@ -130,7 +130,7 @@ fn build_pack_index_from_objects_with_threshold(
   pack : Bytes,
   objects : Array[@bit.PackObject],
   threshold : Int64?,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes raise @bit.GitError {
   // Default: no 64-bit offsets
   let off64_threshold = match threshold {
@@ -157,16 +157,16 @@ fn build_pack_index_from_objects_with_threshold(
   }
   let entries : Array[PackIndexEntry] = []
   for obj in parsed_objects {
-    entries.push({ id: obj.id, offset: obj.offset, crc: obj.crc32 })
+    entries.push({ id: obj.id, offset: obj.offset, crc: obj.crc32, })
   }
   entries.sort_by(fn(a, b) { compare_object_id(a.id, b.id) })
-  let counts : Array[Int] = Array::make(256, 0)
+  let counts : Array[Int32] = Array::make(256, 0)
   for entry in entries {
     let first = entry.id.bytes[0].to_int()
     counts[first] = counts[first] + 1
   }
   // Collect large offset entries
-  let large_offsets : Array[(Int, Int64)] = [] // (entry_index, offset_value)
+  let large_offsets : Array[(Int32, Int64)] = [] // (entry_index, offset_value)
   for i, entry in entries {
     if entry.offset.to_int64() >= off64_threshold {
       large_offsets.push((i, entry.offset.to_int64()))
@@ -273,7 +273,7 @@ pub fn write_pack_index_from_objects_versioned(
   idx_path : String,
   pack : Bytes,
   objects : Array[@bit.PackObject],
-  version : Int,
+  version : Int32,
   off64_threshold : Int64?,
 ) -> Unit raise @bit.GitError {
   let idx = if version == 1 {
@@ -290,7 +290,7 @@ pub fn write_pack_index_from_objects_versioned(
 fn build_pack_index_v1_from_objects(
   pack : Bytes,
   objects : Array[@bit.PackObject],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes raise @bit.GitError {
   // Validate that object offsets are plausible for this pack.
   let pack_data_end = if pack.length() >= hash_size {
@@ -313,12 +313,12 @@ fn build_pack_index_v1_from_objects(
   }
   let entries : Array[PackIndexEntry] = []
   for obj in objects {
-    entries.push({ id: obj.id, offset: obj.offset, crc: obj.crc32 })
+    entries.push({ id: obj.id, offset: obj.offset, crc: obj.crc32, })
   }
   entries.sort_by((a, b) => compare_object_id(a.id, b.id))
 
   // Build fanout table (counts per first byte)
-  let counts : Array[Int] = Array::make(256, 0)
+  let counts : Array[Int32] = Array::make(256, 0)
   for entry in entries {
     let first = entry.id.bytes[0].to_int()
     counts[first] = counts[first] + 1
@@ -368,7 +368,7 @@ fn build_pack_index_v1_from_objects(
 }
 
 ///|
-fn compare_object_id(a : @bit.ObjectId, b : @bit.ObjectId) -> Int {
+fn compare_object_id(a : @bit.ObjectId, b : @bit.ObjectId) -> Int32 {
   let len = a.bytes.length()
   for i in 0..<len {
     let av = a.bytes[i].to_int()
@@ -381,17 +381,17 @@ fn compare_object_id(a : @bit.ObjectId, b : @bit.ObjectId) -> Int {
 }
 
 ///|
-let pack_crc32_poly : UInt = (Int::reinterpret_as_uint(237) << 24) |
-  (Int::reinterpret_as_uint(184) << 16) |
-  (Int::reinterpret_as_uint(131) << 8) |
-  Int::reinterpret_as_uint(32)
+let pack_crc32_poly : UInt32 = (Int32::reinterpret_as_uint(237) << 24) |
+  (Int32::reinterpret_as_uint(184) << 16) |
+  (Int32::reinterpret_as_uint(131) << 8) |
+  Int32::reinterpret_as_uint(32)
 
 ///|
-fn build_pack_crc32_table() -> FixedArray[UInt] {
+fn build_pack_crc32_table() -> FixedArray[UInt32] {
   FixedArray::makei(256, fn(i) {
     let mut c = i.reinterpret_as_uint()
     for _ in 0..<8 {
-      if (c & Int::reinterpret_as_uint(1)) == Int::reinterpret_as_uint(1) {
+      if (c & Int32::reinterpret_as_uint(1)) == Int32::reinterpret_as_uint(1) {
         c = (c >> 1) ^ pack_crc32_poly
       } else {
         c = c >> 1
@@ -402,27 +402,27 @@ fn build_pack_crc32_table() -> FixedArray[UInt] {
 }
 
 ///|
-let pack_crc32_table : FixedArray[UInt] = build_pack_crc32_table()
+let pack_crc32_table : FixedArray[UInt32] = build_pack_crc32_table()
 
 ///|
-fn crc32_bytes_range(data : Bytes, start : Int, end : Int) -> UInt {
-  let mut crc : UInt = Int::reinterpret_as_uint(-1)
+fn crc32_bytes_range(data : Bytes, start : Int32, end : Int32) -> UInt32 {
+  let mut crc : UInt32 = Int32::reinterpret_as_uint(-1)
   for i = start; i < end; i = i + 1 {
-    let idx = UInt::reinterpret_as_int(
-      (crc ^ Int::reinterpret_as_uint(data[i].to_int())) &
-      Int::reinterpret_as_uint(255),
+    let idx = UInt32::reinterpret_as_int(
+      (crc ^ Int32::reinterpret_as_uint(data[i].to_int())) &
+      Int32::reinterpret_as_uint(255),
     )
     crc = (crc >> 8) ^ pack_crc32_table[idx]
   }
-  crc ^ Int::reinterpret_as_uint(-1)
+  crc ^ Int32::reinterpret_as_uint(-1)
 }
 
 ///|
 pub fn crc32_range(
   data : Bytes,
-  start : Int,
-  end : Int,
-) -> UInt raise @bit.GitError {
+  start : Int32,
+  end : Int32,
+) -> UInt32 raise @bit.GitError {
   if start < 0 || end < start || end > data.length() {
     raise @bit.GitError::PackfileError("Invalid CRC range")
   }
@@ -435,7 +435,7 @@ fn bytes_from_array(arr : Array[Byte]) -> Bytes {
 }
 
 ///|
-fn push_u32_be_from_int(out : Array[Byte], value : Int) -> Unit {
+fn push_u32_be_from_int(out : Array[Byte], value : Int32) -> Unit {
   out.push(((value >> 24) & 0xff).to_byte())
   out.push(((value >> 16) & 0xff).to_byte())
   out.push(((value >> 8) & 0xff).to_byte())
@@ -443,7 +443,7 @@ fn push_u32_be_from_int(out : Array[Byte], value : Int) -> Unit {
 }
 
 ///|
-fn set_u32_be(out : FixedArray[Byte], pos : Int, value : Int) -> Unit {
+fn set_u32_be(out : FixedArray[Byte], pos : Int32, value : Int32) -> Unit {
   out[pos] = ((value >> 24) & 0xff).to_byte()
   out[pos + 1] = ((value >> 16) & 0xff).to_byte()
   out[pos + 2] = ((value >> 8) & 0xff).to_byte()
@@ -451,25 +451,25 @@ fn set_u32_be(out : FixedArray[Byte], pos : Int, value : Int) -> Unit {
 }
 
 ///|
-fn set_u32_be_uint(out : FixedArray[Byte], pos : Int, value : UInt) -> Unit {
-  let mask = Int::reinterpret_as_uint(0xff)
-  out[pos] = UInt::reinterpret_as_int((value >> 24) & mask).to_byte()
-  out[pos + 1] = UInt::reinterpret_as_int((value >> 16) & mask).to_byte()
-  out[pos + 2] = UInt::reinterpret_as_int((value >> 8) & mask).to_byte()
-  out[pos + 3] = UInt::reinterpret_as_int(value & mask).to_byte()
+fn set_u32_be_uint(out : FixedArray[Byte], pos : Int32, value : UInt32) -> Unit {
+  let mask = Int32::reinterpret_as_uint(0xff)
+  out[pos] = UInt32::reinterpret_as_int((value >> 24) & mask).to_byte()
+  out[pos + 1] = UInt32::reinterpret_as_int((value >> 16) & mask).to_byte()
+  out[pos + 2] = UInt32::reinterpret_as_int((value >> 8) & mask).to_byte()
+  out[pos + 3] = UInt32::reinterpret_as_int(value & mask).to_byte()
 }
 
 ///|
-fn push_u32_be_from_uint(out : Array[Byte], value : UInt) -> Unit {
-  let mask = Int::reinterpret_as_uint(0xff)
+fn push_u32_be_from_uint(out : Array[Byte], value : UInt32) -> Unit {
+  let mask = Int32::reinterpret_as_uint(0xff)
   let b0 = (value >> 24) & mask
   let b1 = (value >> 16) & mask
   let b2 = (value >> 8) & mask
   let b3 = value & mask
-  out.push(UInt::reinterpret_as_int(b0).to_byte())
-  out.push(UInt::reinterpret_as_int(b1).to_byte())
-  out.push(UInt::reinterpret_as_int(b2).to_byte())
-  out.push(UInt::reinterpret_as_int(b3).to_byte())
+  out.push(UInt32::reinterpret_as_int(b0).to_byte())
+  out.push(UInt32::reinterpret_as_int(b1).to_byte())
+  out.push(UInt32::reinterpret_as_int(b2).to_byte())
+  out.push(UInt32::reinterpret_as_int(b3).to_byte())
 }
 
 ///|
@@ -479,7 +479,7 @@ pub fn write_pack_and_index(
   fs : &@bit.FileSystem,
   git_dir : String,
   pack : Bytes,
-  verify_checksum? : Bool = true,
+  verify_checksum~ : Bool = true,
 ) -> Unit raise @bit.GitError {
   if pack.length() < 20 {
     raise @bit.GitError::PackfileError("Packfile too short")
@@ -567,14 +567,14 @@ pub fn build_reverse_index(
   // Build index entries sorted by object id (same as pack index order)
   let entries : Array[PackIndexEntry] = []
   for obj in objs {
-    entries.push({ id: obj.id, offset: obj.offset, crc: obj.crc32 })
+    entries.push({ id: obj.id, offset: obj.offset, crc: obj.crc32, })
   }
   entries.sort_by((a, b) => compare_object_id(a.id, b.id))
 
   // Build offset-sorted indices: for each position in offset order,
   // store the index into the id-sorted entries array
   let count = entries.length()
-  let indexed : Array[(Int, Int)] = [] // (offset, index_position)
+  let indexed : Array[(Int32, Int32)] = [] // (offset, index_position)
   for i in 0..<count {
     indexed.push((entries[i].offset, i))
   }

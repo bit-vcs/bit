@@ -9,8 +9,8 @@ let bench_root : String = "/bench_status"
 
 ///|
 fn setup_status_repo(
-  file_count : Int,
-  dirty_count : Int,
+  file_count : Int32,
+  dirty_count : Int32,
 ) -> @bit.TestFs raise @bit.GitError {
   let fs = @bit.TestFs::new()
   ignore(@bit_lib.init_repo(fs, bench_root)) catch {
@@ -90,7 +90,9 @@ let bench_status_dirty_small_snapshot : @bit_lib.Status = {
 ///|
 test "bench status_porcelain_from dirty small" (b : @bench.T) {
   b.bench(fn() {
-    let lines = @bit_lib.status_porcelain_from(bench_status_dirty_small_snapshot)
+    let lines = @bit_lib.status_porcelain_from(
+      bench_status_dirty_small_snapshot,
+    )
     b.keep(lines.length())
   })
 }
@@ -103,7 +105,11 @@ async test "racy_git: unchanged file is not reported" {
   }
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "msg\n", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "msg\n", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   let st = @bit_lib.status(fs, "/repo")
   assert_true(st.unstaged_modified.length() == 0)
 }

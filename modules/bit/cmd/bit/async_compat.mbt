@@ -4,7 +4,7 @@
 async fn asyncfs_mtime_pair(
   path : StringView,
   follow_symlink~ : Bool,
-) -> (Int64, Int) raise {
+) -> (Int64, Int32) {
   let ts = @asyncfs.mtime(path, follow_symlink~)
   (ts.sec(), ts.nsec())
 }

@@ -132,7 +132,7 @@ async fn handle_fsck(args : Array[String]) -> Unit raise Error {
 async fn fsck_check_and_resolve_head(
   fs : OsFs,
   git_dir : String,
-) -> (Int, @bitcore.ObjectId?) {
+) -> (Int32, @bitcore.ObjectId?) {
   let head_path = git_dir + "/HEAD"
   if !fs.is_file(head_path) {
     eprint_line("error: HEAD is missing")
@@ -224,7 +224,7 @@ fn fsck_resolve_ref(
 }
 
 ///|
-async fn fsck_verify_loose_objects(fs : OsFs, objects_dir : String) -> Int {
+async fn fsck_verify_loose_objects(fs : OsFs, objects_dir : String) -> Int32 {
   let mut errors = 0
   if !fs.is_dir(objects_dir) {
     return 0
@@ -272,7 +272,7 @@ async fn fsck_verify_loose_objects(fs : OsFs, objects_dir : String) -> Int {
 }
 
 ///|
-async fn fsck_verify_packs(fs : OsFs, objects_dir : String) -> Int {
+async fn fsck_verify_packs(fs : OsFs, objects_dir : String) -> Int32 {
   let mut errors = 0
   let pack_dir = objects_dir + "/pack"
   if !fs.is_dir(pack_dir) {

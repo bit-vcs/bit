@@ -58,7 +58,11 @@ test "ObjectId zero sha256" {
 
 ///|
 test "ObjectId is_zero_hex both formats" {
-  assert_true(@bit_object.ObjectId::is_zero_hex("0000000000000000000000000000000000000000"))
+  assert_true(
+    @bit_object.ObjectId::is_zero_hex(
+      "0000000000000000000000000000000000000000",
+    ),
+  )
   assert_true(
     @bit_object.ObjectId::is_zero_hex(
       "0000000000000000000000000000000000000000000000000000000000000000",

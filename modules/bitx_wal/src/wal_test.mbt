@@ -31,8 +31,13 @@ async test "wal: an absent log reads as empty rather than failing" {
 async test "wal: an append is visible to a reader that never saw the writer" {
   let store = @objstore.MemStore::new()
   let writer = @bitx_wal.Wal::new(store, "p")
-  inspect(writer.append([entry("push", "refs/heads/main", "k1")]), content="Committed(1)")
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  inspect(
+    writer.append([entry("push", "refs/heads/main", "k1")]),
+    content="Committed(1)",
+  )
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(kinds_and_data(reader.entries()), content="1:push:refs/heads/main")
 }
@@ -47,7 +52,10 @@ async test "wal: several entries in one call cost one commit and stay ordered" {
     entry("settings", "c", "k3"),
   ])
   inspect(outcome, content="Committed(3)")
-  inspect(kinds_and_data(wal.entries()), content="1:push:a,2:push:b,3:settings:c")
+  inspect(
+    kinds_and_data(wal.entries()),
+    content="1:push:a,2:push:b,3:settings:c",
+  )
   // One image object, one payload-free commit: the group did not cost three
   // separate rewrites.
   inspect(store.len(), content="1")
@@ -64,7 +72,9 @@ async test "wal: a writer with a stale version rebases instead of clobbering" {
   inspect(b.append([entry("push", "from-b", "kb")]), content="Committed(1)")
   // a's compare-and-swap fails, so it re-reads and appends on top.
   inspect(a.append([entry("push", "from-a", "ka")]), content="Committed(2)")
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(
     kinds_and_data(reader.entries()),
@@ -81,7 +91,9 @@ async test "wal: a commit that lands but reports Unknown is not applied twice" {
   let wal = @bitx_wal.Wal::new(store, "p")
   store.silence_next_puts(1)
   inspect(wal.append([entry("push", "once", "k1")]), content="Committed(1)")
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(kinds_and_data(reader.entries()), content="1:push:once")
 }
@@ -92,7 +104,9 @@ async test "wal: a commit that did not land is retried and applied once" {
   let wal = @bitx_wal.Wal::new(store, "p")
   store.fail_next_puts(1)
   inspect(wal.append([entry("push", "once", "k1")]), content="Committed(1)")
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(kinds_and_data(reader.entries()), content="1:push:once")
 }
@@ -147,7 +161,9 @@ async test "wal: settings ride along with the image" {
   let store = @objstore.MemStore::new()
   let wal = @bitx_wal.Wal::new(store, "p")
   inspect(wal.set_settings("deny-force-push=true"), content="Committed(0)")
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(reader.settings(), content="deny-force-push=true")
 }
@@ -170,7 +186,7 @@ let concat_fold : async (Bytes, Array[@bitx_wal.WalEntry]) -> @bitx_wal.Fold rai
       retained.push(key)
     }
   }
-  { body: @utf8.encode(parts.join("|")), retained_payloads: retained }
+  { body: @utf8.encode(parts.join("|")), retained_payloads: retained, }
 }
 
 ///|
@@ -234,7 +250,12 @@ async test "wal: a sweep removes orphaned payloads and keeps referenced ones" {
   let used = wal.put_payload(text("referenced"))
   let orphan = wal.put_payload(text("abandoned"))
   let _ = wal.append([
-    @bitx_wal.WalEntry::new("push", "a", payload_keys=[used], idempotency_key="k1"),
+    @bitx_wal.WalEntry::new(
+      "push",
+      "a",
+      payload_keys=[used],
+      idempotency_key="k1",
+    ),
   ])
   let doomed = wal.unreferenced_keys()
   inspect(doomed.length(), content="1")
@@ -266,7 +287,12 @@ async test "wal: payloads retained by a fold are not swept" {
   let wal = @bitx_wal.Wal::new(store, "p")
   let kept = wal.put_payload(text("still-needed"))
   let _ = wal.append([
-    @bitx_wal.WalEntry::new("push", "a", payload_keys=[kept], idempotency_key="k1"),
+    @bitx_wal.WalEntry::new(
+      "push",
+      "a",
+      payload_keys=[kept],
+      idempotency_key="k1",
+    ),
   ])
   // Folding the entry away must not make its payload look like garbage.
   let _ = wal.compact(1L, concat_fold)
@@ -277,7 +303,11 @@ async test "wal: payloads retained by a fold are not swept" {
 async test "wal: an oversized image is refused rather than written" {
   let store = @objstore.MemStore::new()
   let wal = @bitx_wal.Wal::new(store, "p", max_image_bytes=200)
-  let big = @bitx_wal.WalEntry::new("push", "x".repeat(500), idempotency_key="k1")
+  let big = @bitx_wal.WalEntry::new(
+    "push",
+    "x".repeat(500),
+    idempotency_key="k1",
+  )
   let message = try {
     let _ = wal.append([big])
     "<no error>"
@@ -314,7 +344,9 @@ async test "wal: contention is reported once the retry budget runs out" {
   store.fail_next_puts(3)
   inspect(wal.append([entry("push", "a", "k1")]), content="Contended")
   // The log is untouched: a Contended result never half-commits.
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(reader.entries().length(), content="0")
 }
@@ -332,7 +364,11 @@ pub impl @objstore.ObjectStore for NoCasStore with fn get(self, key) {
 }
 
 ///|
-pub impl @objstore.ObjectStore for NoCasStore with fn get_range(self, key, range) {
+pub impl @objstore.ObjectStore for NoCasStore with fn get_range(
+  self,
+  key,
+  range,
+) {
   self.inner.get_range(key, range)
 }
 
@@ -370,7 +406,7 @@ pub impl @objstore.ObjectStore for NoCasStore with fn supports_cas(_self) {
 async test "wal: a store without compare-and-swap is refused up front" {
   // Failing here is the whole point: silently accepting such a store would
   // degrade every commit to last-writer-wins and lose entries under load.
-  let store : NoCasStore = { inner: @objstore.MemStore::new() }
+  let store : NoCasStore = { inner: @objstore.MemStore::new(), }
   let wal = @bitx_wal.Wal::new(store, "p")
   let message = try {
     let _ = wal.append([entry("push", "a", "k1")])
@@ -378,7 +414,10 @@ async test "wal: a store without compare-and-swap is refused up front" {
   } catch {
     e => e.to_string()
   }
-  inspect(message.contains("does not support conditional writes"), content="true")
+  inspect(
+    message.contains("does not support conditional writes"),
+    content="true",
+  )
 }
 
 ///|
@@ -388,7 +427,9 @@ async test "wal: a fresh read after many commits sees them all in order" {
   for i in 0..<10 {
     let _ = wal.append([entry("push", "e\{i}", "k\{i}")])
   }
-  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(store, "p")
+  let reader : @bitx_wal.Wal[@objstore.MemStore] = @bitx_wal.Wal::new(
+    store, "p",
+  )
   reader.sync()
   inspect(reader.head_seq(), content="10")
   inspect(reader.entries()[0].data, content="e0")

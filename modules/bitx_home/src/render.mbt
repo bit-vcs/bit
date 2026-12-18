@@ -118,15 +118,13 @@ pub fn is_valid_feature_name(feature : String) -> Bool {
     return false
   }
   for c in feature {
-    if !(
-        (c >= 'a' && c <= 'z') ||
-        (c >= 'A' && c <= 'Z') ||
-        (c >= '0' && c <= '9') ||
-        c == '.' ||
-        c == '_' ||
-        c == '-' ||
-        c == '/'
-      ) {
+    if !((c >= 'a' && c <= 'z') ||
+      (c >= 'A' && c <= 'Z') ||
+      (c >= '0' && c <= '9') ||
+      c == '.' ||
+      c == '_' ||
+      c == '-' ||
+      c == '/') {
       return false
     }
   }
@@ -148,13 +146,14 @@ pub fn worktree_path(repo_abs : String, feature : String) -> String {
 /// Branch / dirty summary of one repository. `branch` and `changes` come
 /// from `status --porcelain --branch`; `upstream`, `ahead` and `behind` are
 /// filled in separately (see `upstream_from_config`).
+#derive(Debug, Eq)
 pub(all) struct RepoStatus {
   branch : String?
   upstream : String?
-  ahead : Int
-  behind : Int
-  changes : Int
-} derive(Debug, Eq)
+  ahead : Int32
+  behind : Int32
+  changes : Int32
+}
 
 ///|
 pub extend RepoStatus with Debug::{to_repr}
@@ -190,19 +189,26 @@ pub fn parse_porcelain_status(output : String) -> RepoStatus {
             None => head
           }
       }
-      branch = if name == "HEAD" || name.length() == 0 { None } else { Some(name) }
+      branch = if name == "HEAD" || name.length() == 0 {
+        None
+      } else {
+        Some(name)
+      }
     } else {
       changes += 1
     }
   }
-  { branch, upstream: None, ahead: 0, behind: 0, changes }
+  { branch, upstream: None, ahead: 0, behind: 0, changes, }
 }
 
 ///|
 /// The upstream of a branch from its `branch.<b>.remote` / `.merge`
 /// config: `(display name, ref to compare against)`, e.g.
 /// `("origin/main", "refs/remotes/origin/main")`.
-pub fn upstream_from_config(remote : String, merge : String) -> (String, String)? {
+pub fn upstream_from_config(
+  remote : String,
+  merge : String,
+) -> (String, String)? {
   let remote = remote.trim(chars=" \t\r\n").to_owned()
   let merge = merge.trim(chars=" \t\r\n").to_owned()
   if remote.length() == 0 || !merge.has_prefix("refs/heads/") {

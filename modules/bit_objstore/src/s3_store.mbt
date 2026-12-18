@@ -9,7 +9,7 @@
 ///|
 /// Response of the injected transport: status, headers, body.
 pub(all) struct HttpReply {
-  status : Int
+  status : Int32
   headers : Map[String, String]
   body : Bytes
 }
@@ -21,7 +21,7 @@ pub struct S3Store {
   /// Returns the current time as `YYYYMMDDTHHMMSSZ`.
   now : () -> String
   /// Keys returned per listing page.
-  page_size : Int
+  page_size : Int32
 }
 
 ///|
@@ -29,9 +29,9 @@ pub fn S3Store::new(
   config : S3Config,
   send : async (String, String, Map[String, String], Bytes) -> HttpReply raise @bit.GitError,
   now : () -> String,
-  page_size? : Int = 1000,
+  page_size~ : Int32 = 1000,
 ) -> S3Store {
-  { config, send, now, page_size }
+  { config, send, now, page_size, }
 }
 
 ///|
@@ -95,7 +95,7 @@ fn quote_etag(etag : String) -> String {
 /// A 5xx or a 429 leaves the write indeterminate: it may have been applied
 /// before the failure. Reporting these as errors would tempt the caller into
 /// a blind retry, which is how a WAL double-applies.
-fn is_indeterminate(status : Int) -> Bool {
+fn is_indeterminate(status : Int32) -> Bool {
   status == 429 || status >= 500
 }
 
@@ -269,4 +269,12 @@ pub impl ObjectStore for S3Store with fn supports_cas(_self) {
 }
 
 ///|
-pub extend S3Store with ObjectStore::{get_if_none_match, put, list, get_range, get, delete, supports_cas}
+pub extend S3Store with ObjectStore::{
+  get_if_none_match,
+  put,
+  list,
+  get_range,
+  get,
+  delete,
+  supports_cas,
+}

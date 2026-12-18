@@ -14,7 +14,7 @@ priv struct WasmHttpClient {
 }
 
 ///|
-let wasm_http_client_ref : Ref[WasmHttpClient?] = { val: None }
+let wasm_http_client_ref : Ref[WasmHttpClient?] = { val: None, }
 
 ///|
 pub fn configure_wasm_http_client(
@@ -24,7 +24,7 @@ pub fn configure_wasm_http_client(
     Bytes,
   ) raise @bit.GitError,
 ) -> Unit {
-  wasm_http_client_ref.val = Some({ get: http_get, post: http_post })
+  wasm_http_client_ref.val = Some({ get: http_get, post: http_post, })
 }
 
 ///|
@@ -96,8 +96,8 @@ pub async fn fetch_pack(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes raise @bit.GitError {
   let client = wasm_http_client()
   fetch_pack_with_http(
@@ -118,8 +118,8 @@ pub async fn fetch_objects(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   let client = wasm_http_client()
   fetch_objects_with_http(

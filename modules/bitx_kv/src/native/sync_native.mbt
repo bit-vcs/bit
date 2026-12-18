@@ -154,7 +154,7 @@ fn parse_git_object(value : Json) -> Result[@kv.GitObject, String] {
   let data = @base64.decode(encoded) catch {
     _ => return Err("invalid object data (base64)")
   }
-  Ok({ id, obj_type: obj_type_value, data })
+  Ok({ id, obj_type: obj_type_value, data, })
 }
 
 ///|
@@ -195,7 +195,7 @@ fn parse_gossip_state(value : Json) -> Result[@kv.GossipState, String] {
     None => @kv.VectorClock::new()
   }
   let timestamp = json_get_int64(obj, "timestamp", 0L)
-  Ok({ node_id, head, clock, timestamp })
+  Ok({ node_id, head, clock, timestamp, })
 }
 
 ///|
@@ -429,7 +429,7 @@ async fn exchange_websocket_peer(
 ///|
 pub async fn sync_round_with_exchange(
   kv : @kv.Kv,
-  count : Int,
+  count : Int32,
   seed : Int64,
   timestamp : Int64,
   exchange : async (@kv.PeerInfo, @kv.GossipMessage) -> Result[
@@ -495,10 +495,10 @@ pub async fn sync_round_with_exchange(
 ///|
 pub async fn sync_round_http(
   kv : @kv.Kv,
-  count : Int,
+  count : Int32,
   seed : Int64,
   timestamp : Int64,
-  headers? : Map[String, String] = Map([]),
+  headers~ : Map[String, String] = Map([]),
 ) -> @kv.SyncRoundResult {
   sync_round_with_exchange(kv, count, seed, timestamp, async fn(peer, msg) {
     exchange_http_peer(peer, msg, headers)
@@ -508,10 +508,10 @@ pub async fn sync_round_http(
 ///|
 pub async fn sync_round_websocket(
   kv : @kv.Kv,
-  count : Int,
+  count : Int32,
   seed : Int64,
   timestamp : Int64,
-  headers? : Map[String, String] = Map([]),
+  headers~ : Map[String, String] = Map([]),
 ) -> @kv.SyncRoundResult {
   sync_round_with_exchange(kv, count, seed, timestamp, async fn(peer, msg) {
     exchange_websocket_peer(peer, msg, headers)
@@ -521,10 +521,10 @@ pub async fn sync_round_websocket(
 ///|
 pub async fn sync_round_native(
   kv : @kv.Kv,
-  count : Int,
+  count : Int32,
   seed : Int64,
   timestamp : Int64,
-  headers? : Map[String, String] = Map([]),
+  headers~ : Map[String, String] = Map([]),
 ) -> @kv.SyncRoundResult {
   sync_round_with_exchange(kv, count, seed, timestamp, async fn(peer, msg) {
     if is_http_endpoint(peer.endpoint) {

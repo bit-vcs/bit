@@ -23,9 +23,10 @@
 pub let manifest_file_name : String = "bit-home.toml"
 
 ///|
+#derive(Debug)
 pub suberror HomeError {
   HomeError(String)
-} derive(Debug)
+}
 
 ///|
 pub extend HomeError with Debug::{to_repr}
@@ -40,6 +41,7 @@ pub fn HomeError::message(self : HomeError) -> String {
 
 ///|
 /// One repository the Home Repo points at.
+#derive(Debug, Eq)
 pub(all) struct HomeRepo {
   name : String
   /// Clone location as written in the manifest (`~/` and relative paths
@@ -52,7 +54,7 @@ pub(all) struct HomeRepo {
   /// trailing `/`).
   subdir : String?
   notes : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend HomeRepo with Debug::{to_repr}
@@ -61,9 +63,10 @@ pub extend HomeRepo with Debug::{to_repr}
 pub extend HomeRepo with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct HomeManifest {
   repos : Array[HomeRepo]
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend HomeManifest with Debug::{to_repr}
@@ -85,7 +88,7 @@ fn home_err(msg : String) -> HomeError {
 fn toml_string_field(
   table : Map[String, @toml.TomlValue],
   key : String,
-  index : Int,
+  index : Int32,
 ) -> String? raise HomeError {
   match table.get(key) {
     None => None
@@ -106,7 +109,8 @@ fn toml_string_field(
 /// trailing `.git` dropped.
 pub fn path_basename(path : String) -> String {
   let mut end = path.length()
-  while end > 0 && (path.unsafe_get(end - 1) == '/' || path.unsafe_get(end - 1) == ':') {
+  while end > 0 &&
+        (path.unsafe_get(end - 1) == '/' || path.unsafe_get(end - 1) == ':') {
     end -= 1
   }
   let mut start = end
@@ -131,14 +135,12 @@ pub fn is_valid_repo_name(name : String) -> Bool {
     return false
   }
   for c in name {
-    if !(
-        (c >= 'a' && c <= 'z') ||
-        (c >= 'A' && c <= 'Z') ||
-        (c >= '0' && c <= '9') ||
-        c == '.' ||
-        c == '_' ||
-        c == '-'
-      ) {
+    if !((c >= 'a' && c <= 'z') ||
+      (c >= 'A' && c <= 'Z') ||
+      (c >= '0' && c <= '9') ||
+      c == '.' ||
+      c == '_' ||
+      c == '-') {
       return false
     }
   }
@@ -195,7 +197,9 @@ pub fn parse_manifest(content : String) -> HomeManifest raise HomeError {
     None => []
     Some(@toml.TomlValue::TomlArray(items)) => items
     Some(_) =>
-      raise home_err("\{manifest_file_name}: `repo` must be an array of tables ([[repo]])")
+      raise home_err(
+        "\{manifest_file_name}: `repo` must be an array of tables ([[repo]])",
+      )
   }
   let repos : Array[HomeRepo] = []
   let seen : Map[String, Bool] = Map([])

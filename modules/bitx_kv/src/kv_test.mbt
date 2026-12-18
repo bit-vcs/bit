@@ -153,9 +153,14 @@ fn make_test_kv(
   let fs = @bit.TestFs::new()
   @lib.init_repo(fs, "/repo")
   let bitfs = @fs.Fs::empty(git_dir)
-  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs }
-  let store : TestObjectStore = { backing_fs: fs, write_fs: fs, git_dir }
-  let kv = @bitx_kv.Kv::new(@bitx_kv.NodeId::new(node_id), tree, store, @bit.ObjectId::zero())
+  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs, }
+  let store : TestObjectStore = { backing_fs: fs, write_fs: fs, git_dir, }
+  let kv = @bitx_kv.Kv::new(
+    @bitx_kv.NodeId::new(node_id),
+    tree,
+    store,
+    @bit.ObjectId::zero(),
+  )
   (kv, fs)
 }
 
@@ -163,13 +168,18 @@ fn make_test_kv(
 fn make_test_kv_simple(node_id : String) -> @bitx_kv.Kv {
   let fs = @bit.TestFs::new()
   let bitfs = @fs.Fs::empty("/repo/.git")
-  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs }
+  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs, }
   let store : TestObjectStore = {
     backing_fs: fs,
     write_fs: fs,
     git_dir: "/repo/.git",
   }
-  @bitx_kv.Kv::new(@bitx_kv.NodeId::new(node_id), tree, store, @bit.ObjectId::zero())
+  @bitx_kv.Kv::new(
+    @bitx_kv.NodeId::new(node_id),
+    tree,
+    store,
+    @bit.ObjectId::zero(),
+  )
 }
 
 ///|
@@ -180,7 +190,7 @@ fn make_counting_test_kv(
   let fs = @bit.TestFs::new()
   @lib.init_repo(fs, "/repo")
   let bitfs = @fs.Fs::empty(git_dir)
-  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs }
+  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs, }
   let counter_path = "/counter/get_calls"
   let store : CountingTestObjectStore = {
     backing_fs: fs,
@@ -188,12 +198,17 @@ fn make_counting_test_kv(
     git_dir,
     counter_path,
   }
-  let kv = @bitx_kv.Kv::new(@bitx_kv.NodeId::new(node_id), tree, store, @bit.ObjectId::zero())
+  let kv = @bitx_kv.Kv::new(
+    @bitx_kv.NodeId::new(node_id),
+    tree,
+    store,
+    @bit.ObjectId::zero(),
+  )
   (kv, fs, counter_path)
 }
 
 ///|
-fn read_counter(fs : @bit.TestFs, counter_path : String) -> Int {
+fn read_counter(fs : @bit.TestFs, counter_path : String) -> Int32 {
   let bytes = fs.read_file(counter_path) catch { _ => b"" }
   bytes.length()
 }

@@ -1,8 +1,8 @@
 ///|
 pub(all) struct PatchInfo {
   display_name : String
-  additions : Int
-  deletions : Int
+  additions : Int32
+  deletions : Int32
   is_rename : Bool
   is_copy : Bool
   is_new : Bool
@@ -11,8 +11,8 @@ pub(all) struct PatchInfo {
   new_name : String
   old_mode : String
   new_mode : String
-  similarity_index : Int
-  dissimilarity_index : Int
+  similarity_index : Int32
+  dissimilarity_index : Int32
 }
 
 ///|
@@ -289,7 +289,7 @@ pub fn parse_diff_git_header(rest : String) -> (String, String) {
 }
 
 ///|
-pub fn parse_pct(s : String) -> Int {
+pub fn parse_pct(s : String) -> Int32 {
   // Parse "NN%" -> NN
   let mut n = 0
   for c in s {

@@ -3,7 +3,7 @@
 ///|
 priv struct IndexMtimeFs {
   inner : @io.TestFs
-  mtime : (Int, Int)?
+  mtime : (Int32, Int32)?
 }
 
 ///|
@@ -38,7 +38,7 @@ impl @types.RepoFileSystem for IndexMtimeFs with fn mtime(self, _path) {
 test "write_index_v2 obtains mtimes from the repository filesystem" {
   let (store, commit_id) = build_commit_for_prefix_like_paths_wbtest()
   let fs = @io.TestFs::new()
-  let rfs : IndexMtimeFs = { inner: fs, mtime: Some((0x01020304, 0x05060708)) }
+  let rfs : IndexMtimeFs = { inner: fs, mtime: Some((0x01020304, 0x05060708)), }
   write_index_v2(store, fs, rfs, "/repo/.git", commit_id, "/repo")
   let index = fs.read_file("/repo/.git/index")
   @test.assert_eq(read_u32_be_wbtest(index, 12), 0x01020304)
@@ -79,7 +79,7 @@ test "write_index_v2 keeps zero mtimes for gitlinks" {
     @object.PackObject::new(@object.ObjectType::Commit, commit_raw),
   ])
   let fs = @io.TestFs::new()
-  let rfs : IndexMtimeFs = { inner: fs, mtime: None }
+  let rfs : IndexMtimeFs = { inner: fs, mtime: None, }
   write_index_v2(store, fs, rfs, "/repo/.git", commit_id, "/repo")
   let index = fs.read_file("/repo/.git/index")
   @test.assert_eq(read_u32_be_wbtest(index, 12), 0)
@@ -366,7 +366,7 @@ fn parse_index_paths_wbtest(index : Bytes) -> Array[String] {
 }
 
 ///|
-fn read_u32_be_wbtest(data : Bytes, offset : Int) -> Int {
+fn read_u32_be_wbtest(data : Bytes, offset : Int32) -> Int32 {
   (data[offset].to_int() << 24) |
   (data[offset + 1].to_int() << 16) |
   (data[offset + 2].to_int() << 8) |
@@ -374,7 +374,7 @@ fn read_u32_be_wbtest(data : Bytes, offset : Int) -> Int {
 }
 
 ///|
-fn bytes_to_string_wbtest(data : Bytes, start : Int, end : Int) -> String {
+fn bytes_to_string_wbtest(data : Bytes, start : Int32, end : Int32) -> String {
   let bytes = FixedArray::makei(end - start, i => data[start + i])
   @utf8.decode_lossy(Bytes::from_array(bytes)[:])
 }

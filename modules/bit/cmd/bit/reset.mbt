@@ -335,7 +335,7 @@ async fn reset_refresh_index_entries(
   rfs : &@bitcore.RepoFileSystem,
   root : String,
   git_dir : String,
-  skip_override? : Map[String, Bool]? = None,
+  skip_override~ : Map[String, Bool]? = None,
 ) -> Array[String] raise Error {
   let entries = @bitlib.read_index_entries(rfs, git_dir)
   let skip = reset_read_skip_worktree_paths(rfs, git_dir)
@@ -532,7 +532,7 @@ fn reset_index_has_unmerged_entries(
 }
 
 ///|
-fn reset_read_u32_be(data : Bytes, start : Int) -> Int {
+fn reset_read_u32_be(data : Bytes, start : Int32) -> Int32 {
   if start < 0 || start + 4 > data.length() {
     return 0
   }
@@ -543,7 +543,7 @@ fn reset_read_u32_be(data : Bytes, start : Int) -> Int {
 }
 
 ///|
-fn reset_read_u16_be(data : Bytes, start : Int) -> Int {
+fn reset_read_u16_be(data : Bytes, start : Int32) -> Int32 {
   if start < 0 || start + 2 > data.length() {
     return 0
   }
@@ -776,7 +776,7 @@ fn reset_utf8_to_iso_8859_1(data : Bytes) -> Bytes {
 }
 
 ///|
-fn reset_slice_bytes(data : Bytes, start : Int, end : Int) -> Bytes {
+fn reset_slice_bytes(data : Bytes, start : Int32, end : Int32) -> Bytes {
   let mut safe_start = start
   let mut safe_end = end
   if safe_start < 0 {

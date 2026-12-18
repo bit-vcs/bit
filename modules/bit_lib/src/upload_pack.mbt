@@ -2,7 +2,7 @@
 
 ///|
 #warnings("-deprecated")
-fn upload_pack_parse_int(value : StringView) -> Int raise {
+fn upload_pack_parse_int(value : StringView) -> Int32 raise {
   @string.parse_int(value)
 }
 
@@ -19,7 +19,7 @@ pub struct UploadPackRequest {
   capabilities : Array[String]
   done : Bool
   shallow : Array[@bit.ObjectId]
-  deepen : Int?
+  deepen : Int32?
 }
 
 ///|
@@ -44,7 +44,7 @@ pub struct UploadPackRequestV2 {
 ///|
 /// Detect protocol version from request bytes
 /// Returns 1 for v1 (want lines), 2 for v2 (command=...)
-pub fn detect_protocol_version(data : Bytes) -> Int {
+pub fn detect_protocol_version(data : Bytes) -> Int32 {
   if data.length() < 8 {
     return 1
   }
@@ -64,7 +64,7 @@ pub fn detect_protocol_version(data : Bytes) -> Int {
 }
 
 ///|
-fn upload_parse_pkt_len_safe(data : Bytes, start : Int) -> Int {
+fn upload_parse_pkt_len_safe(data : Bytes, start : Int32) -> Int32 {
   if start + 4 > data.length() {
     return 0
   }
@@ -230,9 +230,9 @@ fn resolve_upload_pack_git_dir(root : String, override_ : String) -> String {
 pub fn build_upload_pack_advertisement(
   fs : &@bit.RepoFileSystem,
   root : String,
-  agent? : String = "git/moonbit",
-  protocol_version? : Int = 0,
-  git_dir_override? : String = "",
+  agent~ : String = "git/moonbit",
+  protocol_version~ : Int32 = 0,
+  git_dir_override~ : String = "",
 ) -> Bytes raise @bit.GitError {
   let git_dir = resolve_upload_pack_git_dir(root, git_dir_override)
   let out : Array[Byte] = []
@@ -313,7 +313,7 @@ pub fn parse_upload_pack_request(
   let shallow : Array[@bit.ObjectId] = []
   let capabilities : Array[String] = []
   let mut done = false
-  let mut deepen : Int? = None
+  let mut deepen : Int32? = None
   let mut i = 0
   let mut first_want = true
   while i + 4 <= data.length() {
@@ -410,7 +410,7 @@ pub fn parse_upload_pack_request(
     }
     i += len
   }
-  { wants, haves, capabilities, done, shallow, deepen }
+  { wants, haves, capabilities, done, shallow, deepen, }
 }
 
 ///|
@@ -418,7 +418,7 @@ pub fn upload_pack(
   fs : &@bit.RepoFileSystem,
   root : String,
   req : UploadPackRequest,
-  git_dir_override? : String = "",
+  git_dir_override~ : String = "",
 ) -> Bytes raise @bit.GitError {
   let git_dir = resolve_upload_pack_git_dir(root, git_dir_override)
   let db = ObjectDb::load(fs, git_dir)
@@ -659,7 +659,10 @@ fn upload_default_caps(agent : String) -> String {
 }
 
 ///|
-fn upload_parse_pkt_len(data : Bytes, start : Int) -> Int raise @bit.GitError {
+fn upload_parse_pkt_len(
+  data : Bytes,
+  start : Int32,
+) -> Int32 raise @bit.GitError {
   if start + 4 > data.length() {
     raise @bit.GitError::ProtocolError("Invalid pkt-line length")
   }
@@ -675,7 +678,11 @@ fn upload_parse_pkt_len(data : Bytes, start : Int) -> Int raise @bit.GitError {
 }
 
 ///|
-fn upload_bytes_to_string_range(data : Bytes, start : Int, end : Int) -> String {
+fn upload_bytes_to_string_range(
+  data : Bytes,
+  start : Int32,
+  end : Int32,
+) -> String {
   let buf = StringBuilder()
   let mut i = start
   while i < end {
@@ -740,12 +747,12 @@ pub fn UploadPackConfig::new(
   blob_packfile_uri : String?,
   allow_ref_in_want : Bool,
 ) -> UploadPackConfig {
-  { allow_filter, blob_packfile_uri, allow_ref_in_want }
+  { allow_filter, blob_packfile_uri, allow_ref_in_want, }
 }
 
 ///|
 pub fn UploadPackConfig::default() -> UploadPackConfig {
-  { allow_filter: true, blob_packfile_uri: None, allow_ref_in_want: false }
+  { allow_filter: true, blob_packfile_uri: None, allow_ref_in_want: false, }
 }
 
 ///|
@@ -817,7 +824,7 @@ pub fn ls_refs_v2(
   fs : &@bit.RepoFileSystem,
   root : String,
   req : UploadPackRequestV2,
-  git_dir_override? : String = "",
+  git_dir_override~ : String = "",
 ) -> Bytes raise @bit.GitError {
   let git_dir = resolve_upload_pack_git_dir(root, git_dir_override)
   let out : Array[Byte] = []
@@ -907,7 +914,7 @@ pub fn upload_pack_v2(
   root : String,
   req : UploadPackRequestV2,
   config : UploadPackConfig,
-  git_dir_override? : String = "",
+  git_dir_override~ : String = "",
 ) -> Bytes raise @bit.GitError {
   // Validate request against config
   if req.filter is Some(_) && !config.allow_filter {
@@ -1064,9 +1071,7 @@ fn apply_filter_spec(
 /// client says `done` — and the protocol forbids any further section once
 /// `ready` was withheld, which is exactly the rule the previous version
 /// broke by following ACKs with a packfile.
-fn build_upload_pack_response_v2_ack(
-  ack_ids : Array[@bit.ObjectId],
-) -> Bytes {
+fn build_upload_pack_response_v2_ack(ack_ids : Array[@bit.ObjectId]) -> Bytes {
   let out : Array[Byte] = []
   upload_push_bytes(out, @protocol.pktline_encode("acknowledgments\n"))
   if ack_ids.length() == 0 {

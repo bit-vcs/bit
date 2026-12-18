@@ -160,15 +160,15 @@ extern "js" fn hub_js_date_now() -> Double =
 
 ///|
 fn hub_make_stores(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> (HubJsObjectStore, HubJsRefStore, HubJsClock) raise @bit.GitError {
   let fs = hub_make_host_fs(host_id)
   let git_dir = hub_resolve_git_dir(fs, root)
-  let objects = HubJsObjectStore::{ fs, git_dir, cached_db: None }
-  let refs = HubJsRefStore::{ fs, git_dir }
+  let objects = HubJsObjectStore::{ fs, git_dir, cached_db: None, }
+  let refs = HubJsRefStore::{ fs, git_dir, }
   let now = hub_js_date_now().to_int64() / 1000L
-  let clock = HubJsClock::{ timestamp: now }
+  let clock = HubJsClock::{ timestamp: now, }
   (objects, refs, clock)
 }
 
@@ -176,7 +176,10 @@ fn hub_make_stores(
 
 ///|
 #export_name("hubIssueInit")
-pub fn js_hub_issue_init(host_id : Int, root : String) -> Result[Unit, String] {
+pub fn js_hub_issue_init(
+  host_id : Int32,
+  root : String,
+) -> Result[Unit, String] {
   hub_wrap_error(fn() -> _ raise _ {
     let (objects, refs, _) = hub_make_stores(host_id, root)
     let _ = Hub::init(objects, refs)
@@ -186,7 +189,7 @@ pub fn js_hub_issue_init(host_id : Int, root : String) -> Result[Unit, String] {
 ///|
 #export_name("hubIssueList")
 pub fn js_hub_issue_list(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   state : String,
 ) -> Result[Array[Issue], String] {
@@ -205,7 +208,7 @@ pub fn js_hub_issue_list(
 ///|
 #export_name("hubIssueGet")
 pub fn js_hub_issue_get(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   issue_id : String,
 ) -> Result[Issue?, String] {
@@ -219,7 +222,7 @@ pub fn js_hub_issue_get(
 ///|
 #export_name("hubIssueCreate")
 pub fn js_hub_issue_create(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   title : String,
   body : String,
@@ -251,7 +254,7 @@ pub fn js_hub_issue_create(
 ///|
 #export_name("hubIssueUpdate")
 pub fn js_hub_issue_update(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   issue_id : String,
   title : String,
@@ -275,7 +278,7 @@ pub fn js_hub_issue_update(
 ///|
 #export_name("hubIssueClose")
 pub fn js_hub_issue_close(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   issue_id : String,
 ) -> Result[Unit, String] {
@@ -289,7 +292,7 @@ pub fn js_hub_issue_close(
 ///|
 #export_name("hubIssueReopen")
 pub fn js_hub_issue_reopen(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   issue_id : String,
 ) -> Result[Unit, String] {
@@ -303,7 +306,7 @@ pub fn js_hub_issue_reopen(
 ///|
 #export_name("hubIssueCommentList")
 pub fn js_hub_issue_comment_list(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   issue_id : String,
 ) -> Result[Array[IssueComment], String] {
@@ -317,7 +320,7 @@ pub fn js_hub_issue_comment_list(
 ///|
 #export_name("hubIssueCommentAdd")
 pub fn js_hub_issue_comment_add(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   issue_id : String,
   author : String,
@@ -333,7 +336,7 @@ pub fn js_hub_issue_comment_add(
 ///|
 #export_name("hubIssueSearch")
 pub fn js_hub_issue_search(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   query : String,
   state : String,

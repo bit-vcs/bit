@@ -3,7 +3,7 @@
 ///|
 priv struct TreeNode {
   blob_id : @bit.ObjectId?
-  mode : Int
+  mode : Int32
   children : Map[String, TreeNode]
   base_tree_id : @bit.ObjectId?
   mut loaded : Bool
@@ -11,7 +11,7 @@ priv struct TreeNode {
 }
 
 ///|
-fn TreeNode::new_file(id : @bit.ObjectId, mode : Int) -> TreeNode {
+fn TreeNode::new_file(id : @bit.ObjectId, mode : Int32) -> TreeNode {
   {
     blob_id: Some(id),
     mode,
@@ -180,7 +180,7 @@ fn delete_recursive(
   rfs : &@bit.RepoFileSystem,
   node : TreeNode,
   parts : Array[String],
-  idx : Int,
+  idx : Int32,
 ) -> Bool raise @bit.GitError {
   if idx >= parts.length() {
     return false
@@ -220,7 +220,7 @@ fn insert_into_tree(
   root : TreeNode,
   path : String,
   blob_id : @bit.ObjectId,
-  mode : Int,
+  mode : Int32,
 ) -> Unit raise @bit.GitError {
   let parts = split_path(path)
   guard parts.length() > 0 else { return }
@@ -291,7 +291,7 @@ fn write_tree_recursive(
 }
 
 ///|
-fn parse_octal(s : String) -> Int {
+fn parse_octal(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c < '0' || c > '7' {
@@ -303,7 +303,7 @@ fn parse_octal(s : String) -> Int {
 }
 
 ///|
-fn mode_to_string(mode : Int) -> String {
+fn mode_to_string(mode : Int32) -> String {
   if mode == 0o100644 {
     "100644"
   } else if mode == 0o100755 {
@@ -316,7 +316,7 @@ fn mode_to_string(mode : Int) -> String {
 }
 
 ///|
-fn to_octal_string(value : Int) -> String {
+fn to_octal_string(value : Int32) -> String {
   if value == 0 {
     return "0"
   }
@@ -336,7 +336,7 @@ fn to_octal_string(value : Int) -> String {
 }
 
 ///|
-fn compare_strings(a : String, b : String) -> Int {
+fn compare_strings(a : String, b : String) -> Int32 {
   let a_len = a.length()
   let b_len = b.length()
   let min_len = if a_len < b_len { a_len } else { b_len }

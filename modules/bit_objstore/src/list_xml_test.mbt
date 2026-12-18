@@ -65,7 +65,10 @@ test "list xml: sizes parse and a missing size defaults to zero" {
 test "lex_compare: byte order, not length order" {
   // The distinction that broke SigV4: String::compare answers -1 here.
   inspect(@bit_objstore.lex_compare("b", "aa"), content="1")
-  inspect(@bit_objstore.lex_compare("x-amz-content-sha256", "x-amz-date"), content="-1")
+  inspect(
+    @bit_objstore.lex_compare("x-amz-content-sha256", "x-amz-date"),
+    content="-1",
+  )
   // A separator sorts before a letter, which is what Git and S3 both assume.
   inspect(@bit_objstore.lex_compare("a/b", "ab"), content="-1")
   inspect(@bit_objstore.lex_compare("log/10", "log/2"), content="-1")

@@ -244,11 +244,11 @@ async test "add: update refreshes touched tracked files for real git diff-files"
   add_test_run_git(root, ["add", "check"])
   add_test_run_git(root, ["commit", "-q", "-m", "initial"])
   let touch_code = @process.run(
-    "sh",
-    ["-c", "sleep 1 && touch check"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code
+      "sh",
+      ["-c", "sleep 1 && touch check"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code
   assert_eq(touch_code, 0)
 
   let prev_shim_cwd = @env.get_env_var("GIT_SHIM_CWD")
@@ -284,7 +284,11 @@ async fn add_test_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   assert_eq(code, 0)
 }
 
@@ -301,7 +305,11 @@ async fn add_test_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""

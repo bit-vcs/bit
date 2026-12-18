@@ -73,7 +73,7 @@ fn parse_hub_dump_options(
       }
     }
   }
-  { prefix, raw, include_deleted }
+  { prefix, raw, include_deleted, }
 }
 
 ///|

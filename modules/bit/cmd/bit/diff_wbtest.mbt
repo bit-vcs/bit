@@ -358,7 +358,7 @@ test "diff: raw worktree change tracks delete typechange and add" {
   let gitlink_id = @bitcore.ObjectId::from_hex(
     "2222222222222222222222222222222222222222",
   )
-  let missing : DiffWorktreeObserved = { mode: None, id: None }
+  let missing : DiffWorktreeObserved = { mode: None, id: None, }
   let submodule : DiffWorktreeObserved = {
     mode: Some(0o160000),
     id: Some(gitlink_id),
@@ -499,7 +499,11 @@ async test "diff: real fs diff_worktree sees gitlink head change" {
     stdout=Collect,
     stderr=Collect,
   )
-  let (code_init, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code_init, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code_init, 0)
   submodule_wbtest_run_git(init_dir, ["config", "user.name", "Test User"])
   submodule_wbtest_run_git(init_dir, [
@@ -519,7 +523,11 @@ async test "diff: real fs diff_worktree sees gitlink head change" {
     stdout=Collect,
     stderr=Collect,
   )
-  let (code_super, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code_super, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code_super, 0)
   submodule_wbtest_run_git(super_dir, ["config", "user.name", "Test User"])
   submodule_wbtest_run_git(super_dir, [
@@ -536,7 +544,11 @@ async test "diff: real fs diff_worktree sees gitlink head change" {
     stdout=Collect,
     stderr=Collect,
   )
-  let (code_add, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code_add, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code_add, 0)
   let proc_result = @process.run(
     "git",
@@ -546,7 +558,11 @@ async test "diff: real fs diff_worktree sees gitlink head change" {
     stdout=Collect,
     stderr=Collect,
   )
-  let (code_commit, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code_commit, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code_commit, 0)
   submodule_wbtest_restore_env("GIT_ALLOW_PROTOCOL", prev_allow_protocol)
 
@@ -565,7 +581,11 @@ async test "diff: real fs diff_worktree sees gitlink head change" {
     stdout=Collect,
     stderr=Collect,
   )
-  let (code_sub_add, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code_sub_add, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code_sub_add, 0)
   let proc_result = @process.run(
     "git",
@@ -575,7 +595,11 @@ async test "diff: real fs diff_worktree sees gitlink head change" {
     stdout=Collect,
     stderr=Collect,
   )
-  let (code_sub_commit, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code_sub_commit, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code_sub_commit, 0)
   let rev2 = submodule_wbtest_git_stdout(super_dir + "/init", [
       "rev-parse", "HEAD",

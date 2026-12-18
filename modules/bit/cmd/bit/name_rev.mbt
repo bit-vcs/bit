@@ -201,7 +201,7 @@ fn name_rev_build_name_map(
       name_map.set(hex, ref_name)
     }
     // Walk parents with BFS up to a depth limit
-    let queue : Array[(@bitcore.ObjectId, Int)] = [(commit_id, 0)]
+    let queue : Array[(@bitcore.ObjectId, Int32)] = [(commit_id, 0)]
     let visited : Map[String, Unit] = Map([])
     visited.set(hex, ())
     let max_depth = 256

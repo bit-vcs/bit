@@ -23,13 +23,13 @@ async fn cleanup_tmp_dir(path : String) -> Unit {
 ///|
 async fn bit_write_tree_after_add_all(root : String) -> String? {
   let add_code = @process.run("git", ["add", "-A"], inherit_env=true, cwd=root).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   if add_code != 0 {
     return None
   }
@@ -48,7 +48,11 @@ async fn bit_write_tree_after_add_all(root : String) -> String? {
       return None
     }
   }
-  let (code, out, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, out, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     return None
   }
@@ -80,7 +84,11 @@ async fn bit_cached_name_status(root : String) -> String? {
       return None
     }
   }
-  let (code, out, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, out, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     return None
   }
@@ -98,34 +106,34 @@ async fn bit_cached_name_status(root : String) -> String? {
 ///|
 async fn bit_reset_clean(root : String) -> Bool {
   let reset_code = @process.run(
-    "git",
-    ["reset", "--hard"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["reset", "--hard"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   if reset_code != 0 {
     return false
   }
   let clean_code = @process.run(
-    "git",
-    ["clean", "-fd"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["clean", "-fd"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   clean_code == 0
 }
 
@@ -202,18 +210,18 @@ async test "fingerprint: git compat mode matches git write-tree for simple files
   cleanup_tmp_dir(root)
   fs.mkdir_p(root)
   let init_code = @process.run(
-    "git",
-    ["init", "-b", "main"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["init", "-b", "main"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   if init_code != 0 {
     cleanup_tmp_dir(root)
     return
@@ -238,92 +246,92 @@ async test "fingerprint: git compat matches git add -A write-tree with staged an
   cleanup_tmp_dir(root)
   fs.mkdir_p(root)
   let init_code = @process.run(
-    "git",
-    ["init", "-b", "main"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["init", "-b", "main"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   if init_code != 0 {
     cleanup_tmp_dir(root)
     return
   }
   let cfg_email = @process.run(
-    "git",
-    ["config", "user.email", "test@example.com"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["config", "user.email", "test@example.com"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   let cfg_name = @process.run(
-    "git",
-    ["config", "user.name", "Test User"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["config", "user.name", "Test User"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   @test.assert_eq(cfg_email, 0)
   @test.assert_eq(cfg_name, 0)
   fs.mkdir_p(root + "/dir")
   fs.write_string(root + "/tracked.txt", "base\n")
   fs.write_string(root + "/dir/a.txt", "a\n")
   let add_base = @process.run("git", ["add", "-A"], inherit_env=true, cwd=root).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   let commit_base = @process.run(
-    "git",
-    ["commit", "-m", "base"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["commit", "-m", "base"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   @test.assert_eq(add_base, 0)
   @test.assert_eq(commit_base, 0)
 
   // staged + unstaged on tracked file
   fs.write_string(root + "/tracked.txt", "stage-1\n")
   let stage_code = @process.run(
-    "git",
-    ["add", "tracked.txt"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["add", "tracked.txt"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   @test.assert_eq(stage_code, 0)
   fs.write_string(root + "/tracked.txt", "worktree-2\n")
   // untracked file under new directory
@@ -395,18 +403,18 @@ async test "fingerprint: git compat add-all matrix matches git write-tree" {
   cleanup_tmp_dir(root)
   fs.mkdir_p(root)
   let init_code = @process.run(
-    "git",
-    ["init", "-b", "main"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["init", "-b", "main"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   if init_code != 0 {
     cleanup_tmp_dir(root)
     return
@@ -445,26 +453,26 @@ async test "fingerprint: git compat add-all matrix matches git write-tree" {
   fs.write_string(root + "/tracked.txt", "base\n")
   fs.write_string(root + "/dir/a.txt", "a\n")
   let add_base = @process.run("git", ["add", "-A"], inherit_env=true, cwd=root).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   let commit_base = @process.run(
-    "git",
-    ["commit", "-m", "base"],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code catch {
-    err => {
-      if @async.is_being_cancelled() {
-        raise err
+      "git",
+      ["commit", "-m", "base"],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code catch {
+      err => {
+        if @async.is_being_cancelled() {
+          raise err
+        }
+        -1
       }
-      -1
     }
-  }
   @test.assert_eq(add_base, 0)
   @test.assert_eq(commit_base, 0)
 

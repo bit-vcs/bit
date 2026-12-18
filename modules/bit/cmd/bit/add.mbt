@@ -26,7 +26,7 @@ async fn run_add_hook(
   root : String,
   git_dir : String,
   hook_name : String,
-) -> Int {
+) -> Int32 {
   let hook_git_dir = add_abs_path(git_dir)
   let work_root = add_abs_path(root)
   run_hook(fs, work_root, hook_git_dir, hook_name, work_root)
@@ -463,15 +463,19 @@ async fn add_collect_update_requested_paths(
   // Like git, `add -u` leaves skip-worktree (sparse) entries alone.
   let skip = @bitlib.read_skip_worktree_paths(fs, git_dir)
   let sparse_patterns = if @bitlib.is_sparse_checkout_enabled(fs, git_dir) {
-    @bitlib.read_sparse_patterns(fs, git_dir) catch { _ => [] }
+    @bitlib.read_sparse_patterns(fs, git_dir) catch {
+      _ => []
+    }
   } else {
     []
   }
   let tracked_paths : Array[String] = []
   for entry in entries {
     if !skip.contains(entry.path) &&
-      (sparse_patterns.length() == 0 ||
-      @bitlib.matches_sparse_pattern(entry.path, sparse_patterns)) {
+      (
+        sparse_patterns.length() == 0 ||
+        @bitlib.matches_sparse_pattern(entry.path, sparse_patterns)
+      ) {
       tracked_paths.push(entry.path)
     }
   }
@@ -556,9 +560,9 @@ async fn handle_add_dry_run(
   fs : OsFs,
   root : String,
   paths : Array[String],
-  force? : Bool = false,
-  ignore_missing? : Bool = false,
-  interactive? : Bool = false,
+  force~ : Bool = false,
+  ignore_missing~ : Bool = false,
+  interactive~ : Bool = false,
 ) -> Unit raise Error {
   if interactive {
     @sys.exit(1)
@@ -1436,7 +1440,7 @@ fn add_resolve_chmod_paths(
 }
 
 ///|
-fn add_is_regular_file_mode(mode : Int) -> Bool {
+fn add_is_regular_file_mode(mode : Int32) -> Bool {
   mode == 0o100644 || mode == 0o100755
 }
 
@@ -1476,8 +1480,8 @@ fn add_split_outside_sparse(
   fs : OsFs,
   git_dir : String,
   paths : Array[String],
-  root? : String = "",
-  explicit? : Array[(String, String)] = [],
+  root~ : String = "",
+  explicit~ : Array[(String, String)] = [],
 ) -> (Array[String], Array[String]) {
   ignore(root)
   let skip = @bitlib.read_skip_worktree_paths(fs, git_dir)
@@ -1556,7 +1560,6 @@ fn add_split_outside_sparse(
   }
   (kept, outside)
 }
-
 
 ///|
 async fn add_report_outside_sparse(outside : Array[String]) -> Unit {

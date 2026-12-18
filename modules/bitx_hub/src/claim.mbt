@@ -1,10 +1,11 @@
 ///| Work-item claim broadcasting types and logic
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ClaimAction {
   Claim
   Unclaim
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ClaimAction with Eq::{not_equal, equal}
@@ -38,12 +39,13 @@ pub fn parse_claim_action(s : String) -> ClaimAction? {
 }
 
 ///|
+#derive(Eq, Debug)
 pub struct ClaimMessage {
   issue_id : String
   action : ClaimAction
   claimer : String
   timestamp : Int64
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ClaimMessage with Eq::{not_equal, equal}
@@ -99,7 +101,7 @@ pub fn ClaimMessage::new(
   claimer : String,
   timestamp : Int64,
 ) -> ClaimMessage {
-  { issue_id, action, claimer, timestamp }
+  { issue_id, action, claimer, timestamp, }
 }
 
 ///|
@@ -215,7 +217,7 @@ pub fn resolve_active_claims(
 pub fn ClaimMessage::is_stale(
   self : ClaimMessage,
   now : Int64,
-  threshold_hours? : Int = 24,
+  threshold_hours~ : Int32 = 24,
 ) -> Bool {
   let threshold_seconds = threshold_hours.to_int64() * 3600L
   now - self.timestamp > threshold_seconds

@@ -17,7 +17,7 @@ pub struct PrMergeResult {
 
 ///|
 pub struct PrMergePolicy {
-  required_approvals : Int
+  required_approvals : Int32
   allow_request_changes : Bool
   require_signed_records : Bool
   required_workflows : Array[String]
@@ -25,10 +25,10 @@ pub struct PrMergePolicy {
 
 ///|
 pub fn PrMergePolicy::new(
-  required_approvals : Int,
+  required_approvals : Int32,
   allow_request_changes : Bool,
   require_signed_records : Bool,
-  required_workflows? : Array[String] = [],
+  required_workflows~ : Array[String] = [],
 ) -> PrMergePolicy {
   {
     required_approvals,
@@ -44,7 +44,7 @@ pub fn PrMergePolicy::default() -> PrMergePolicy {
 }
 
 ///|
-pub fn PrMergePolicy::required_approvals(self : PrMergePolicy) -> Int {
+pub fn PrMergePolicy::required_approvals(self : PrMergePolicy) -> Int32 {
   self.required_approvals
 }
 
@@ -84,7 +84,7 @@ pub fn PrMergeResult::message(self : PrMergeResult) -> String {
 }
 
 ///|
-fn summarize_latest_review_state(reviews : Array[PrReview]) -> (Int, Bool) {
+fn summarize_latest_review_state(reviews : Array[PrReview]) -> (Int32, Bool) {
   let latest_verdicts : Map[String, ReviewVerdict] = Map([])
   for review in reviews {
     latest_verdicts[review.author] = review.verdict
@@ -145,7 +145,7 @@ pub fn Hub::check_merge_policy(
   refs : &@lib.RefStore,
   pr_id : String,
   policy : PrMergePolicy,
-  signing_key? : String? = None,
+  signing_key~ : String? = None,
 ) -> Unit raise @bit.GitError {
   let pr = self.get_pr(objects, pr_id)
   guard pr is Some(existing_pr) else { return () }
@@ -226,7 +226,7 @@ pub fn Hub::merge_pr(
   clock : &@lib.Clock,
   pr_id : String,
   merger : String,
-  strategy? : PrMergeStrategy = PrMergeStrategy::Merge,
+  strategy~ : PrMergeStrategy = PrMergeStrategy::Merge,
 ) -> PrMergeResult raise @bit.GitError {
   let timestamp = clock.now()
   // Get and validate PR
@@ -251,7 +251,7 @@ pub fn Hub::merge_pr(
   let source_id = match resolve_pr_source_commit(objects, refs, existing) {
     Ok(id) => id
     Err(message) =>
-      return { success: false, commit_id: None, conflicts: [], message }
+      return { success: false, commit_id: None, conflicts: [], message, }
   }
   let target_commit = refs.resolve(existing.target_branch)
   guard target_commit is Some(target_id) else {
@@ -539,7 +539,7 @@ fn collect_tree_files(
     if entry.mode.has_prefix("04") {
       collect_tree_files(objects, entry.id, path, out)
     } else {
-      out[path] = { id: entry.id, mode: entry.mode }
+      out[path] = { id: entry.id, mode: entry.mode, }
     }
   }
 }
@@ -653,7 +653,7 @@ fn create_tree_from_files(
 }
 
 ///|
-fn count_slashes(s : String) -> Int {
+fn count_slashes(s : String) -> Int32 {
   let mut count = 0
   for c in s {
     if c == '/' {

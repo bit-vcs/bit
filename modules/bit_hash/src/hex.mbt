@@ -25,7 +25,7 @@ fn utf8_encode(s : String) -> Bytes {
 }
 
 ///|
-pub fn short_hex(hex : String, n : Int) -> String {
+pub fn short_hex(hex : String, n : Int32) -> String {
   if hex.length() <= n {
     hex
   } else {
@@ -65,7 +65,7 @@ pub fn lower_hex_string(s : String) -> String {
 }
 
 ///|
-pub fn hex_char_to_int(c : Char) -> Int raise {
+pub fn hex_char_to_int(c : Char) -> Int32 raise {
   if c >= '0' && c <= '9' {
     return c.to_int() - '0'.to_int()
   }
@@ -79,7 +79,7 @@ pub fn hex_char_to_int(c : Char) -> Int raise {
 }
 
 ///|
-pub fn int_to_hex4(n : Int) -> String {
+pub fn int_to_hex4(n : Int32) -> String {
   let digits = "0123456789abcdef"
   let mut result = ""
   let mut v = n

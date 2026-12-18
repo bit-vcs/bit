@@ -32,7 +32,7 @@ fn bench_index_ensure_dir(path : String) -> Unit {
 }
 
 ///|
-fn bench_index_ensure_repo(root : String, file_count : Int) -> Unit {
+fn bench_index_ensure_repo(root : String, file_count : Int32) -> Unit {
   let marker = bench_index_join_path(root, ".bench_ready")
   if @fs.path_exists(marker) {
     return

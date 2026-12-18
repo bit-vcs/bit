@@ -90,12 +90,12 @@ fn bitmap_test_bytes(out : Array[Byte]) -> Bytes {
 
 ///|
 fn bitmap_test_file(
-  object_count : Int,
-  commit_positions : Array[Int],
-  tree_positions : Array[Int],
-  blob_positions : Array[Int],
-  tag_positions : Array[Int],
-  tip_positions : Array[Int],
+  object_count : Int32,
+  commit_positions : Array[Int32],
+  tree_positions : Array[Int32],
+  blob_positions : Array[Int32],
+  tag_positions : Array[Int32],
+  tip_positions : Array[Int32],
 ) -> Bytes {
   let out : Array[Byte] = []
   out.push(b'B')

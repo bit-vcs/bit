@@ -142,7 +142,9 @@ async fn handle_branch(args : Array[String]) -> Unit raise Error {
   )
   if verbose && explicit_column_enabled {
     @stdio.stderr.write(
-      @utf8.encode("fatal: options '--column' and '--verbose' cannot be used together\n"),
+      @utf8.encode(
+        "fatal: options '--column' and '--verbose' cannot be used together\n",
+      ),
     )
     @sys.exit(128)
     return
@@ -246,7 +248,9 @@ async fn handle_branch(args : Array[String]) -> Unit raise Error {
                 if !force_create &&
                   @bitlib.resolve_ref(fs, git_dir, refname) is Some(_) {
                   @stdio.stderr.write(
-                    @utf8.encode("fatal: a branch named '\{name}' already exists"),
+                    @utf8.encode(
+                      "fatal: a branch named '\{name}' already exists",
+                    ),
                   )
                   @sys.exit(1)
                 }
@@ -449,7 +453,7 @@ fn branch_get_commit_subject(
 }
 
 ///|
-fn branch_pad_right(s : String, width : Int) -> String {
+fn branch_pad_right(s : String, width : Int32) -> String {
   if s.length() >= width {
     return s
   }
@@ -571,7 +575,7 @@ fn branch_resolve_column_mode(
 }
 
 ///|
-fn branch_term_columns() -> Int {
+fn branch_term_columns() -> Int32 {
   match @env.get_env_var("COLUMNS") {
     Some(raw) => {
       let parsed = @string.parse_int(raw) catch { _ => 80 }
@@ -586,17 +590,22 @@ fn branch_term_columns() -> Int {
 }
 
 ///|
-fn branch_column_linear_index(rows : Int, cols : Int, x : Int, y : Int) -> Int {
+fn branch_column_linear_index(
+  rows : Int32,
+  cols : Int32,
+  x : Int32,
+  y : Int32,
+) -> Int32 {
   ignore(cols)
   x * rows + y
 }
 
 ///|
 fn branch_column_widths(
-  lengths : Array[Int],
-  rows : Int,
-  cols : Int,
-) -> Array[Int] {
+  lengths : Array[Int32],
+  rows : Int32,
+  cols : Int32,
+) -> Array[Int32] {
   let widths = Array::make(cols, 0)
   for x in 0..<cols {
     let mut width = 0
@@ -614,15 +623,15 @@ fn branch_column_widths(
 ///|
 fn branch_format_columns(
   items : Array[String],
-  term_columns : Int,
-  dense? : Bool = false,
+  term_columns : Int32,
+  dense~ : Bool = false,
 ) -> Array[String] {
   let lines : Array[String] = []
   if items.length() == 0 {
     return lines
   }
   let padding = 1
-  let lengths : Array[Int] = []
+  let lengths : Array[Int32] = []
   let mut max_width = 0
   for item in items {
     let width = item.length()

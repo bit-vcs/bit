@@ -251,13 +251,13 @@ impl HubRepoBackend for GitHubRepoBackend with fn current_branch_name(
   root,
 ) {
   if !can_use_hub_git_backend() {
-    let fallback = BitHubRepoBackend::{  }
+    let fallback = BitHubRepoBackend::{ }
     return HubRepoBackend::current_branch_name(fallback, root)
   }
   match hub_git_head_ref_name(root) {
     Some(name) => parse_branch_ref_name(name)
     None => {
-      let fallback = BitHubRepoBackend::{  }
+      let fallback = BitHubRepoBackend::{ }
       HubRepoBackend::current_branch_name(fallback, root)
     }
   }
@@ -270,11 +270,11 @@ impl HubRepoBackend for GitHubRepoBackend with fn current_branch_name(
 fn resolve_hub_git_dir(root : String) -> String {
   match resolve_hub_repo_backend_kind() {
     HubRepoBackendKind::Bit => {
-      let backend = BitHubRepoBackend::{  }
+      let backend = BitHubRepoBackend::{ }
       HubRepoBackend::resolve_git_dir(backend, root)
     }
     HubRepoBackendKind::Git => {
-      let backend = GitHubRepoBackend::{  }
+      let backend = GitHubRepoBackend::{ }
       HubRepoBackend::resolve_git_dir(backend, root)
     }
   }
@@ -284,11 +284,11 @@ fn resolve_hub_git_dir(root : String) -> String {
 fn detect_hub_current_branch_name(root : String) -> String? {
   match resolve_hub_repo_backend_kind() {
     HubRepoBackendKind::Bit => {
-      let backend = BitHubRepoBackend::{  }
+      let backend = BitHubRepoBackend::{ }
       HubRepoBackend::current_branch_name(backend, root)
     }
     HubRepoBackendKind::Git => {
-      let backend = GitHubRepoBackend::{  }
+      let backend = GitHubRepoBackend::{ }
       HubRepoBackend::current_branch_name(backend, root)
     }
   }
@@ -298,9 +298,9 @@ fn detect_hub_current_branch_name(root : String) -> String? {
 fn make_hub_stores(
   git_dir : String,
 ) -> (&@bitlib.ObjectStore, &@bitlib.RefStore, &@bitlib.Clock) {
-  let objects : OsObjectStore = { git_dir, cached_db: None }
+  let objects : OsObjectStore = { git_dir, cached_db: None, }
   let refs : OsRefStore = { git_dir, }
-  let clock : OsClock = { time: get_commit_timestamp() }
+  let clock : OsClock = { time: get_commit_timestamp(), }
   (objects, refs, clock)
 }
 

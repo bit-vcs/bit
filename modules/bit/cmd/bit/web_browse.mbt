@@ -32,13 +32,13 @@ async fn handle_web_browse(args : Array[String]) -> Unit raise Error {
   }
   for url in urls {
     let code = @process.run(
-      browser,
-      [url],
-      inherit_env=true,
-      stdin=Stdin,
-      stdout=Stdout,
-      stderr=Stderr,
-    ).exit_code
+        browser,
+        [url],
+        inherit_env=true,
+        stdin=Stdin,
+        stdout=Stdout,
+        stderr=Stderr,
+      ).exit_code
     if code != 0 {
       eprint_line("fatal: failed to open '\{url}' with '\{browser}'")
       @sys.exit(1)

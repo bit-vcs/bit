@@ -39,8 +39,8 @@ pub fn Hub::get_work_item(
 pub fn Hub::list_work_items(
   self : Hub,
   objects : &@lib.ObjectStore,
-  state? : WorkItemState? = None,
-  kind? : WorkItemKind? = None,
+  state~ : WorkItemState? = None,
+  kind~ : WorkItemKind? = None,
 ) -> Array[WorkItem] {
   let result : Array[WorkItem] = []
   let records = self.store.list_records(objects, work_item_meta_prefix())

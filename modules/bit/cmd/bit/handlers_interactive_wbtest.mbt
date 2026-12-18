@@ -10,7 +10,7 @@ test "interactive: detect add patch mode" {
 ///|
 async test "interactive: add patch default runner rejects with error" {
   let runner_called = Array(capacity=1)
-  let runner = Some(async fn(_args : Array[String]) -> Int noraise {
+  let runner = Some(async fn(_args : Array[String]) -> Int32 noraise {
     runner_called.push(true)
     0
   })
@@ -28,7 +28,7 @@ async test "interactive: add patch default runner delegates to real git argv" {
     process_runner=Some(async fn(
       program : String,
       argv : Array[String],
-    ) -> Int noraise {
+    ) -> Int32 noraise {
       seen_programs.push(program)
       seen_argvs.push(argv)
       0
@@ -46,7 +46,7 @@ async test "interactive: add patch runner nonzero exit raises error" {
   try {
     run_add_interactive(
       ["-p", "README.md"],
-      runner=Some(async fn(_args : Array[String]) -> Int noraise { 1 }),
+      runner=Some(async fn(_args : Array[String]) -> Int32 noraise { 1 }),
     )
     fail("expected add interactive failure")
   } catch {

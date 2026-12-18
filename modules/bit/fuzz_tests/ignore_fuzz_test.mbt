@@ -1,5 +1,5 @@
 ///|
-fn build_rule_content(rng : Lcg, len : Int) -> String {
+fn build_rule_content(rng : Lcg, len : Int32) -> String {
   let sb = StringBuilder()
   for _ in 0..<len {
     let v = rng.next_int() % 100
@@ -18,7 +18,7 @@ fn build_rule_content(rng : Lcg, len : Int) -> String {
 }
 
 ///|
-fn build_pattern(rng : Lcg, len : Int) -> String {
+fn build_pattern(rng : Lcg, len : Int32) -> String {
   let sb = StringBuilder()
   for _ in 0..<len {
     let v = rng.next_int() % 10
@@ -37,7 +37,7 @@ fn build_pattern(rng : Lcg, len : Int) -> String {
 }
 
 ///|
-fn build_path(rng : Lcg, len : Int) -> String {
+fn build_path(rng : Lcg, len : Int32) -> String {
   let sb = StringBuilder()
   for _ in 0..<len {
     let v = rng.next_int() % 20

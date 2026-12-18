@@ -49,15 +49,15 @@ pub async fn fetch_pack_with_http(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : @protocol.FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
     @bit.HttpResponse,
     Bytes,
   ) raise @bit.GitError,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes raise @bit.GitError {
   @protocol.fetch_pack_with_http(
     remote,
@@ -77,15 +77,15 @@ pub async fn fetch_pack_with_http_result(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : @protocol.FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
     @bit.HttpResponse,
     Bytes,
   ) raise @bit.GitError,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> @protocol.FetchPackResult raise @bit.GitError {
   @protocol.fetch_pack_with_http_result(
     remote,
@@ -105,15 +105,15 @@ pub async fn fetch_objects_with_http(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : @protocol.FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
     @bit.HttpResponse,
     Bytes,
   ) raise @bit.GitError,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   @protocol.fetch_objects_with_http(
     remote,
@@ -132,7 +132,7 @@ pub async fn fetch_objects_with_http(
 pub async fn clone_with_http(
   remote : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : @protocol.FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
@@ -149,7 +149,7 @@ pub async fn clone_with_http(
 pub async fn clone_to_fs_with_http(
   remote : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : @protocol.FilterSpec,
   fs : &@bit.FileSystem,
   root : String,
@@ -159,7 +159,7 @@ pub async fn clone_to_fs_with_http(
     Bytes,
   ) raise @bit.GitError,
   rfs : &@bit.RepoFileSystem,
-  no_checkout? : Bool = false,
+  no_checkout~ : Bool = false,
 ) -> Array[(@bit.ObjectId, String)] raise @bit.GitError {
   @protocol.clone_to_fs_with_http(
     remote,

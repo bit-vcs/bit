@@ -5,16 +5,21 @@
 struct FakeTransport {
   replies : Array[@bit_objstore.HttpReply]
   seen : Array[(String, String, Map[String, String])]
-  mut next : Int
+  mut next : Int32
 }
 
 ///|
-fn FakeTransport::new(replies : Array[@bit_objstore.HttpReply]) -> FakeTransport {
-  { replies, seen: [], next: 0 }
+fn FakeTransport::new(
+  replies : Array[@bit_objstore.HttpReply],
+) -> FakeTransport {
+  { replies, seen: [], next: 0, }
 }
 
 ///|
-fn FakeTransport::store(self : FakeTransport, path_style : Bool) -> @bit_objstore.S3Store {
+fn FakeTransport::store(
+  self : FakeTransport,
+  path_style : Bool,
+) -> @bit_objstore.S3Store {
   let config : @bit_objstore.S3Config = {
     endpoint: "https://s3.us-east-1.amazonaws.com",
     region: "us-east-1",
@@ -41,11 +46,11 @@ fn FakeTransport::store(self : FakeTransport, path_style : Bool) -> @bit_objstor
 
 ///|
 fn reply(
-  status : Int,
-  headers? : Map[String, String] = Map([]),
-  body? : String = "",
+  status : Int32,
+  headers~ : Map[String, String] = Map([]),
+  body~ : String = "",
 ) -> @bit_objstore.HttpReply {
-  { status, headers, body: @utf8.encode(body) }
+  { status, headers, body: @utf8.encode(body), }
 }
 
 ///|
@@ -97,7 +102,7 @@ async test "s3: a range read sends a Range header and accepts 206" {
   ])
   let store = fake.store(true)
   inspect(
-    store.get_range("wal/big.pack", { start: 100L, end: 103L }),
+    store.get_range("wal/big.pack", { start: 100L, end: 103L, }),
     content="Found(4 bytes, e)",
   )
   let (_, _, headers) = fake.seen[0]
@@ -109,7 +114,11 @@ async test "s3: create-only write sends If-None-Match: *" {
   let fake = FakeTransport::new([reply(200, headers={ "ETag": "\"new\"" })])
   let store = fake.store(true)
   inspect(
-    store.put("wal/p.pack", @utf8.encode("x"), @bit_objstore.PutCondition::IfNotExists),
+    store.put(
+      "wal/p.pack",
+      @utf8.encode("x"),
+      @bit_objstore.PutCondition::IfNotExists,
+    ),
     content="Applied(new)",
   )
   let (_, _, headers) = fake.seen[0]
@@ -121,7 +130,11 @@ async test "s3: compare-and-swap sends If-Match and maps 412 to NotApplied" {
   let fake = FakeTransport::new([reply(412, body="PreconditionFailed")])
   let store = fake.store(true)
   inspect(
-    store.put("manifest.json", @utf8.encode("{}"), @bit_objstore.PutCondition::IfMatch("v1")),
+    store.put(
+      "manifest.json",
+      @utf8.encode("{}"),
+      @bit_objstore.PutCondition::IfMatch("v1"),
+    ),
     content="NotApplied",
   )
   let (_, _, headers) = fake.seen[0]
@@ -135,7 +148,11 @@ async test "s3: 409 is a lost race, not a failure" {
   let fake = FakeTransport::new([reply(409)])
   let store = fake.store(true)
   inspect(
-    store.put("manifest.json", @utf8.encode("{}"), @bit_objstore.PutCondition::IfMatch("v1")),
+    store.put(
+      "manifest.json",
+      @utf8.encode("{}"),
+      @bit_objstore.PutCondition::IfMatch("v1"),
+    ),
     content="NotApplied",
   )
 }
@@ -146,7 +163,11 @@ async test "s3: 5xx and 429 leave the write indeterminate" {
     let fake = FakeTransport::new([reply(status)])
     let store = fake.store(true)
     inspect(
-      store.put("k", @utf8.encode("v"), @bit_objstore.PutCondition::Unconditional),
+      store.put(
+        "k",
+        @utf8.encode("v"),
+        @bit_objstore.PutCondition::Unconditional,
+      ),
       content="Unknown",
     )
   }
@@ -179,7 +200,11 @@ async test "s3: a store that rejects conditional writes fails loudly" {
   let fake = FakeTransport::new([reply(400, body="InvalidArgument")])
   let store = fake.store(true)
   let message = try {
-    let _ = store.put("k", @utf8.encode("v"), @bit_objstore.PutCondition::IfMatch("v1"))
+    let _ = store.put(
+      "k",
+      @utf8.encode("v"),
+      @bit_objstore.PutCondition::IfMatch("v1"),
+    )
     "<no error>"
   } catch {
     e => e.to_string()

@@ -115,7 +115,9 @@ test "fast_import_parse_ident: no angle bracket" {
 
 ///|
 test "fast_import_parse_file_op: modify" {
-  let result = @bit_fast_import.fast_import_parse_file_op("M 100644 :1 path/file.txt")
+  let result = @bit_fast_import.fast_import_parse_file_op(
+    "M 100644 :1 path/file.txt",
+  )
   @test.assert_eq(
     result,
     Some(
@@ -147,7 +149,9 @@ test "fast_import_parse_file_op: modify with hex sha" {
 
 ///|
 test "fast_import_parse_file_op: modify inline" {
-  let result = @bit_fast_import.fast_import_parse_file_op("M 100644 inline README.md")
+  let result = @bit_fast_import.fast_import_parse_file_op(
+    "M 100644 inline README.md",
+  )
   @test.assert_eq(
     result,
     Some(
@@ -163,7 +167,10 @@ test "fast_import_parse_file_op: modify inline" {
 ///|
 test "fast_import_parse_file_op: delete" {
   let result = @bit_fast_import.fast_import_parse_file_op("D path.txt")
-  @test.assert_eq(result, Some(@bit_fast_import.FastImportFileOp::Delete(path="path.txt")))
+  @test.assert_eq(
+    result,
+    Some(@bit_fast_import.FastImportFileOp::Delete(path="path.txt")),
+  )
 }
 
 ///|
@@ -174,35 +181,49 @@ test "fast_import_parse_file_op: deleteall" {
 
 ///|
 test "fast_import_parse_file_op: rename" {
-  let result = @bit_fast_import.fast_import_parse_file_op("R old/path.txt new/path.txt")
+  let result = @bit_fast_import.fast_import_parse_file_op(
+    "R old/path.txt new/path.txt",
+  )
   @test.assert_eq(
     result,
     Some(
-      @bit_fast_import.FastImportFileOp::Rename(old_path="old/path.txt", new_path="new/path.txt"),
+      @bit_fast_import.FastImportFileOp::Rename(
+        old_path="old/path.txt",
+        new_path="new/path.txt",
+      ),
     ),
   )
 }
 
 ///|
 test "fast_import_parse_file_op: copy" {
-  let result = @bit_fast_import.fast_import_parse_file_op("C src/file.txt dst/file.txt")
+  let result = @bit_fast_import.fast_import_parse_file_op(
+    "C src/file.txt dst/file.txt",
+  )
   @test.assert_eq(
     result,
     Some(
-      @bit_fast_import.FastImportFileOp::Copy(old_path="src/file.txt", new_path="dst/file.txt"),
+      @bit_fast_import.FastImportFileOp::Copy(
+        old_path="src/file.txt",
+        new_path="dst/file.txt",
+      ),
     ),
   )
 }
 
 ///|
 test "fast_import_parse_file_op: unrecognized" {
-  let result = @bit_fast_import.fast_import_parse_file_op("commit refs/heads/main")
+  let result = @bit_fast_import.fast_import_parse_file_op(
+    "commit refs/heads/main",
+  )
   assert_true(result is None)
 }
 
 ///|
 test "fast_import_parse_file_op: quoted path" {
-  let result = @bit_fast_import.fast_import_parse_file_op("D \"path with spaces.txt\"")
+  let result = @bit_fast_import.fast_import_parse_file_op(
+    "D \"path with spaces.txt\"",
+  )
   @test.assert_eq(
     result,
     Some(@bit_fast_import.FastImportFileOp::Delete(path="path with spaces.txt")),
@@ -248,13 +269,19 @@ test "fast_import_parse_marks: skip invalid lines" {
 test "fast_import_parse_trim: basic" {
   @test.assert_eq(@bit_fast_import.fast_import_parse_trim("  hello  "), "hello")
   @test.assert_eq(@bit_fast_import.fast_import_parse_trim("hello"), "hello")
-  @test.assert_eq(@bit_fast_import.fast_import_parse_trim("\n\thello\r\n"), "hello")
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_trim("\n\thello\r\n"),
+    "hello",
+  )
   @test.assert_eq(@bit_fast_import.fast_import_parse_trim(""), "")
 }
 
 ///|
 test "fast_import_parse_unquote_path: unquoted" {
-  @test.assert_eq(@bit_fast_import.fast_import_parse_unquote_path("simple/path"), "simple/path")
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_unquote_path("simple/path"),
+    "simple/path",
+  )
 }
 
 ///|
@@ -267,21 +294,37 @@ test "fast_import_parse_unquote_path: quoted" {
 
 ///|
 test "fast_import_parse_unquote_path: escape sequences" {
-  @test.assert_eq(@bit_fast_import.fast_import_parse_unquote_path("\"a\\nb\""), "a\nb")
-  @test.assert_eq(@bit_fast_import.fast_import_parse_unquote_path("\"a\\tb\""), "a\tb")
-  @test.assert_eq(@bit_fast_import.fast_import_parse_unquote_path("\"a\\\\b\""), "a\\b")
-  @test.assert_eq(@bit_fast_import.fast_import_parse_unquote_path("\"a\\\"b\""), "a\"b")
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_unquote_path("\"a\\nb\""),
+    "a\nb",
+  )
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_unquote_path("\"a\\tb\""),
+    "a\tb",
+  )
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_unquote_path("\"a\\\\b\""),
+    "a\\b",
+  )
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_unquote_path("\"a\\\"b\""),
+    "a\"b",
+  )
 }
 
 ///|
 test "fast_import_parse_split_two_paths: unquoted" {
-  let result = @bit_fast_import.fast_import_parse_split_two_paths("old.txt new.txt")
+  let result = @bit_fast_import.fast_import_parse_split_two_paths(
+    "old.txt new.txt",
+  )
   @test.assert_eq(result, Some(("old.txt", "new.txt")))
 }
 
 ///|
 test "fast_import_parse_split_two_paths: first quoted" {
-  let result = @bit_fast_import.fast_import_parse_split_two_paths("\"old file.txt\" new.txt")
+  let result = @bit_fast_import.fast_import_parse_split_two_paths(
+    "\"old file.txt\" new.txt",
+  )
   @test.assert_eq(result, Some(("old file.txt", "new.txt")))
 }
 
@@ -293,7 +336,13 @@ test "fast_import_parse_split_two_paths: no space" {
 
 ///|
 test "fast_import_parse_string_byte_count: ascii" {
-  @test.assert_eq(@bit_fast_import.fast_import_parse_string_byte_count("hello"), 5)
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_string_byte_count("hello"),
+    5,
+  )
   @test.assert_eq(@bit_fast_import.fast_import_parse_string_byte_count(""), 0)
-  @test.assert_eq(@bit_fast_import.fast_import_parse_string_byte_count("ab cd"), 5)
+  @test.assert_eq(
+    @bit_fast_import.fast_import_parse_string_byte_count("ab cd"),
+    5,
+  )
 }

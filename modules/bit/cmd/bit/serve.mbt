@@ -95,7 +95,7 @@ fn parse_hub_serve_options(args : Array[String]) -> HubServeOptions? {
         None => "relay+https://bit-relay.mizchi.workers.dev"
       }
   }
-  Some({ relay_url: url, _repo: repo, allow_push, broadcast, auto_fetch, room })
+  Some({ relay_url: url, _repo: repo, allow_push, broadcast, auto_fetch, room, })
 }
 
 ///|
@@ -146,7 +146,7 @@ fn serve_json_get_string(obj : Map[String, Json], key : String) -> String? {
 }
 
 ///|
-fn serve_b64_char(idx : Int) -> Char {
+fn serve_b64_char(idx : Int32) -> Char {
   let table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
   let mut pos = 0
   for c in table {
@@ -186,7 +186,7 @@ fn serve_base64_encode(data : Bytes) -> String {
 }
 
 ///|
-fn serve_b64_decode_char(c : Char) -> Int {
+fn serve_b64_decode_char(c : Char) -> Int32 {
   if c >= 'A' && c <= 'Z' {
     c.to_int() - 'A'.to_int()
   } else if c >= 'a' && c <= 'z' {
@@ -205,7 +205,7 @@ fn serve_b64_decode_char(c : Char) -> Int {
 ///|
 fn serve_base64_decode(b64 : String) -> Bytes {
   let out : Array[Byte] = []
-  let chars : Array[Int] = []
+  let chars : Array[Int32] = []
   for c in b64 {
     if c == '=' {
       break
@@ -276,7 +276,7 @@ async fn serve_register_session(base_url : String) -> ServeSession raise Error {
       "Missing session_token in register response",
     )
   }
-  { session_id, session_token }
+  { session_id, session_token, }
 }
 
 ///|
@@ -354,8 +354,8 @@ fn serve_parse_poll_response(body : Bytes) -> Array[ServePollRequest]? {
 async fn serve_poll(
   base_url : String,
   session_id : String,
-  timeout : Int,
-  session_token? : String = "",
+  timeout : Int32,
+  session_token~ : String = "",
 ) -> Array[ServePollRequest] raise Error {
   let url = if session_token.length() > 0 {
     "\{base_url}/api/v1/serve/poll?session=\{session_id}&timeout=\{timeout}&session_token=\{session_token}"
@@ -390,11 +390,11 @@ async fn serve_respond(
   base_url : String,
   session_id : String,
   request_id : String,
-  status : Int,
+  status : Int32,
   response_headers : Map[String, String],
   body_base64 : String,
-  session_token? : String = "",
-  incoming_refs? : Array[String] = [],
+  session_token~ : String = "",
+  incoming_refs~ : Array[String] = [],
 ) -> Unit raise Error {
   let url = if session_token.length() > 0 {
     "\{base_url}/api/v1/serve/respond?session=\{session_id}&session_token=\{session_token}"
@@ -579,9 +579,9 @@ fn serve_lfs_parse_batch_request(body : Bytes) -> ServeLfsBatchRequest? {
     if size < 0L {
       return None
     }
-    objects.push({ oid, size })
+    objects.push({ oid, size, })
   }
-  Some({ operation, objects })
+  Some({ operation, objects, })
 }
 
 ///|
@@ -593,7 +593,7 @@ fn serve_lfs_object_href(req : ServePollRequest, oid : String) -> String {
 fn serve_lfs_object_error(
   oid : String,
   size : Int64,
-  code : Int,
+  code : Int32,
   message : String,
 ) -> Json {
   let item : Map[String, Json] = Map([])
@@ -629,7 +629,7 @@ fn serve_lfs_batch_response(
   repo_root : String,
   req : ServePollRequest,
   allow_push : Bool,
-) -> (Int, Map[String, String], Bytes, Array[String]) {
+) -> (Int32, Map[String, String], Bytes, Array[String]) {
   let body = match req.body_base64 {
     Some(b64) => serve_base64_decode(b64)
     None => Bytes::new(0)
@@ -700,7 +700,7 @@ fn serve_lfs_put_object(
   req : ServePollRequest,
   oid : String,
   allow_push : Bool,
-) -> (Int, Map[String, String], Bytes, Array[String]) raise Error {
+) -> (Int32, Map[String, String], Bytes, Array[String]) raise Error {
   if !allow_push {
     return (
       403,
@@ -733,7 +733,7 @@ fn serve_lfs_put_object(
 fn serve_lfs_get_object(
   repo_root : String,
   oid : String,
-) -> (Int, Map[String, String], Bytes, Array[String]) raise Error {
+) -> (Int32, Map[String, String], Bytes, Array[String]) raise Error {
   let fs = OsFs::new()
   let git_dir = normalize_repo_root(repo_root) + "/.git"
   let path = @bitlib.lfs_object_path(git_dir, oid)
@@ -753,7 +753,7 @@ fn serve_handle_lfs_request(
   repo_root : String,
   req : ServePollRequest,
   allow_push : Bool,
-) -> (Int, Map[String, String], Bytes, Array[String]) raise Error {
+) -> (Int32, Map[String, String], Bytes, Array[String]) raise Error {
   let req_method_lower = req.req_method.to_lower()
   if req.path.has_prefix("/info/lfs/objects/batch") {
     if req_method_lower != "post" {
@@ -804,8 +804,8 @@ fn serve_rewrite_ref_incoming(refname : String) -> String {
 async fn serve_handle_git_request(
   repo_root : String,
   req : ServePollRequest,
-  allow_push? : Bool = false,
-) -> (Int, Map[String, String], Bytes, Array[String]) raise Error {
+  allow_push~ : Bool = false,
+) -> (Int32, Map[String, String], Bytes, Array[String]) raise Error {
   let path = req.path
   if path.has_prefix("/info/lfs/") {
     serve_handle_lfs_request(repo_root, req, allow_push)
@@ -1087,7 +1087,7 @@ fn serve_rewrite_status_response(
 }
 
 ///|
-fn serve_parse_pkt_len(data : Bytes, start : Int) -> Int {
+fn serve_parse_pkt_len(data : Bytes, start : Int32) -> Int32 {
   if start + 4 > data.length() {
     return 0
   }
@@ -1109,7 +1109,7 @@ fn serve_parse_pkt_len(data : Bytes, start : Int) -> Int {
 }
 
 ///|
-fn serve_bytes_to_string(data : Bytes, start : Int, end : Int) -> String {
+fn serve_bytes_to_string(data : Bytes, start : Int32, end : Int32) -> String {
   let buf = StringBuilder()
   let mut i = start
   while i < end {
@@ -1260,7 +1260,7 @@ async fn serve_broadcast_push_notification(
   session_id : String,
   repo_root : String,
   _path : String,
-  room? : String = "",
+  room~ : String = "",
 ) -> Unit raise Error {
   // Collect incoming refs that were just updated
   let fs = OsFs::new()
@@ -1322,7 +1322,7 @@ struct ServeFeatureBroadcast {
 ///|
 fn serve_parse_room_poll_response(
   body : Bytes,
-) -> (Int, Array[ServeFeatureBroadcast])? {
+) -> (Int32, Array[ServeFeatureBroadcast])? {
   let text = serve_decode_bytes(body)
   let parsed = @json.parse(text) catch { _ => return None }
   guard parsed is Json::Object(root) else { return None }
@@ -1378,7 +1378,7 @@ fn serve_parse_room_poll_response(
         }
       _ => ()
     }
-    broadcasts.push({ sender_session_id: session_id, refs })
+    broadcasts.push({ sender_session_id: session_id, refs, })
   }
   Some((next_cursor, broadcasts))
 }
@@ -1389,8 +1389,8 @@ async fn serve_auto_fetch_from_room(
   room : String,
   own_session_id : String,
   repo_root : String,
-  cursor : Int,
-) -> Int raise Error {
+  cursor : Int32,
+) -> Int32 raise Error {
   let url = "\{base_url}/api/v1/poll?room=\{room}&after=\{cursor}&limit=50"
   let headers : Map[String, String] = Map([])
   let (status_code, body) = serve_http_get(url, headers)

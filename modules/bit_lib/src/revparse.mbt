@@ -439,7 +439,7 @@ fn commit_nth_parent(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
   commit_id : @bit.ObjectId,
-  nth_parent : Int,
+  nth_parent : Int32,
 ) -> @bit.ObjectId? raise @bit.GitError {
   if nth_parent <= 0 {
     return Some(commit_id)
@@ -507,7 +507,7 @@ fn revparse_read_graft_parents(
 }
 
 ///|
-fn substring_revparse(s : String, start : Int, end : Int) -> String {
+fn substring_revparse(s : String, start : Int32, end : Int32) -> String {
   let chars = s.to_array()
   let result = StringBuilder()
   for i = start; i < end && i < chars.length(); i = i + 1 {
@@ -782,7 +782,7 @@ fn ref_trim_line(line : String) -> String {
 
 ///|
 /// Parse `--short=N` value into an integer.
-pub fn parse_rev_parse_short_length(value : String) -> Int? {
+pub fn parse_rev_parse_short_length(value : String) -> Int32? {
   if value.length() == 0 {
     return None
   }
@@ -838,7 +838,7 @@ fn resolve_reflog_numeric_selector(
 ///|
 /// Parse a reflog numeric selector like `main@{2}` or `@{0}`.
 /// Returns (refname, index) where refname is canonicalised.
-pub fn parse_reflog_selector(spec : String) -> (String, Int)? {
+pub fn parse_reflog_selector(spec : String) -> (String, Int32)? {
   guard spec.has_suffix("}") else { return None }
   match spec.find("@{") {
     Some(idx) => {
@@ -992,9 +992,9 @@ pub fn rev_parse_glob_match(text : String, pattern : String) -> Bool {
 ///|
 fn rev_parse_glob_match_inner(
   t : Array[Char],
-  ti : Int,
+  ti : Int32,
   p : Array[Char],
-  pi : Int,
+  pi : Int32,
 ) -> Bool {
   let mut ti = ti
   let mut pi = pi
@@ -1026,7 +1026,7 @@ fn rev_parse_glob_match_inner(
 
 ///|
 /// Parse `@{-N}` prefix. Returns (N, rest_of_spec).
-pub fn parse_at_minus_prefix(spec : String) -> (Int, String)? {
+pub fn parse_at_minus_prefix(spec : String) -> (Int32, String)? {
   guard spec.has_prefix("@{-") else { return None }
   let chars = spec.to_array()
   let mut i = 3
@@ -1049,7 +1049,7 @@ pub fn parse_at_minus_prefix(spec : String) -> (Int, String)? {
 
 ///|
 /// Shorten a hex OID to the requested length (minimum 4).
-pub fn shorten_oid_hex(hex : String, requested : Int) -> String {
+pub fn shorten_oid_hex(hex : String, requested : Int32) -> String {
   let mut length = requested
   if length < 4 {
     length = 4
@@ -1196,7 +1196,7 @@ pub fn rev_parse_apply_prefix_to_colon_path(
 
 ///|
 /// Parse index pathspec like `:0:path` or `:path`.
-pub fn parse_index_pathspec(spec : String) -> (Int, String?) {
+pub fn parse_index_pathspec(spec : String) -> (Int32, String?) {
   if !spec.has_prefix(":") || spec.length() <= 1 {
     return (0, None)
   }
@@ -1363,7 +1363,7 @@ pub fn parseopt_split_lines(s : String) -> Array[String] {
 
 ///|
 /// Find the first space or tab in a string.
-pub fn parseopt_find_space(s : String) -> Int? {
+pub fn parseopt_find_space(s : String) -> Int32? {
   for i = 0; i < s.length(); i = i + 1 {
     let c = s[i]
     if c == ' ' || c == '\t' {
@@ -1389,7 +1389,7 @@ pub fn parseopt_skipspaces(s : String) -> String {
 
 ///|
 /// Find the index of the first flag character (`*`, `=`, `?`, `!`).
-pub fn parseopt_find_flags(s : String) -> Int {
+pub fn parseopt_find_flags(s : String) -> Int32 {
   for i = 0; i < s.length(); i = i + 1 {
     let c = s[i]
     if c == '*' || c == '=' || c == '?' || c == '!' {
@@ -1401,7 +1401,7 @@ pub fn parseopt_find_flags(s : String) -> Int {
 
 ///|
 /// Find the index of a specific character in a string.
-pub fn parseopt_find_char(s : String, ch : Char) -> Int? {
+pub fn parseopt_find_char(s : String, ch : Char) -> Int32? {
   for i = 0; i < s.length(); i = i + 1 {
     if s[i].to_int() == ch.to_int() {
       return Some(i)

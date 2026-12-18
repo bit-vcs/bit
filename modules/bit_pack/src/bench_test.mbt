@@ -5,7 +5,7 @@
 /// - moon bench -p mizchi/bit/pack --target native -f bench_test.mbt
 
 ///|
-fn make_blob_objects(count : Int) -> Array[@bit.PackObject] {
+fn make_blob_objects(count : Int32) -> Array[@bit.PackObject] {
   let objects : Array[@bit.PackObject] = []
   for i in 0..<count {
     let data = Bytes::from_array(
@@ -19,7 +19,7 @@ fn make_blob_objects(count : Int) -> Array[@bit.PackObject] {
 }
 
 ///|
-fn make_similar_blob_objects(count : Int) -> Array[@bit.PackObject] {
+fn make_similar_blob_objects(count : Int32) -> Array[@bit.PackObject] {
   let base = "This is a shared base content that will be used for delta compression. It contains enough text to make delta encoding worthwhile. Line number: "
   let objects : Array[@bit.PackObject] = []
   for i in 0..<count {

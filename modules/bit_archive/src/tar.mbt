@@ -2,7 +2,7 @@
 
 ///|
 /// Format an Int64 value as a zero-padded octal string of the given width.
-pub fn tar_format_octal(value : Int64, width : Int) -> String {
+pub fn tar_format_octal(value : Int64, width : Int32) -> String {
   if value == 0L {
     let buf = StringBuilder()
     for _i in 0..<width {
@@ -40,9 +40,9 @@ pub fn tar_format_octal(value : Int64, width : Int) -> String {
 /// Write a UTF-8 string into a byte buffer at the given offset, up to max_len bytes.
 pub fn tar_write_string(
   buf : FixedArray[Byte],
-  offset : Int,
+  offset : Int32,
   s : String,
-  max_len : Int,
+  max_len : Int32,
 ) -> Unit {
   let bytes = @utf8.encode(s)
   let len = if bytes.length() < max_len { bytes.length() } else { max_len }
@@ -88,8 +88,8 @@ pub fn tar_split_path(path : String) -> (String, String) {
 ///  - `linkname`: symlink target (empty for non-symlinks)
 pub fn tar_make_header(
   path : String,
-  mode : Int,
-  size : Int,
+  mode : Int32,
+  size : Int32,
   mtime : Int64,
   typeflag : Byte,
   linkname : String,

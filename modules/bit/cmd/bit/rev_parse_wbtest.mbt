@@ -219,7 +219,9 @@ test "rev-parse: --resolve-git-dir follows absolute Windows gitfile targets" {
   fs.mkdir_p("C:/linked")
   fs.write_string("C:/linked/.git", "gitdir: C:/repo/.git/worktrees/linked\n")
   fs.mkdir_p("C:/repo/.git/worktrees/linked")
-  fs.write_string("C:/repo/.git/worktrees/linked/HEAD", "ref: refs/heads/main\n")
+  fs.write_string(
+    "C:/repo/.git/worktrees/linked/HEAD", "ref: refs/heads/main\n",
+  )
   assert_eq(
     rev_parse_resolve_git_dir_arg(fs, "/cwd", "C:/linked/.git"),
     Some("C:/repo/.git/worktrees/linked"),

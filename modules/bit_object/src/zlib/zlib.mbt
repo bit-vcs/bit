@@ -7,7 +7,7 @@
 ///|
 /// Default ceiling for decompressed output (256 MiB), guarding against
 /// decompression bombs.
-pub let default_max_decompressed_size : Int = 256 * 1024 * 1024
+pub let default_max_decompressed_size : Int32 = 256 * 1024 * 1024
 
 ///|
 pub using @czlib {type ZlibErrorKind}
@@ -19,7 +19,7 @@ pub(all) suberror ZlibError {
 }
 
 ///|
-pub impl Show for ZlibError with output(self, logger) {
+pub impl Show for ZlibError with fn output(self, logger) {
   let ZlibError(_, msg) = self
   logger.write_string(msg)
 }
@@ -50,7 +50,7 @@ pub fn zlib_compress_stored(data : BytesView) -> Bytes {
 /// Drive core's streaming zlib `Encoder` to completion. It only takes a
 /// `level`, unlike `@czlib.compress`, whose `Strategy` dispatch keeps the
 /// split/optimal block planners reachable and bloats tree-shaken JS bundles.
-fn zlib_encode(data : BytesView, level : Int) -> Bytes {
+fn zlib_encode(data : BytesView, level : Int32) -> Bytes {
   let encoder = @czlib.Encoder(level~)
   let chunk = FixedArray::make(65536, b'\x00')
   let out = @buffer.Buffer(capacity=data.length() / 2 + 64)
@@ -66,22 +66,22 @@ fn zlib_encode(data : BytesView, level : Int) -> Bytes {
 
 ///|
 /// First input slice offered to the decoder; doubled while it asks for more.
-let decode_input_initial : Int = 1024
+let decode_input_initial : Int32 = 1024
 
 ///|
 /// Largest input slice offered at once (the decoder's own buffering limit).
-let decode_input_max : Int = 65536
+let decode_input_max : Int32 = 65536
 
 ///|
 /// Initial output capacity; doubled while the decoder asks for room, so a tiny
 /// object doesn't pay for allocating and zeroing a large buffer.
-let decode_output_initial : Int = 1024
+let decode_output_initial : Int32 = 1024
 
 ///|
 /// Decompress a complete zlib stream; trailing bytes are rejected.
 pub fn zlib_decompress(
   data : BytesView,
-  max_size? : Int = default_max_decompressed_size,
+  max_size~ : Int32 = default_max_decompressed_size,
 ) -> Bytes raise ZlibError {
   // Same decoder path as `zlib_decompress_at`; keeping a single inflate
   // implementation reachable keeps tree-shaken JS bundles small.
@@ -98,9 +98,9 @@ pub fn zlib_decompress(
 /// Bytes after the stream are left untouched.
 pub fn zlib_decompress_at(
   data : BytesView,
-  start : Int,
-  max_size? : Int = default_max_decompressed_size,
-) -> (Bytes, Int) raise ZlibError {
+  start : Int32,
+  max_size~ : Int32 = default_max_decompressed_size,
+) -> (Bytes, Int32) raise ZlibError {
   let len = data.length()
   if start < 0 || start > len {
     raise ZlibError(InvalidArgument, "zlib: start offset out of range")
@@ -172,7 +172,7 @@ pub fn zlib_decompress_at(
 
 ///|
 /// Adler-32 checksum (RFC 1950).
-pub fn adler32(data : BytesView) -> UInt {
+pub fn adler32(data : BytesView) -> UInt32 {
   let mod_adler = 65521U
   // Largest n such that 255n(n+1)/2 + (n+1)(BASE-1) fits in 32 bits.
   let nmax = 5552

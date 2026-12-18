@@ -4,8 +4,8 @@
 pub fn init_repo(
   fs : &@types.FileSystem,
   root : String,
-  default_branch? : String = "main",
-  bare? : Bool = false,
+  default_branch~ : String = "main",
+  bare~ : Bool = false,
 ) -> Unit raise @object.GitError {
   @bitlib.init_repo(fs, root, default_branch~, bare~)
 }

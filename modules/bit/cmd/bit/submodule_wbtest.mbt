@@ -1,5 +1,5 @@
 ///|
-fn submodule_wbtest_entry(path : String, mode : Int) -> @bitlib.IndexEntry {
+fn submodule_wbtest_entry(path : String, mode : Int32) -> @bitlib.IndexEntry {
   let zero = @bitcore.ObjectId::new(FixedArray::make(20, b'\x00'))
   @bitlib.IndexEntry::new(path, zero, mode, 0)
 }
@@ -22,7 +22,11 @@ async fn submodule_wbtest_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
 }
 
@@ -39,7 +43,11 @@ async fn submodule_wbtest_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""
@@ -50,7 +58,7 @@ async fn submodule_wbtest_git_stdout(
 async fn submodule_wbtest_git_stderr(
   cwd : String,
   args : Array[String],
-) -> (Int, String) raise Error {
+) -> (Int32, String) raise Error {
   let proc_result = @process.run(
     "git",
     args[:],
@@ -59,7 +67,11 @@ async fn submodule_wbtest_git_stderr(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let text = @utf8.decode(stderr) catch { _ => "" }
   (code, text)
 }
@@ -76,7 +88,7 @@ fn submodule_wbtest_restore_env(name : String, value : String?) -> Unit {
 async fn submodule_wbtest_collect_shim_git_stderr(
   cwd : String,
   args : Array[String],
-) -> (Int, String) raise Error {
+) -> (Int32, String) raise Error {
   let repo_root = wbtest_resolve_repo_root()
   let shim_git = repo_root + "/tools/git-shim/bin/git"
   let env : Map[String, String] = {
@@ -98,7 +110,11 @@ async fn submodule_wbtest_collect_shim_git_stderr(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let text = @utf8.decode(stderr) catch { _ => "" }
   (code, text)
 }
@@ -749,7 +765,7 @@ test "submodule missing url: index gitlink without config entry is reported" {
 ///|
 test "submodule missing url: empty url is treated as missing" {
   let missing = submodule_missing_url_paths(
-    [{ name: "s", path: "sub", url: "" }],
+    [{ name: "s", path: "sub", url: "", }],
     ["sub"],
     [],
   )
@@ -769,7 +785,7 @@ test "submodule update: missing config url marks path uninitialized" {
     get_current_timestamp().to_string()
   cleanup_tree(fs, root)
   fs.mkdir_p(root + "/.git")
-  let submodules = [{ name: "example", path: "init", url: "./init" }]
+  let submodules = [{ name: "example", path: "init", url: "./init", }]
   @test.assert_eq(
     submodule_uninitialized_paths(fs, root + "/.git", submodules, ["init"]),
     ["init"],
@@ -804,7 +820,7 @@ test "submodule update: missing gitmodules entry still prints not initialized pa
     submodule_update_notice_paths(
       fs,
       root + "/.git",
-      [{ name: "example", path: "init", url: "./init" }],
+      [{ name: "example", path: "init", url: "./init", }],
       ["init"],
       ["init"],
     ),
@@ -858,7 +874,7 @@ test "submodule status: explicit non-gitlink path is unmatched" {
 ///|
 test "submodule known paths: merges gitmodules and index paths" {
   let known = submodule_known_paths(
-    [{ name: "s", path: "sub", url: "./sub" }],
+    [{ name: "s", path: "sub", url: "./sub", }],
     ["indexed"],
   )
   @test.assert_eq(known, ["indexed", "sub"])
@@ -985,10 +1001,10 @@ test "submodule target paths: exclude-only pathspec applies to all known paths" 
     @bitcore.TestFs::new(),
     "/repo/.git",
     [
-      { name: "sub0", path: "sub0", url: "./sub0" },
-      { name: "sub1", path: "sub1", url: "./sub1" },
-      { name: "sub2", path: "sub2", url: "./sub2" },
-      { name: "sub3", path: "sub3", url: "./sub3" },
+      { name: "sub0", path: "sub0", url: "./sub0", },
+      { name: "sub1", path: "sub1", url: "./sub1", },
+      { name: "sub2", path: "sub2", url: "./sub2", },
+      { name: "sub3", path: "sub3", url: "./sub3", },
     ],
     ["sub0", "sub1", "sub2", "sub3"],
     [":(exclude)sub0"],
@@ -1011,8 +1027,8 @@ test "submodule target paths: dot active filter selects all known paths" {
     fs,
     root + "/.git",
     [
-      { name: "sub0", path: "sub0", url: "./sub0" },
-      { name: "sub1", path: "sub1", url: "./sub1" },
+      { name: "sub0", path: "sub0", url: "./sub0", },
+      { name: "sub1", path: "sub1", url: "./sub1", },
     ],
     ["sub0", "sub1"],
     [],
@@ -1039,10 +1055,10 @@ test "submodule target paths: global active filters restrict default update set"
     fs,
     root + "/.git",
     [
-      { name: "sub0", path: "sub0", url: "./sub0" },
-      { name: "sub1", path: "sub1", url: "./sub1" },
-      { name: "sub2", path: "sub2", url: "./sub2" },
-      { name: "sub3", path: "sub3", url: "./sub3" },
+      { name: "sub0", path: "sub0", url: "./sub0", },
+      { name: "sub1", path: "sub1", url: "./sub1", },
+      { name: "sub2", path: "sub2", url: "./sub2", },
+      { name: "sub3", path: "sub3", url: "./sub3", },
     ],
     ["sub0", "sub1", "sub2", "sub3"],
     [],
@@ -1071,10 +1087,10 @@ test "submodule target paths: per-submodule active overrides global filters" {
     fs,
     root + "/.git",
     [
-      { name: "sub0", path: "sub0", url: "./sub0" },
-      { name: "sub1", path: "sub1", url: "./sub1" },
-      { name: "sub2", path: "sub2", url: "./sub2" },
-      { name: "sub3", path: "sub3", url: "./sub3" },
+      { name: "sub0", path: "sub0", url: "./sub0", },
+      { name: "sub1", path: "sub1", url: "./sub1", },
+      { name: "sub2", path: "sub2", url: "./sub2", },
+      { name: "sub3", path: "sub3", url: "./sub3", },
     ],
     ["sub0", "sub1", "sub2", "sub3"],
     [],
@@ -1223,7 +1239,7 @@ test "submodule config: parser reads path and url entries" {
     "[submodule \"example\"]\n\tpath = init\n\turl = ./init\n",
   )
   @test.assert_eq(parse_submodule_config(fs, root + "/.git"), [
-    { name: "example", path: "init", url: "./init" },
+    { name: "example", path: "init", url: "./init", },
   ])
   cleanup_tree(fs, root)
 }
@@ -1231,13 +1247,15 @@ test "submodule config: parser reads path and url entries" {
 ///|
 test "submodule status infos: ignores config-only path" {
   let merged = submodule_status_infos(
-    [{ name: "example", path: "init", url: "./init" }],
+    [{ name: "example", path: "init", url: "./init", }],
     [
-      { name: "example", path: "init", url: "./override" },
-      { name: "example2", path: "example2", url: "./init2" },
+      { name: "example", path: "init", url: "./override", },
+      { name: "example2", path: "example2", url: "./init2", },
     ],
   )
-  @test.assert_eq(merged, [{ name: "example", path: "init", url: "./override" }])
+  @test.assert_eq(merged, [
+    { name: "example", path: "init", url: "./override", },
+  ])
 }
 
 ///|
@@ -1998,10 +2016,10 @@ async test "submodule add: cloned gitlink repo stays clean for diff-files" {
   submodule_wbtest_run_git(root, ["add", "a", "init", "z"])
   submodule_wbtest_run_git(root, ["commit", "-q", "-m", "super commit 1"])
   let mv_code = @process.run(
-    "mv",
-    [init_dir, root + "/.subrepo"],
-    inherit_env=true,
-  ).exit_code
+      "mv",
+      [init_dir, root + "/.subrepo"],
+      inherit_env=true,
+    ).exit_code
   @test.assert_eq(mv_code, 0)
 
   submodule_wbtest_run_git(root, [

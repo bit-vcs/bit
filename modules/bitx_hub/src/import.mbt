@@ -2,22 +2,22 @@
 
 ///|
 pub struct ImportStats {
-  created : Int
-  updated : Int
+  created : Int32
+  updated : Int32
 }
 
 ///|
-pub fn ImportStats::new(created : Int, updated : Int) -> ImportStats {
-  { created, updated }
+pub fn ImportStats::new(created : Int32, updated : Int32) -> ImportStats {
+  { created, updated, }
 }
 
 ///|
-pub fn ImportStats::created(self : ImportStats) -> Int {
+pub fn ImportStats::created(self : ImportStats) -> Int32 {
   self.created
 }
 
 ///|
-pub fn ImportStats::updated(self : ImportStats) -> Int {
+pub fn ImportStats::updated(self : ImportStats) -> Int32 {
   self.updated
 }
 

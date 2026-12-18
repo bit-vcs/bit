@@ -4,7 +4,7 @@ async fn handle_revert(args : Array[String]) -> Unit raise Error {
   let git_dir = resolve_git_dir(OsFs::new(), root)
   let fs = OsFs::new()
   let mut no_commit = false
-  let mut mainline : Int? = None
+  let mut mainline : Int32? = None
   let mut do_continue = false
   let mut do_abort = false
   let mut do_skip = false
@@ -51,12 +51,7 @@ async fn handle_revert(args : Array[String]) -> Unit raise Error {
         " \t\r\n",
       )
       // Reset to ORIG_HEAD
-      @bitlib.reset_merge(
-        wfs,
-        rfs,
-        root,
-        @bitcore.ObjectId::from_hex(orig_hex),
-      )
+      @bitlib.reset_merge(wfs, rfs, root, @bitcore.ObjectId::from_hex(orig_hex))
       wfs.remove_file(orig_head_path) catch {
         _ => ()
       }
@@ -134,7 +129,9 @@ async fn handle_revert(args : Array[String]) -> Unit raise Error {
   // Check if revert already in progress
   if rfs.is_file(revert_head_path) {
     @stdio.stderr.write(
-      @utf8.encode("error: revert already in progress, use --continue, --abort, or --skip"),
+      @utf8.encode(
+        "error: revert already in progress, use --continue, --abort, or --skip",
+      ),
     )
     eprint_sparse_not_updated_warning()
     @sys.exit(1)
@@ -168,7 +165,9 @@ async fn handle_revert(args : Array[String]) -> Unit raise Error {
         match result.commit_id {
           Some(id) => {
             let short = string_slice_to(id.to_hex(), 7)
-            print_line("[\{short}] Revert \"\{revert_subject_of(rfs, git_dir, cid)}\"")
+            print_line(
+              "[\{short}] Revert \"\{revert_subject_of(rfs, git_dir, cid)}\"",
+            )
           }
           None => ()
         }

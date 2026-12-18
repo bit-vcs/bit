@@ -17,7 +17,7 @@ struct RevListMissing {
 
 ///|
 fn RevListMissing::new(action : String) -> RevListMissing {
-  { action, entries: [], seen: Map([]), promisor_objects: None, fatal: None }
+  { action, entries: [], seen: Map([]), promisor_objects: None, fatal: None, }
 }
 
 ///|

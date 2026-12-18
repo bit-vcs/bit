@@ -14,7 +14,7 @@ fn log_parse_bool_value(value : String) -> Bool? {
 }
 
 ///|
-fn log_normalize_abbrev_length(value : Int) -> Int {
+fn log_normalize_abbrev_length(value : Int32) -> Int32 {
   if value <= 0 {
     7
   } else if value < 4 {
@@ -27,7 +27,7 @@ fn log_normalize_abbrev_length(value : Int) -> Int {
 }
 
 ///|
-fn log_parse_abbrev_length_value(value : String) -> Int? {
+fn log_parse_abbrev_length_value(value : String) -> Int32? {
   let trimmed = trim_string(value)
   match log_parse_bool_value(trimmed) {
     Some(false) => Some(40)
@@ -43,9 +43,9 @@ fn log_parse_abbrev_length_value(value : String) -> Int? {
 fn log_resolve_abbrev_length(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
-  cli_override : Int?,
+  cli_override : Int32?,
   no_abbrev : Bool,
-) -> Int {
+) -> Int32 {
   if no_abbrev {
     return 40
   }
@@ -92,7 +92,7 @@ fn log_resolve_abbrev_commit(
 }
 
 ///|
-fn log_abbrev_hex(hex : String, abbrev_len : Int) -> String {
+fn log_abbrev_hex(hex : String, abbrev_len : Int32) -> String {
   if abbrev_len >= hex.length() {
     hex
   } else {
@@ -102,7 +102,7 @@ fn log_abbrev_hex(hex : String, abbrev_len : Int) -> String {
 
 ///|
 /// Find byte index of ".." in arg, returning -1 if not found or if "..." is present.
-fn log_find_dotdot(arg : String) -> Int {
+fn log_find_dotdot(arg : String) -> Int32 {
   // Convert to array of chars for indexed access
   let chars : Array[Char] = []
   for c in arg {
@@ -123,7 +123,7 @@ fn log_find_dotdot(arg : String) -> Int {
 }
 
 ///|
-fn log_find_tripledot(arg : String) -> Int {
+fn log_find_tripledot(arg : String) -> Int32 {
   let chars : Array[Char] = []
   for c in arg {
     chars.push(c)
@@ -163,14 +163,14 @@ async fn delegate_log_to_real_git(args : Array[String], cwd : String) -> Unit {
     argv.push(arg)
   }
   let code = @process.run(
-    resolve_real_git_for_dispatch(),
-    argv,
-    inherit_env=true,
-    cwd~,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_dispatch(),
+      argv,
+      inherit_env=true,
+      cwd~,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }
 
@@ -288,7 +288,7 @@ fn log_signature_display_config_enabled(git_dir : String) -> Bool {
 }
 
 ///|
-fn log_need_real_git(args : Array[String], git_dir? : String = "") -> Bool {
+fn log_need_real_git(args : Array[String], git_dir~ : String = "") -> Bool {
   if log_args_request_signature_placeholder(args) {
     return true
   }
@@ -722,7 +722,7 @@ fn log_read_config_entries(
               end=config_line.length(),
             ),
           )
-          entries.push({ has_value: true, value })
+          entries.push({ has_value: true, value, })
         }
       }
       None => {
@@ -732,7 +732,7 @@ fn log_read_config_entries(
         }
         let token = raw_token.to_lower()
         if token == key_lower {
-          entries.push({ has_value: false, value: "" })
+          entries.push({ has_value: false, value: "", })
         }
       }
     }
@@ -761,7 +761,7 @@ fn log_read_config_entries(
           }
           None =>
             if line.to_lower() == override_key {
-              entries.push({ has_value: false, value: "" })
+              entries.push({ has_value: false, value: "", })
             }
         }
       }
@@ -960,7 +960,7 @@ fn log_make_decoration_options(
 fn log_should_emit_simplified_entry(
   ref_names : Map[String, Array[String]],
   hex : String,
-  parent_count : Int,
+  parent_count : Int32,
 ) -> Bool {
   match ref_names.get(hex) {
     Some(names) if names.length() > 0 => true
@@ -1292,7 +1292,7 @@ fn log_commit_has_ancestor(
   rfs : &@bitcore.RepoFileSystem,
   commit_id : @bitcore.ObjectId,
   ancestor_ids : Array[@bitcore.ObjectId],
-  first_parent? : Bool = false,
+  first_parent~ : Bool = false,
 ) -> Bool raise Error {
   if ancestor_ids.length() == 0 {
     return true
@@ -1335,7 +1335,7 @@ struct CommitFormatData {
   id : @bitcore.ObjectId
   tree : @bitcore.ObjectId
   parents : Array[@bitcore.ObjectId]
-  abbrev_len : Int
+  abbrev_len : Int32
   encoding : String
   author_name : String
   author_email : String
@@ -1403,16 +1403,16 @@ fn parse_commit_format_data(
   tree : @bitcore.ObjectId,
   parents : Array[@bitcore.ObjectId],
   ref_names : Map[String, Array[String]],
-  abbrev_len? : Int = 7,
-  date_format? : String = "",
-  left_right_marker? : String = "",
-  reflog_selector_short? : String? = None,
-  reflog_selector? : String? = None,
-  reflog_message? : String? = None,
-  reflog_author_name? : String? = None,
-  reflog_author_email? : String? = None,
-  pretty_color_enabled? : Bool = false,
-  pretty_auto_color? : String = "\u001b[33m",
+  abbrev_len~ : Int32 = 7,
+  date_format~ : String = "",
+  left_right_marker~ : String = "",
+  reflog_selector_short~ : String? = None,
+  reflog_selector~ : String? = None,
+  reflog_message~ : String? = None,
+  reflog_author_name~ : String? = None,
+  reflog_author_email~ : String? = None,
+  pretty_color_enabled~ : Bool = false,
+  pretty_auto_color~ : String = "\u001b[33m",
 ) -> CommitFormatData {
   let text = decode_bytes(data)
   let (message_bytes, explicit_encoding) = log_extract_commit_message_and_encoding(
@@ -1581,8 +1581,8 @@ async fn log_stdout_is_tty() -> Bool {
 ///|
 fn log_parse_pretty_color_directive_text(
   chars : Array[Char],
-  percent_idx : Int,
-) -> (String, Int)? {
+  percent_idx : Int32,
+) -> (String, Int32)? {
   if percent_idx + 1 >= chars.length() || chars[percent_idx + 1] != 'C' {
     return None
   }
@@ -1613,7 +1613,7 @@ fn log_parse_pretty_color_directive_text(
 fn log_resolve_pretty_color_directive(
   spec : String,
   data : CommitFormatData,
-) -> (String, Int) {
+) -> (String, Int32) {
   let lower = trim_string(spec).to_lower()
   if lower == "" {
     return ("", -1)
@@ -1694,9 +1694,9 @@ fn parse_ident_parts(ident : String) -> (String, String, Int64, String) {
 
 ///|
 struct LogWrapSpec {
-  width : Int
-  indent1 : Int
-  indent2 : Int
+  width : Int32
+  indent1 : Int32
+  indent2 : Int32
 }
 
 ///|
@@ -1726,11 +1726,11 @@ fn log_parse_wrap_spec(text : String) -> LogWrapSpec {
   } else {
     0
   }
-  { width, indent1, indent2 }
+  { width, indent1, indent2, }
 }
 
 ///|
-fn log_indent_string(count : Int) -> String {
+fn log_indent_string(count : Int32) -> String {
   let out = StringBuilder()
   for _ in 0..<count {
     out.write_char(' ')
@@ -2141,8 +2141,8 @@ fn log_resolve_targets(
   revs : Array[String],
   branch_patterns : Array[String],
   all_refs : Bool,
-  default_head? : Bool = true,
-  ignore_missing? : Bool = false,
+  default_head~ : Bool = true,
+  ignore_missing~ : Bool = false,
 ) -> Array[(String, @bitcore.ObjectId)] raise Error {
   let targets : Array[(String, @bitcore.ObjectId)] = []
   let db = @bitlib.ObjectDb::load(rfs, git_dir)
@@ -2205,7 +2205,7 @@ fn log_sort_targets_by_time(
   rfs : &@bitcore.RepoFileSystem,
   targets : Array[(String, @bitcore.ObjectId)],
 ) -> Array[(String, @bitcore.ObjectId)] {
-  let ordered : Array[(Int64, Int, (String, @bitcore.ObjectId))] = []
+  let ordered : Array[(Int64, Int32, (String, @bitcore.ObjectId))] = []
   for i in 0..<targets.length() {
     let target = targets[i]
     let ts = log_get_commit_timestamp(db, rfs, target.1)
@@ -2286,12 +2286,12 @@ fn log_build_commit_sources(
   git_dir : String,
   start_targets : Array[(String, @bitcore.ObjectId)],
   exclude_ids : Map[String, Bool],
-  first_parent? : Bool = false,
+  first_parent~ : Bool = false,
 ) -> Map[String, String] raise Error {
   let db = @bitlib.ObjectDb::load(rfs, git_dir)
   let out : Map[String, String] = Map([])
   let visited : Map[String, Bool] = Map([])
-  let queue : Array[(Int64, Int, @bitcore.ObjectId, String)] = []
+  let queue : Array[(Int64, Int32, @bitcore.ObjectId, String)] = []
   let mut seq = 0
   for target in start_targets {
     let name = target.0
@@ -2322,7 +2322,7 @@ fn log_build_commit_sources(
   }
   while queue.length() > 0 {
     let (_, _, id, name) = queue[0]
-    let new_q : Array[(Int64, Int, @bitcore.ObjectId, String)] = []
+    let new_q : Array[(Int64, Int32, @bitcore.ObjectId, String)] = []
     for i in 1..<queue.length() {
       new_q.push(queue[i])
     }
@@ -2882,8 +2882,8 @@ fn log_commit_matches_history_filters(
   detect_renames : Bool,
   detect_copies : Bool,
   simplify_merges : Bool,
-  full_history? : Bool = false,
-  show_pulls_visible? : Map[String, Bool]? = None,
+  full_history~ : Bool = false,
+  show_pulls_visible~ : Map[String, Bool]? = None,
 ) -> Bool raise Error {
   if !log_commit_matches_simplify_merges(
       rfs, git_dir, db, commit_id, pathspecs, simplify_merges,
@@ -2960,7 +2960,7 @@ priv struct LogRawResult {
 }
 
 ///|
-fn log_format_raw_result(result : LogRawResult, abbrev_len : Int) -> String {
+fn log_format_raw_result(result : LogRawResult, abbrev_len : Int32) -> String {
   let old_hex = log_abbrev_hex(result.old_id.to_hex(), abbrev_len)
   let new_hex = log_abbrev_hex(result.new_id.to_hex(), abbrev_len)
   let path_part = if result.status.has_prefix("R") ||
@@ -3274,7 +3274,7 @@ fn log_string_without_last_char(text : String) -> String {
 }
 
 ///|
-fn log_repeat_char(c : Char, count : Int) -> String {
+fn log_repeat_char(c : Char, count : Int32) -> String {
   let out = StringBuilder()
   let mut i = 0
   while i < count {
@@ -3287,7 +3287,7 @@ fn log_repeat_char(c : Char, count : Int) -> String {
 ///|
 fn log_apply_width_directive(
   text : String,
-  width : Int,
+  width : Int32,
   mode : String,
 ) -> String {
   if width <= 0 {
@@ -3318,9 +3318,9 @@ fn log_apply_width_directive(
 ///|
 fn log_format_commit_spec(
   chars : Array[Char],
-  spec_idx : Int,
+  spec_idx : Int32,
   data : CommitFormatData,
-) -> (String, Int) {
+) -> (String, Int32) {
   if spec_idx >= chars.length() {
     return ("", spec_idx)
   }
@@ -3447,9 +3447,9 @@ fn log_format_commit_spec(
 ///|
 fn log_format_commit_width_spec(
   chars : Array[Char],
-  percent_idx : Int,
+  percent_idx : Int32,
   data : CommitFormatData,
-) -> (String, Int)? {
+) -> (String, Int32)? {
   if percent_idx + 2 >= chars.length() ||
     chars[percent_idx + 1] != '<' ||
     chars[percent_idx + 2] != '(' {
@@ -3658,7 +3658,7 @@ fn log_split_reflog_target(rev : String) -> (String, String?) {
 }
 
 ///|
-fn log_parse_reflog_selector_index(selector : String) -> Int? {
+fn log_parse_reflog_selector_index(selector : String) -> Int32? {
   if selector.length() == 0 {
     return None
   }
@@ -3685,9 +3685,9 @@ fn log_reflog_selector_uses_date(
 
 ///|
 fn log_resolve_reflog_start_index(
-  entry_count : Int,
+  entry_count : Int32,
   explicit_selector : String?,
-) -> Int? {
+) -> Int32? {
   match explicit_selector {
     Some(selector) =>
       match log_parse_reflog_selector_index(selector) {
@@ -3702,7 +3702,7 @@ fn log_resolve_reflog_start_index(
 ///|
 fn log_format_reflog_selector(
   display_ref : String,
-  index : Int,
+  index : Int32,
   timestamp : Int64,
   timezone : String,
   explicit_selector : String?,
@@ -3777,7 +3777,7 @@ fn shorten_reflog_refname(refname : String) -> String {
 fn log_format_commit_identity(
   id : @bitcore.ObjectId,
   parents : Array[@bitcore.ObjectId],
-  abbrev_len : Int,
+  abbrev_len : Int32,
   abbrev_commit : Bool,
   show_parents : Bool,
 ) -> String {
@@ -3846,7 +3846,7 @@ async fn log_emit_default_commit_entry(
   entry : LogWalkEntry,
   ref_names : Map[String, Array[String]],
   abbrev_commit : Bool,
-  abbrev_len : Int,
+  abbrev_len : Int32,
   date_format : String,
   line_prefix : String,
   show_stat : Bool,
@@ -3858,16 +3858,16 @@ async fn log_emit_default_commit_entry(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
   db : @bitlib.ObjectDb,
-  reflog_selector? : String? = None,
-  reflog_identity? : String? = None,
-  reflog_message? : String? = None,
-  name_only? : Bool = false,
-  name_status? : Bool = false,
-  show_parents? : Bool = false,
-  rotate_to? : String? = None,
-  skip_to? : String? = None,
-  pathspecs? : Array[String] = [],
-  full_diff? : Bool = false,
+  reflog_selector~ : String? = None,
+  reflog_identity~ : String? = None,
+  reflog_message~ : String? = None,
+  name_only~ : Bool = false,
+  name_status~ : Bool = false,
+  show_parents~ : Bool = false,
+  rotate_to~ : String? = None,
+  skip_to~ : String? = None,
+  pathspecs~ : Array[String] = [],
+  full_diff~ : Bool = false,
 ) -> Unit raise Error {
   let deco = format_decoration(ref_names, entry.id.to_hex())
   let header_identity = log_format_commit_identity(
@@ -4085,7 +4085,7 @@ async fn handle_log(args : Array[String]) -> Unit raise Error {
   let mut no_merges = false
   let mut show_parents = false
   let mut abbrev_commit_override : Bool? = None
-  let mut abbrev_len_override : Int? = None
+  let mut abbrev_len_override : Int32? = None
   let mut no_abbrev = false
   let grep_patterns : Array[String] = []
   let grep_reflog_patterns : Array[String] = []
@@ -5894,7 +5894,9 @@ async fn handle_whatchanged(args : Array[String]) -> Unit raise Error {
   }
   if !acknowledged {
     @stdio.stderr.write(
-      @utf8.encode("'git whatchanged' is nominated for removal.\n\nhint: You can replace 'git whatchanged <opts>' with:\nhint:\tgit log <opts> --raw --no-merges\nhint: Or make an alias:\nhint:\tgit config set --global alias.whatchanged 'log --raw --no-merges'\n\nIf you still use this command, here's what you can do:\n\n- read https://git-scm.com/docs/BreakingChanges.html\n- check if anyone has discussed this on the mailing\n  list and if they came up with something that can\n  help you: https://lore.kernel.org/git/?q=git%20whatchanged\n- send an email to <git@vger.kernel.org> to let us\n  know that you still use this command and were unable\n  to determine a suitable replacement\n\nfatal: refusing to run without --i-still-use-this\n"),
+      @utf8.encode(
+        "'git whatchanged' is nominated for removal.\n\nhint: You can replace 'git whatchanged <opts>' with:\nhint:\tgit log <opts> --raw --no-merges\nhint: Or make an alias:\nhint:\tgit config set --global alias.whatchanged 'log --raw --no-merges'\n\nIf you still use this command, here's what you can do:\n\n- read https://git-scm.com/docs/BreakingChanges.html\n- check if anyone has discussed this on the mailing\n  list and if they came up with something that can\n  help you: https://lore.kernel.org/git/?q=git%20whatchanged\n- send an email to <git@vger.kernel.org> to let us\n  know that you still use this command and were unable\n  to determine a suitable replacement\n\nfatal: refusing to run without --i-still-use-this\n",
+      ),
     )
     @sys.exit(128)
   }
@@ -5918,7 +5920,7 @@ struct LogWalkEntry {
   tree : @bitcore.ObjectId
   parent_tree : @bitcore.ObjectId?
   parents : Array[@bitcore.ObjectId]
-  parent_count : Int
+  parent_count : Int32
   boundary : Bool
 }
 
@@ -6036,13 +6038,13 @@ fn log_walk_commits(
   git_dir : String,
   start_ids : Array[@bitcore.ObjectId],
   exclude_ids : Map[String, Bool],
-  max_count : Int,
+  max_count : Int32,
   since_ts : Int64,
   until_ts : Int64,
   include_parent_tree : Bool,
-  first_parent? : Bool = false,
-  topo_order? : Bool = false,
-  show_boundary? : Bool = false,
+  first_parent~ : Bool = false,
+  topo_order~ : Bool = false,
+  show_boundary~ : Bool = false,
 ) -> Array[LogWalkEntry] raise Error {
   db.set_skip_verify(true)
   let commit_cache : Map[String, @bitcore.PackObject] = Map([])
@@ -6052,7 +6054,7 @@ fn log_walk_commits(
   let boundary_ids : Array[@bitcore.ObjectId] = []
   // Max heap: (committer timestamp, insertion order, id). The insertion
   // order preserves the old queue's stable behaviour for equal timestamps.
-  let queue : Array[(Int64, Int, @bitcore.ObjectId)] = []
+  let queue : Array[(Int64, Int32, @bitcore.ObjectId)] = []
   let mut queue_sequence = 0
   // For topo_order: DFS stack follows first-parent chains
   let topo_stack : Array[@bitcore.ObjectId] = []
@@ -6185,8 +6187,8 @@ fn log_walk_commits(
 ///|
 /// Higher timestamps win; equal timestamps keep insertion order.
 fn log_queue_higher_priority(
-  left : (Int64, Int, @bitcore.ObjectId),
-  right : (Int64, Int, @bitcore.ObjectId),
+  left : (Int64, Int32, @bitcore.ObjectId),
+  right : (Int64, Int32, @bitcore.ObjectId),
 ) -> Bool {
   left.0 > right.0 || (left.0 == right.0 && left.1 < right.1)
 }
@@ -6194,8 +6196,8 @@ fn log_queue_higher_priority(
 ///|
 /// Insert an item into a max heap in O(log N).
 fn log_queue_push(
-  queue : Array[(Int64, Int, @bitcore.ObjectId)],
-  item : (Int64, Int, @bitcore.ObjectId),
+  queue : Array[(Int64, Int32, @bitcore.ObjectId)],
+  item : (Int64, Int32, @bitcore.ObjectId),
 ) -> Unit {
   queue.push(item)
   let mut child = queue.length() - 1
@@ -6214,8 +6216,8 @@ fn log_queue_push(
 ///|
 /// Remove the highest-priority item from a max heap in O(log N).
 fn log_queue_pop(
-  queue : Array[(Int64, Int, @bitcore.ObjectId)],
-) -> (Int64, Int, @bitcore.ObjectId)? {
+  queue : Array[(Int64, Int32, @bitcore.ObjectId)],
+) -> (Int64, Int32, @bitcore.ObjectId)? {
   if queue.length() == 0 {
     return None
   }
@@ -6350,7 +6352,7 @@ fn log_parse_entry_from_obj(
   data : Bytes,
   tree : @bitcore.ObjectId,
   parents : Array[@bitcore.ObjectId],
-  boundary? : Bool = false,
+  boundary~ : Bool = false,
 ) -> LogWalkEntry {
   let text = decode_bytes(data)
   let mut author = ""
@@ -6427,7 +6429,7 @@ fn log_load_entry(
 async fn log_with_graph(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
-  max_count : Int,
+  max_count : Int32,
   oneline : Bool,
   all_refs : Bool,
   decorate : Bool,
@@ -6437,7 +6439,7 @@ async fn log_with_graph(
   range_excludes : Array[String],
   first_parent : Bool,
   show_parents : Bool,
-  abbrev_len : Int,
+  abbrev_len : Int32,
   abbrev_commit : Bool,
   show_boundary : Bool,
   pathspecs : Array[String],
@@ -6448,7 +6450,7 @@ async fn log_with_graph(
   detect_copies : Bool,
   diff_filter_include : Map[String, Bool],
   diff_filter_exclude : Map[String, Bool],
-  graph_max_lanes : Int,
+  graph_max_lanes : Int32,
 ) -> Unit raise Error {
   let db = @bitlib.ObjectDb::load(rfs, git_dir)
   // Collect starting points
@@ -6612,7 +6614,7 @@ async fn log_with_graph(
           memo,
           pathspecs,
         )
-        simplified.push({ ..e, parents: rp, parent_count: rp.length() })
+        simplified.push({ ..e, parents: rp, parent_count: rp.length(), })
       }
     }
     simplified
@@ -6765,7 +6767,7 @@ fn log_graph_order_sort(entries : Array[LogWalkEntry]) -> Array[LogWalkEntry] {
   if n == 0 {
     return entries
   }
-  let idx : Map[String, Int] = Map([])
+  let idx : Map[String, Int32] = Map([])
   for i in 0..<n {
     idx[entries[i].id.to_hex()] = i
   }
@@ -6783,7 +6785,7 @@ fn log_graph_order_sort(entries : Array[LogWalkEntry]) -> Array[LogWalkEntry] {
   // Tips are the commits no listed commit points at (in-degree 1), kept in
   // traversal order; the stack is that list reversed so popping the end yields
   // tips in traversal order while parents enqueued later are emitted LIFO.
-  let stack : Array[Int] = []
+  let stack : Array[Int32] = []
   for k in 0..<n {
     let i = n - 1 - k
     if indeg[i] == 1 {
@@ -6819,12 +6821,12 @@ async fn log_emit_commit_graph(
   db : @bitlib.ObjectDb,
   rfs : &@bitcore.RepoFileSystem,
   oneline : Bool,
-  abbrev_len : Int,
+  abbrev_len : Int32,
   abbrev_commit : Bool,
   show_parents : Bool,
   first_parent : Bool,
   ref_names : Map[String, Array[String]],
-  graph_max_lanes : Int,
+  graph_max_lanes : Int32,
 ) -> Unit raise Error {
   let g = GitGraph::new(shown, first_parent, graph_max_lanes)
   let mut shown_one = false

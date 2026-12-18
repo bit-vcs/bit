@@ -2,11 +2,11 @@
 
 ///|
 priv struct HubJsHostFs {
-  host_id : Int
+  host_id : Int32
 }
 
 ///|
-fn hub_make_host_fs(host_id : Int) -> HubJsHostFs {
+fn hub_make_host_fs(host_id : Int32) -> HubJsHostFs {
   { host_id, }
 }
 
@@ -18,7 +18,7 @@ extern "js" fn hub_js_host_last_error() -> String =
 
 ///|
 extern "js" fn hub_js_host_write_file(
-  host_id : Int,
+  host_id : Int32,
   path : String,
   content : FixedArray[Byte],
 ) -> String? =
@@ -32,7 +32,7 @@ extern "js" fn hub_js_host_write_file(
 
 ///|
 extern "js" fn hub_js_host_write_string(
-  host_id : Int,
+  host_id : Int32,
   path : String,
   content : String,
 ) -> String? =
@@ -45,7 +45,7 @@ extern "js" fn hub_js_host_write_string(
   #| }
 
 ///|
-extern "js" fn hub_js_host_mkdir_p(host_id : Int, path : String) -> String? =
+extern "js" fn hub_js_host_mkdir_p(host_id : Int32, path : String) -> String? =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -56,7 +56,7 @@ extern "js" fn hub_js_host_mkdir_p(host_id : Int, path : String) -> String? =
 
 ///|
 extern "js" fn hub_js_host_read_file(
-  host_id : Int,
+  host_id : Int32,
   path : String,
 ) -> FixedArray[Byte]? =
   #| (hostId, path) => {
@@ -76,7 +76,7 @@ extern "js" fn hub_js_host_read_file(
 
 ///|
 extern "js" fn hub_js_host_readdir(
-  host_id : Int,
+  host_id : Int32,
   path : String,
 ) -> FixedArray[String]? =
   #| (hostId, path) => {
@@ -90,7 +90,7 @@ extern "js" fn hub_js_host_readdir(
   #| }
 
 ///|
-extern "js" fn hub_js_host_is_dir(host_id : Int, path : String) -> Bool =
+extern "js" fn hub_js_host_is_dir(host_id : Int32, path : String) -> Bool =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -98,7 +98,7 @@ extern "js" fn hub_js_host_is_dir(host_id : Int, path : String) -> Bool =
   #| }
 
 ///|
-extern "js" fn hub_js_host_is_file(host_id : Int, path : String) -> Bool =
+extern "js" fn hub_js_host_is_file(host_id : Int32, path : String) -> Bool =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -106,7 +106,10 @@ extern "js" fn hub_js_host_is_file(host_id : Int, path : String) -> Bool =
   #| }
 
 ///|
-extern "js" fn hub_js_host_mtime(host_id : Int, path : String) -> FixedArray[Int]? =
+extern "js" fn hub_js_host_mtime(
+  host_id : Int32,
+  path : String,
+) -> FixedArray[Int32]? =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);

@@ -31,7 +31,7 @@ pub(all) struct StorageStatusArgs {
 ///|
 pub(all) struct StorageLogArgs {
   oneline : Bool
-  max_count : Int
+  max_count : Int32
 }
 
 ///|
@@ -543,7 +543,7 @@ fn storage_read_ref_value_inner(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   refname : String,
-  depth : Int,
+  depth : Int32,
 ) -> @bit.ObjectId? {
   if depth > 8 {
     return None
@@ -738,12 +738,10 @@ fn storage_handle_commit(
   let timezone = storage_get_commit_timezone()
   let committer = storage_get_committer_string()
   let committer_timestamp = timestamp
-  errdefer {
-    match saved_index {
-      Some(bytes) => fs.write_file(index_path, bytes) catch { _ => () }
-      None => ()
-    }
-  }
+  errdefer (match saved_index {
+    Some(bytes) => fs.write_file(index_path, bytes) catch { _ => () }
+    None => ()
+  })
   let commit_id = @bitlib.commit(
     fs,
     rfs,
@@ -781,7 +779,7 @@ priv struct StorageStatusSnapshot {
 }
 
 ///|
-fn storage_parse_octal_mode(s : String) -> Int {
+fn storage_parse_octal_mode(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c < '0' || c > '7' {
@@ -798,7 +796,7 @@ fn storage_is_tree_mode(mode : String) -> Bool {
 }
 
 ///|
-fn storage_file_mode_kind(mode : Int) -> Int {
+fn storage_file_mode_kind(mode : Int32) -> Int32 {
   mode & 0o170000
 }
 
@@ -985,8 +983,7 @@ fn storage_collect_status_snapshot(
   }
   let unstaged_deleted : Array[String] = []
   for entry in entries {
-    if visited.get(entry.path) is Some(_) ||
-      skip_worktree.contains(entry.path) {
+    if visited.get(entry.path) is Some(_) || skip_worktree.contains(entry.path) {
       continue
     }
     let abs_path = root + "/" + entry.path

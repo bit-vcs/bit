@@ -51,7 +51,7 @@ pub fn rev_list_glob_match(pattern : String, text : String) -> Bool {
 
 ///|
 /// Find ".." or "..." in a rev-list argument. Returns (position, is_symmetric).
-pub fn rev_list_find_range_dots(arg : String) -> (Int, Bool)? {
+pub fn rev_list_find_range_dots(arg : String) -> (Int32, Bool)? {
   // Look for "..." first (must check before "..")
   match arg.find("...") {
     Some(pos) => return Some((pos, true))
@@ -66,10 +66,10 @@ pub fn rev_list_find_range_dots(arg : String) -> (Int, Bool)? {
 ///|
 /// Compute start/end indices for skip/max-count window.
 pub fn rev_list_window(
-  length : Int,
-  skip_count : Int,
-  max_count : Int?,
-) -> (Int, Int) {
+  length : Int32,
+  skip_count : Int32,
+  max_count : Int32?,
+) -> (Int32, Int32) {
   let normalized_skip = rev_list_normalize_skip(skip_count)
   let start = if normalized_skip > length { length } else { normalized_skip }
   match rev_list_normalize_max_count(max_count) {
@@ -83,7 +83,7 @@ pub fn rev_list_window(
 
 ///|
 /// Clamp skip to non-negative.
-pub fn rev_list_normalize_skip(skip_count : Int) -> Int {
+pub fn rev_list_normalize_skip(skip_count : Int32) -> Int32 {
   if skip_count < 0 {
     0
   } else {
@@ -93,7 +93,7 @@ pub fn rev_list_normalize_skip(skip_count : Int) -> Int {
 
 ///|
 /// Filter invalid max_count (negative values become None).
-pub fn rev_list_normalize_max_count(max_count : Int?) -> Int? {
+pub fn rev_list_normalize_max_count(max_count : Int32?) -> Int32? {
   match max_count {
     Some(count) if count >= 0 => Some(count)
     _ => None

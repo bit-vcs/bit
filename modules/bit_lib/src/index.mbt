@@ -4,26 +4,26 @@
 pub struct IndexEntry {
   path : String
   id : @bit.ObjectId
-  mode : Int
-  size : Int
-  mtime_sec : Int
-  mtime_nsec : Int
+  mode : Int32
+  size : Int32
+  mtime_sec : Int32
+  mtime_nsec : Int32
   intent_to_add : Bool
-  dev : Int
-  ino : Int
-  uid : Int
-  gid : Int
+  dev : Int32
+  ino : Int32
+  uid : Int32
+  gid : Int32
 }
 
 ///|
 pub struct IndexStageEntry {
   entry : IndexEntry
-  stage : Int
+  stage : Int32
 }
 
 ///|
 pub struct ResolveUndoStage {
-  mode : Int
+  mode : Int32
   id : @bit.ObjectId
 }
 
@@ -38,7 +38,7 @@ pub struct ResolveUndoEntry {
 ///|
 priv struct IndexCacheTree {
   name : String
-  entry_count : Int
+  entry_count : Int32
   oid : @bit.ObjectId?
   subtrees : Array[IndexCacheTree]
 }
@@ -47,15 +47,15 @@ priv struct IndexCacheTree {
 pub fn IndexEntry::new(
   path : String,
   id : @bit.ObjectId,
-  mode : Int,
-  size : Int,
-  mtime_sec? : Int = 0,
-  mtime_nsec? : Int = 0,
-  intent_to_add? : Bool = false,
-  dev? : Int = 0,
-  ino? : Int = 0,
-  uid? : Int = 0,
-  gid? : Int = 0,
+  mode : Int32,
+  size : Int32,
+  mtime_sec~ : Int32 = 0,
+  mtime_nsec~ : Int32 = 0,
+  intent_to_add~ : Bool = false,
+  dev~ : Int32 = 0,
+  ino~ : Int32 = 0,
+  uid~ : Int32 = 0,
+  gid~ : Int32 = 0,
 ) -> IndexEntry {
   {
     path,
@@ -73,12 +73,15 @@ pub fn IndexEntry::new(
 }
 
 ///|
-pub fn IndexStageEntry::new(entry : IndexEntry, stage : Int) -> IndexStageEntry {
-  { entry, stage }
+pub fn IndexStageEntry::new(
+  entry : IndexEntry,
+  stage : Int32,
+) -> IndexStageEntry {
+  { entry, stage, }
 }
 
 ///|
-fn index_repo_hash_size(fs : &@bit.RepoFileSystem, git_dir : String) -> Int {
+fn index_repo_hash_size(fs : &@bit.RepoFileSystem, git_dir : String) -> Int32 {
   match
     read_config_value(fs, git_dir + "/config", "extensions", "objectformat") {
     Some(raw) =>
@@ -94,8 +97,8 @@ fn index_repo_hash_size(fs : &@bit.RepoFileSystem, git_dir : String) -> Int {
 ///|
 fn index_hash_size_for_entries(
   entries : Array[IndexEntry],
-  hash_size : Int,
-) -> Int {
+  hash_size : Int32,
+) -> Int32 {
   if entries.length() > 0 {
     entries[0].id.hash_size()
   } else {
@@ -106,8 +109,8 @@ fn index_hash_size_for_entries(
 ///|
 fn index_hash_size_for_stage_entries(
   entries : Array[IndexStageEntry],
-  hash_size : Int,
-) -> Int {
+  hash_size : Int32,
+) -> Int32 {
   if entries.length() > 0 {
     entries[0].entry.id.hash_size()
   } else {
@@ -135,7 +138,7 @@ fn index_entries_from_stage_entries(
     }
   }
   if has_conflicts {
-    let selected : Map[String, (Int, IndexEntry)] = Map([])
+    let selected : Map[String, (Int32, IndexEntry)] = Map([])
     for item in staged_entries {
       let prio = index_stage_priority(item.stage)
       let entry = item.entry
@@ -351,7 +354,7 @@ pub fn read_resolve_undo_entries(
 ///|
 fn index_read_stage_entries_from_bytes(
   data : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Array[IndexStageEntry] raise @bit.GitError {
   if data.length() < 32 {
     raise @bit.GitError::InvalidObject("Index file too short")
@@ -440,7 +443,7 @@ fn index_read_stage_entries_from_bytes(
 ///|
 fn index_read_resolve_undo_entries_from_bytes(
   data : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Array[ResolveUndoEntry] raise @bit.GitError {
   if data.length() < 32 {
     return []
@@ -500,7 +503,7 @@ fn index_read_resolve_undo_entries_from_bytes(
 ///|
 fn index_parse_resolve_undo_chunk(
   data : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Array[ResolveUndoEntry] raise @bit.GitError {
   let entries : Array[ResolveUndoEntry] = []
   let mut offset = 0
@@ -521,7 +524,7 @@ fn index_parse_resolve_undo_chunk(
     } else {
       let id = index_read_object_id(data, cursor, hash_size~)
       cursor += hash_size
-      let stage : ResolveUndoStage = { mode: base_mode, id }
+      let stage : ResolveUndoStage = { mode: base_mode, id, }
       Some(stage)
     }
     let ours = if ours_mode == 0 {
@@ -529,7 +532,7 @@ fn index_parse_resolve_undo_chunk(
     } else {
       let id = index_read_object_id(data, cursor, hash_size~)
       cursor += hash_size
-      let stage : ResolveUndoStage = { mode: ours_mode, id }
+      let stage : ResolveUndoStage = { mode: ours_mode, id, }
       Some(stage)
     }
     let theirs = if theirs_mode == 0 {
@@ -537,10 +540,10 @@ fn index_parse_resolve_undo_chunk(
     } else {
       let id = index_read_object_id(data, cursor, hash_size~)
       cursor += hash_size
-      let stage : ResolveUndoStage = { mode: theirs_mode, id }
+      let stage : ResolveUndoStage = { mode: theirs_mode, id, }
       Some(stage)
     }
-    entries.push({ path, base, ours, theirs })
+    entries.push({ path, base, ours, theirs, })
     offset = cursor
   }
   entries
@@ -549,9 +552,9 @@ fn index_parse_resolve_undo_chunk(
 ///|
 fn index_read_entries_end_offset(
   data : Bytes,
-  count : Int,
-  hash_size? : Int = 20,
-) -> Int raise @bit.GitError {
+  count : Int32,
+  hash_size~ : Int32 = 20,
+) -> Int32 raise @bit.GitError {
   let checksum_start = data.length() - hash_size
   let mut offset = 12
   for _ in 0..<count {
@@ -581,7 +584,7 @@ fn index_read_entries_end_offset(
 fn index_find_extension_chunk(
   data : Bytes,
   signature : String,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes? raise @bit.GitError {
   if data.length() < 32 {
     return None
@@ -613,8 +616,8 @@ fn index_find_extension_chunk(
 ///|
 fn index_parse_signed_decimal(
   data : Bytes,
-  start : Int,
-) -> (Int, Int) raise @bit.GitError {
+  start : Int32,
+) -> (Int32, Int32) raise @bit.GitError {
   if start >= data.length() {
     raise @bit.GitError::InvalidObject("Invalid cache-tree extension")
   }
@@ -638,9 +641,9 @@ fn index_parse_signed_decimal(
 ///|
 fn index_parse_cache_tree_node(
   data : Bytes,
-  start : Int,
-  hash_size? : Int = 20,
-) -> (IndexCacheTree, Int) raise @bit.GitError {
+  start : Int32,
+  hash_size~ : Int32 = 20,
+) -> (IndexCacheTree, Int32) raise @bit.GitError {
   let (name, after_name) = index_read_nul_terminated_string(data, start)
   let (entry_count, after_entry_count) = index_parse_signed_decimal(
     data, after_name,
@@ -673,13 +676,13 @@ fn index_parse_cache_tree_node(
     subtrees.push(subtree)
     cursor = next_cursor
   }
-  ({ name, entry_count, oid, subtrees }, cursor)
+  ({ name, entry_count, oid, subtrees, }, cursor)
 }
 
 ///|
 fn index_read_cache_tree_from_bytes(
   data : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> IndexCacheTree? raise @bit.GitError {
   match index_find_extension_chunk(data, "TREE", hash_size~) {
     Some(chunk) => {
@@ -701,7 +704,7 @@ fn index_append_ascii_bytes(target : Array[Byte], text : String) -> Unit {
 }
 
 ///|
-fn index_append_u32_be(target : Array[Byte], value : Int) -> Unit {
+fn index_append_u32_be(target : Array[Byte], value : Int32) -> Unit {
   target.push(((value >> 24) & 0xFF).to_byte())
   target.push(((value >> 16) & 0xFF).to_byte())
   target.push(((value >> 8) & 0xFF).to_byte())
@@ -794,7 +797,7 @@ fn index_cache_tree_invalidate_path(
 }
 
 ///|
-fn index_find_first_slash(path : String) -> Int? {
+fn index_find_first_slash(path : String) -> Int32? {
   for i = 0; i < path.length(); i = i + 1 {
     if path[i] == '/' {
       return Some(i)
@@ -879,7 +882,7 @@ fn index_preserve_cache_tree(
 ///|
 fn index_build_cache_tree_from_entries(
   entries : Array[IndexEntry],
-  name? : String = "",
+  name~ : String = "",
   trees? : Array[(@bit.ObjectId, Bytes)],
 ) -> IndexCacheTree {
   let file_entries : Array[@bit.TreeEntry] = []
@@ -958,7 +961,7 @@ fn index_build_cache_tree_from_entries(
   if trees is Some(out) {
     out.push((tree_id, tree_compressed))
   }
-  { name, entry_count, oid: Some(tree_id), subtrees }
+  { name, entry_count, oid: Some(tree_id), subtrees, }
 }
 
 ///|
@@ -1010,8 +1013,8 @@ fn index_store_missing_trees(
 ///|
 fn index_read_nul_terminated_string(
   data : Bytes,
-  start : Int,
-) -> (String, Int) raise @bit.GitError {
+  start : Int32,
+) -> (String, Int32) raise @bit.GitError {
   let mut end = start
   while end < data.length() && data[end] != b'\x00' {
     end += 1
@@ -1025,14 +1028,14 @@ fn index_read_nul_terminated_string(
 ///|
 fn index_read_nul_terminated_octal(
   data : Bytes,
-  start : Int,
-) -> (Int, Int) raise @bit.GitError {
+  start : Int32,
+) -> (Int32, Int32) raise @bit.GitError {
   let (text, next) = index_read_nul_terminated_string(data, start)
   (index_parse_octal_value(text), next)
 }
 
 ///|
-fn index_parse_octal_value(text : String) -> Int raise @bit.GitError {
+fn index_parse_octal_value(text : String) -> Int32 raise @bit.GitError {
   if text.length() == 0 {
     raise @bit.GitError::InvalidObject("Invalid resolve-undo mode")
   }
@@ -1051,7 +1054,7 @@ fn index_parse_octal_value(text : String) -> Int raise @bit.GitError {
 pub fn read_skip_worktree_paths(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Map[String, Bool] {
   let effective_hash_size = if hash_size == 20 {
     index_repo_hash_size(fs, git_dir)
@@ -1126,7 +1129,7 @@ pub fn read_skip_worktree_paths(
 pub fn read_assume_unchanged_paths(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Map[String, Bool] {
   let effective_hash_size = if hash_size == 20 {
     index_repo_hash_size(fs, git_dir)
@@ -1255,10 +1258,10 @@ pub fn sync_skip_worktree_sidecar(
 
 ///|
 fn index_entry_buf_size(
-  path_len : Int,
+  path_len : Int32,
   has_extended : Bool,
-  hash_size? : Int = 20,
-) -> Int {
+  hash_size~ : Int32 = 20,
+) -> Int32 {
   let fixed_size = 40 + hash_size + 2 + (if has_extended { 2 } else { 0 })
   (fixed_size + path_len + 1 + 7) / 8 * 8
 }
@@ -1266,13 +1269,13 @@ fn index_entry_buf_size(
 ///|
 fn write_index_entry_to_buf(
   buf : FixedArray[Byte],
-  pos : Int,
+  pos : Int32,
   e : IndexEntry,
-  stage : Int,
+  stage : Int32,
   skip_worktree : Bool,
   assume_unchanged : Bool,
-  hash_size? : Int = 20,
-) -> Int {
+  hash_size~ : Int32 = 20,
+) -> Int32 {
   let entry_start = pos
   let mut pos = pos
   fa_set_u32_be(buf, pos, e.mtime_sec) // ctime_sec
@@ -1324,8 +1327,8 @@ fn write_index_buf(
   sorted : Array[IndexEntry],
   skip_worktree_paths : Map[String, Bool]?,
   assume_unchanged_paths : Map[String, Bool]?,
-  cache_tree? : IndexCacheTree? = None,
-  hash_size? : Int = 20,
+  cache_tree~ : IndexCacheTree? = None,
+  hash_size~ : Int32 = 20,
 ) -> FixedArray[Byte] {
   // Pre-calculate total buffer size
   let mut total_size = 12 // header: "DIRC" + version + count
@@ -1397,7 +1400,7 @@ fn index_preserved_flag_paths(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
   entries : Array[IndexEntry],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> (Map[String, Bool], Map[String, Bool]) {
   let existing_skip = read_skip_worktree_paths(fs, git_dir, hash_size~)
   let existing_assume = read_assume_unchanged_paths(fs, git_dir, hash_size~)
@@ -1419,7 +1422,7 @@ pub fn write_index_entries(
   fs : &@bit.FileSystem,
   git_dir : String,
   entries : Array[IndexEntry],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Unit raise @bit.GitError {
   let sorted = entries.copy()
   sorted.sort_by((a, b) => index_path_compare_git_order(a.path, b.path))
@@ -1513,7 +1516,7 @@ pub fn write_index_entries_with_tree(
 }
 
 ///|
-fn index_read_u32_be(data : Bytes, start : Int) -> Int raise @bit.GitError {
+fn index_read_u32_be(data : Bytes, start : Int32) -> Int32 raise @bit.GitError {
   if start < 0 || start + 4 > data.length() {
     raise @bit.GitError::InvalidObject("Unexpected end of index data")
   }
@@ -1524,7 +1527,7 @@ fn index_read_u32_be(data : Bytes, start : Int) -> Int raise @bit.GitError {
 }
 
 ///|
-fn index_read_u16_be(data : Bytes, start : Int) -> Int raise @bit.GitError {
+fn index_read_u16_be(data : Bytes, start : Int32) -> Int32 raise @bit.GitError {
   if start < 0 || start + 2 > data.length() {
     raise @bit.GitError::InvalidObject("Unexpected end of index data")
   }
@@ -1537,7 +1540,7 @@ pub fn write_index_entries_with_skip_worktree(
   git_dir : String,
   entries : Array[IndexEntry],
   skip_worktree_paths : Map[String, Bool],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Unit raise @bit.GitError {
   let sorted = entries.copy()
   sorted.sort_by((a, b) => index_path_compare_git_order(a.path, b.path))
@@ -1559,7 +1562,7 @@ pub fn write_index_entries_with_flags(
   entries : Array[IndexEntry],
   skip_worktree_paths : Map[String, Bool],
   assume_unchanged_paths : Map[String, Bool],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Unit raise @bit.GitError {
   let sorted = entries.copy()
   sorted.sort_by((a, b) => index_path_compare_git_order(a.path, b.path))
@@ -1577,8 +1580,8 @@ pub fn write_index_entries_with_flags(
 ///|
 fn write_index_stage_buf(
   entries : Array[IndexStageEntry],
-  hash_size? : Int = 20,
-  skip? : Map[String, Bool] = Map([]),
+  hash_size~ : Int32 = 20,
+  skip~ : Map[String, Bool] = Map([]),
 ) -> FixedArray[Byte] {
   let mut total_size = 12
   let mut version = 2
@@ -1633,8 +1636,8 @@ pub fn write_index_stage_entries(
   fs : &@bit.FileSystem,
   git_dir : String,
   entries : Array[IndexStageEntry],
-  hash_size? : Int = 20,
-  skip? : Map[String, Bool] = Map([]),
+  hash_size~ : Int32 = 20,
+  skip~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   let sorted = entries.copy()
   sorted.sort_by(fn(a, b) {
@@ -1642,7 +1645,7 @@ pub fn write_index_stage_entries(
     if path_cmp != 0 {
       path_cmp
     } else {
-      Int::compare(a.stage, b.stage)
+      Int32::compare(a.stage, b.stage)
     }
   })
   let effective_hash_size = index_hash_size_for_stage_entries(sorted, hash_size)
@@ -1654,8 +1657,8 @@ pub fn write_index_stage_entries(
 ///|
 fn index_read_object_id(
   data : Bytes,
-  start : Int,
-  hash_size? : Int = 20,
+  start : Int32,
+  hash_size~ : Int32 = 20,
 ) -> @bit.ObjectId raise @bit.GitError {
   if start + hash_size > data.length() {
     raise @bit.GitError::InvalidObject("Unexpected end of index data")
@@ -1668,7 +1671,7 @@ fn index_read_object_id(
 }
 
 ///|
-fn index_extended_flags(intent_to_add : Bool, skip_worktree : Bool) -> Int {
+fn index_extended_flags(intent_to_add : Bool, skip_worktree : Bool) -> Int32 {
   let mut flags = 0
   if intent_to_add {
     flags = flags | 0x2000
@@ -1680,12 +1683,12 @@ fn index_extended_flags(intent_to_add : Bool, skip_worktree : Bool) -> Int {
 }
 
 ///|
-fn index_ext_flags_has_intent_to_add(ext_flags : Int) -> Bool {
+fn index_ext_flags_has_intent_to_add(ext_flags : Int32) -> Bool {
   (ext_flags & 0x2000) != 0
 }
 
 ///|
-fn fa_set_u32_be(buf : FixedArray[Byte], offset : Int, v : Int) -> Unit {
+fn fa_set_u32_be(buf : FixedArray[Byte], offset : Int32, v : Int32) -> Unit {
   buf[offset] = ((v >> 24) & 0xff).to_byte()
   buf[offset + 1] = ((v >> 16) & 0xff).to_byte()
   buf[offset + 2] = ((v >> 8) & 0xff).to_byte()
@@ -1693,13 +1696,13 @@ fn fa_set_u32_be(buf : FixedArray[Byte], offset : Int, v : Int) -> Unit {
 }
 
 ///|
-fn fa_set_u16_be(buf : FixedArray[Byte], offset : Int, v : Int) -> Unit {
+fn fa_set_u16_be(buf : FixedArray[Byte], offset : Int32, v : Int32) -> Unit {
   buf[offset] = ((v >> 8) & 0xff).to_byte()
   buf[offset + 1] = (v & 0xff).to_byte()
 }
 
 ///|
-fn index_path_compare_git_order(a : String, b : String) -> Int {
+fn index_path_compare_git_order(a : String, b : String) -> Int32 {
   let a_len = a.length()
   let b_len = b.length()
   let min_len = if a_len < b_len { a_len } else { b_len }
@@ -1723,7 +1726,7 @@ fn index_path_compare_git_order(a : String, b : String) -> Int {
 }
 
 ///|
-fn index_stage_priority(stage : Int) -> Int {
+fn index_stage_priority(stage : Int32) -> Int32 {
   if stage == 0 {
     4
   } else if stage == 2 {
@@ -1743,7 +1746,7 @@ pub fn read_index_tree_files(
 ) -> Map[String, TreeFileEntry] raise @bit.GitError {
   let out : Map[String, TreeFileEntry] = Map([])
   for e in read_index_entries(rfs, git_dir) {
-    out[e.path] = { id: e.id, mode: e.mode }
+    out[e.path] = { id: e.id, mode: e.mode, }
   }
   out
 }

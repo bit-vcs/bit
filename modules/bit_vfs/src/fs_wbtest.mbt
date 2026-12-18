@@ -2,13 +2,13 @@
 /// Fs whitebox tests
 priv struct CountingFs {
   fs : @bit.TestFs
-  read_counts : Map[String, Int]
-  write_counts : Map[String, Int]
+  read_counts : Map[String, Int32]
+  write_counts : Map[String, Int32]
 }
 
 ///|
 fn CountingFs::new(fs : @bit.TestFs) -> CountingFs {
-  { fs, read_counts: Map([]), write_counts: Map([]) }
+  { fs, read_counts: Map([]), write_counts: Map([]), }
 }
 
 ///|
@@ -18,7 +18,7 @@ fn CountingFs::clear_counts(self : CountingFs) -> Unit {
 }
 
 ///|
-fn CountingFs::read_count(self : CountingFs, path : String) -> Int {
+fn CountingFs::read_count(self : CountingFs, path : String) -> Int32 {
   match self.read_counts.get(path) {
     Some(n) => n
     None => 0
@@ -26,7 +26,7 @@ fn CountingFs::read_count(self : CountingFs, path : String) -> Int {
 }
 
 ///|
-fn CountingFs::write_count(self : CountingFs, path : String) -> Int {
+fn CountingFs::write_count(self : CountingFs, path : String) -> Int32 {
   match self.write_counts.get(path) {
     Some(n) => n
     None => 0

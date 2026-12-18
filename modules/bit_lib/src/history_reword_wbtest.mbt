@@ -3,7 +3,7 @@
 /// history_fixup_wbtest.mbt.
 
 ///|
-fn hr_commit(host : Int, msg : String, ts : Int) -> String {
+fn hr_commit(host : Int32, msg : String, ts : Int32) -> String {
   match js_commit(host, "/repo", msg, "T <t@e.com>", ts) {
     Ok(id) => id
     Err(e) => abort("commit \{msg}: \{e}")
@@ -11,22 +11,24 @@ fn hr_commit(host : Int, msg : String, ts : Int) -> String {
 }
 
 ///|
-fn hr_write(host : Int, path : String, content : String) -> Unit {
+fn hr_write(host : Int32, path : String, content : String) -> Unit {
   guard js_host_write_string(host, path, content) is Ok(_) else {
     abort("write \{path}")
   }
 }
 
 ///|
-fn hr_add(host : Int, paths : Array[String]) -> Unit {
-  guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else { abort("add") }
+fn hr_add(host : Int32, paths : Array[String]) -> Unit {
+  guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else {
+    abort("add")
+  }
 }
 
 ///|
 /// Run history_reword on `/repo` against `target_spec`, updating only the
 /// `main` branch. Returns (result, fs, git_dir, db).
 fn hr_run(
-  host : Int,
+  host : Int32,
   target_spec : String,
   new_message : String,
 ) -> (HistoryFixupResult, LibJsHostFs, String, ObjectDb) raise @bit.GitError {
@@ -47,7 +49,7 @@ fn hr_run(
     }
   }
   let tips : Array[HistoryRefUpdate] = [
-    { refname: "refs/heads/main", old_id: main_tip, new_id: main_tip },
+    { refname: "refs/heads/main", old_id: main_tip, new_id: main_tip, },
   ]
   let result = history_reword(db, ffs, rfs, git_dir, target, new_message, tips)
   (result, fs, git_dir, db)

@@ -33,7 +33,7 @@ test "grep pattern: basic treats escaped dot literally" {
 test "grep pattern: basic treats dollar as end anchor" {
   @test.assert_eq(
     grep_first_match_span("foo mmap", "mmap$", GrepPatternType::Basic, false),
-    Some({ start_column: 5, end_column: 8 }),
+    Some({ start_column: 5, end_column: 8, }),
   )
   @test.assert_eq(
     grep_first_match_span(
@@ -159,7 +159,7 @@ test "grep pattern: word regexp excludes embedded underscore matches" {
       false,
       word_regexp=true,
     ),
-    Some({ start_column: 14, end_column: 17 }),
+    Some({ start_column: 14, end_column: 17, }),
   )
 }
 
@@ -235,10 +235,10 @@ test "grep pattern: boolean expression keeps earliest positive span" {
   ])
   @test.assert_eq(
     grep_eval_expr("Hello_world", expr, GrepPatternType::Fixed, false),
-    { matched: false, span: Some({ start_column: 3, end_column: 4 }) },
+    { matched: false, span: Some({ start_column: 3, end_column: 4, }), },
   )
   @test.assert_eq(
     grep_eval_expr("HeLLo_world", expr, GrepPatternType::Fixed, false),
-    { matched: false, span: Some({ start_column: 6, end_column: 6 }) },
+    { matched: false, span: Some({ start_column: 6, end_column: 6, }), },
   )
 }

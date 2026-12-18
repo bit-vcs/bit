@@ -10,10 +10,10 @@ pub fn Hub::add_comment(
   pr_id : String,
   author : String,
   body : String,
-  reply_to? : String? = None,
-  file_path? : String? = None,
-  line_number? : Int? = None,
-  commit_id? : @bit.ObjectId? = None,
+  reply_to~ : String? = None,
+  file_path~ : String? = None,
+  line_number~ : Int32? = None,
+  commit_id~ : @bit.ObjectId? = None,
 ) -> PrComment raise @bit.GitError {
   // Verify PR exists
   let pr = self.get_pr(objects, pr_id)
@@ -63,7 +63,7 @@ pub fn Hub::add_comment(
 }
 
 ///|
-fn short_hex(hex : String, n : Int) -> String {
+fn short_hex(hex : String, n : Int32) -> String {
   if hex.length() <= n {
     hex
   } else {

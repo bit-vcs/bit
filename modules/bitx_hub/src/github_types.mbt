@@ -3,7 +3,7 @@
 ///|
 /// GitHub Issue from REST API
 pub struct GhIssue {
-  number : Int
+  number : Int32
   node_id : String
   title : String
   body : String
@@ -18,7 +18,7 @@ pub struct GhIssue {
 ///|
 /// GitHub Pull Request from REST API
 pub struct GhPullRequest {
-  number : Int
+  number : Int32
   node_id : String
   title : String
   body : String
@@ -37,7 +37,7 @@ pub struct GhPullRequest {
 ///|
 /// GitHub Comment from REST API
 pub struct GhComment {
-  id : Int
+  id : Int32
   node_id : String
   body : String
   user : String
@@ -61,7 +61,11 @@ fn gh_json_string(
 }
 
 ///|
-fn gh_json_int(obj : Map[String, Json], key : String, fallback : Int) -> Int {
+fn gh_json_int(
+  obj : Map[String, Json],
+  key : String,
+  fallback : Int32,
+) -> Int32 {
   match obj.get(key) {
     Some(Json::Number(value, ..)) => value.to_int()
     _ => fallback

@@ -37,8 +37,8 @@ pub fn InitOptions::new() -> InitOptions {
 pub fn init_repo(
   fs : &@bit.FileSystem,
   root : String,
-  default_branch? : String = "main",
-  bare? : Bool = false,
+  default_branch~ : String = "main",
+  bare~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   init_repo_with_options(fs, root, {
     default_branch,

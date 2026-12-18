@@ -10,9 +10,9 @@ pub fn Hub::create_issue(
   title : String,
   body : String,
   author : String,
-  labels? : Array[String] = [],
-  assignees? : Array[String] = [],
-  parent_id? : String? = None,
+  labels~ : Array[String] = [],
+  assignees~ : Array[String] = [],
+  parent_id~ : String? = None,
 ) -> Issue raise @bit.GitError {
   let timestamp = clock.now()
   let issue_id = generate_entity_id(
@@ -66,7 +66,7 @@ pub fn Hub::get_issue(
 pub fn Hub::list_issues(
   self : Hub,
   objects : &@lib.ObjectStore,
-  state? : IssueState? = None,
+  state~ : IssueState? = None,
 ) -> Array[Issue] {
   let item_state = match state {
     None => None
@@ -95,10 +95,10 @@ pub fn Hub::update_issue(
   refs : &@lib.RefStore,
   clock : &@lib.Clock,
   issue_id : String,
-  title? : String? = None,
-  body? : String? = None,
-  labels? : Array[String]? = None,
-  assignees? : Array[String]? = None,
+  title~ : String? = None,
+  body~ : String? = None,
+  labels~ : Array[String]? = None,
+  assignees~ : Array[String]? = None,
 ) -> Issue raise @bit.GitError {
   let issue = self.get_issue(objects, issue_id)
   guard issue is Some(existing) else {
@@ -240,7 +240,7 @@ pub fn Hub::list_sub_issues(
   self : Hub,
   objects : &@lib.ObjectStore,
   parent_id : String,
-  state? : IssueState? = None,
+  state~ : IssueState? = None,
 ) -> Array[Issue] {
   let all_issues = self.list_issues(objects, state~)
   let result : Array[Issue] = []
@@ -262,7 +262,7 @@ pub fn Hub::add_issue_comment(
   issue_id : String,
   author : String,
   body : String,
-  reply_to? : String? = None,
+  reply_to~ : String? = None,
 ) -> IssueComment raise @bit.GitError {
   let issue = self.get_issue(objects, issue_id)
   guard issue is Some(_) else {
@@ -538,8 +538,7 @@ pub fn Hub::add_dep(
   guard target is Some(tgt) else {
     raise @bit.GitError::InvalidObject("Issue not found: \{target_id}")
   }
-  if
-    !src.blocked_by.contains(target_id) &&
+  if !src.blocked_by.contains(target_id) &&
     self.dependency_path_exists(objects, target_id, source_id) {
     raise @bit.GitError::InvalidObject(
       "Adding this dependency would create a cycle: #\{target_id} already depends on #\{source_id}",

@@ -26,7 +26,7 @@ pub(open) trait RepoFileSystem {
   fn is_dir(Self, String) -> Bool
   fn is_file(Self, String) -> Bool
   /// Return the modification time as `(seconds, nanoseconds)`.
-  fn mtime(Self, String) -> (Int, Int) raise GitError
+  fn mtime(Self, String) -> (Int32, Int32) raise GitError
 }
 
 ///|
@@ -36,26 +36,26 @@ pub(open) trait AsyncRepoFileSystem {
   async fn readdir(Self, String) -> Array[String] raise GitError
   async fn is_dir(Self, String) -> Bool raise GitError
   async fn is_file(Self, String) -> Bool raise GitError
-  async fn mtime(Self, String) -> (Int, Int) raise GitError
+  async fn mtime(Self, String) -> (Int32, Int32) raise GitError
 }
 
 ///|
 pub struct HttpResponse {
-  code : Int
+  code : Int32
   headers : Map[String, String]
 }
 
 ///|
-pub fn HttpResponse::new(code : Int) -> HttpResponse {
-  { code, headers: Map([]) }
+pub fn HttpResponse::new(code : Int32) -> HttpResponse {
+  { code, headers: Map([]), }
 }
 
 ///|
 pub fn HttpResponse::with_headers(
-  code : Int,
+  code : Int32,
   headers : Map[String, String],
 ) -> HttpResponse {
-  { code, headers }
+  { code, headers, }
 }
 
 ///|
@@ -76,19 +76,19 @@ pub(open) trait AsyncHttpClient {
 
 ///|
 pub struct MockHttpClient {
-  responses : Map[String, (Int, Bytes)]
+  responses : Map[String, (Int32, Bytes)]
 }
 
 ///|
 pub fn MockHttpClient::new() -> MockHttpClient {
-  { responses: Map([]) }
+  { responses: Map([]), }
 }
 
 ///|
 pub fn MockHttpClient::add_response(
   self : MockHttpClient,
   url : String,
-  code : Int,
+  code : Int32,
   body : Bytes,
 ) -> Unit {
   self.responses[url] = (code, body)

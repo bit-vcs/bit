@@ -9,16 +9,18 @@ fn pack_array_to_bytes(arr : Array[Byte]) -> Bytes {
 }
 
 ///|
-let pack_writer_crc32_poly : UInt = (Int::reinterpret_as_uint(237) << 24) |
-  (Int::reinterpret_as_uint(184) << 16) |
-  (Int::reinterpret_as_uint(131) << 8) |
-  Int::reinterpret_as_uint(32)
+let pack_writer_crc32_poly : UInt32 = (Int32::reinterpret_as_uint(237) << 24) |
+  (Int32::reinterpret_as_uint(184) << 16) |
+  (Int32::reinterpret_as_uint(131) << 8) |
+  Int32::reinterpret_as_uint(32)
 
 ///|
-let pack_writer_crc32_table : FixedArray[UInt] = FixedArray::makei(256, fn(i) {
+let pack_writer_crc32_table : FixedArray[UInt32] = FixedArray::makei(256, fn(
+  i,
+) {
   let mut c = i.reinterpret_as_uint()
   for _ in 0..<8 {
-    if (c & Int::reinterpret_as_uint(1)) == Int::reinterpret_as_uint(1) {
+    if (c & Int32::reinterpret_as_uint(1)) == Int32::reinterpret_as_uint(1) {
       c = (c >> 1) ^ pack_writer_crc32_poly
     } else {
       c = c >> 1
@@ -29,23 +31,27 @@ let pack_writer_crc32_table : FixedArray[UInt] = FixedArray::makei(256, fn(i) {
 
 ///|
 /// Compute an entry CRC directly from the bytes just written to a pack.
-fn pack_writer_crc32_range(data : Array[Byte], start : Int, end : Int) -> UInt {
-  let mut crc : UInt = Int::reinterpret_as_uint(-1)
+fn pack_writer_crc32_range(
+  data : Array[Byte],
+  start : Int32,
+  end : Int32,
+) -> UInt32 {
+  let mut crc : UInt32 = Int32::reinterpret_as_uint(-1)
   for i = start; i < end; i = i + 1 {
-    let index = UInt::reinterpret_as_int(
-      (crc ^ Int::reinterpret_as_uint(data[i].to_int())) &
-      Int::reinterpret_as_uint(255),
+    let index = UInt32::reinterpret_as_int(
+      (crc ^ Int32::reinterpret_as_uint(data[i].to_int())) &
+      Int32::reinterpret_as_uint(255),
     )
     crc = (crc >> 8) ^ pack_writer_crc32_table[index]
   }
-  crc ^ Int::reinterpret_as_uint(-1)
+  crc ^ Int32::reinterpret_as_uint(-1)
 }
 
 ///|
 /// Return the object ID appropriate for the pack's hash algorithm.
 fn pack_writer_object_id(
   obj : @bit.PackObject,
-  hash_size : Int,
+  hash_size : Int32,
 ) -> @bit.ObjectId {
   if obj.id.bytes.length() == hash_size {
     obj.id
@@ -62,9 +68,9 @@ fn pack_writer_object_id(
 /// Preserve the original object content together with index metadata.
 fn pack_writer_metadata(
   obj : @bit.PackObject,
-  offset : Int,
-  crc32 : UInt,
-  hash_size : Int,
+  offset : Int32,
+  crc32 : UInt32,
+  hash_size : Int32,
 ) -> @bit.PackObject {
   @bit.PackObject::with_metadata(
     obj.obj_type,
@@ -96,7 +102,7 @@ fn compress_pack_data(
 }
 
 ///|
-fn type_and_size_len(size : Int) -> Int {
+fn type_and_size_len(size : Int32) -> Int32 {
   let mut remaining = size >> 4
   let mut len = 1
   while remaining > 0 {
@@ -107,7 +113,7 @@ fn type_and_size_len(size : Int) -> Int {
 }
 
 ///|
-fn ofs_delta_len(back_offset : Int) -> Int {
+fn ofs_delta_len(back_offset : Int32) -> Int32 {
   let mut count = 1
   let mut val = back_offset
   while val > 0x7f {
@@ -118,7 +124,7 @@ fn ofs_delta_len(back_offset : Int) -> Int {
 }
 
 ///|
-fn encode_ofs_delta_offset(back_offset : Int, result : Array[Byte]) -> Unit {
+fn encode_ofs_delta_offset(back_offset : Int32, result : Array[Byte]) -> Unit {
   // Emit the base-128 groups most-significant first with a continuation
   // bit on every byte except the final (least-significant) one. Recursion
   // emits in the right order without a per-call digit buffer.
@@ -126,7 +132,11 @@ fn encode_ofs_delta_offset(back_offset : Int, result : Array[Byte]) -> Unit {
 }
 
 ///|
-fn emit_ofs_delta_byte(val : Int, is_last : Bool, result : Array[Byte]) -> Unit {
+fn emit_ofs_delta_byte(
+  val : Int32,
+  is_last : Bool,
+  result : Array[Byte],
+) -> Unit {
   if val > 0x7f {
     emit_ofs_delta_byte((val >> 7) - 1, false, result)
   }
@@ -135,7 +145,7 @@ fn emit_ofs_delta_byte(val : Int, is_last : Bool, result : Array[Byte]) -> Unit 
 }
 
 ///|
-fn encode_delta_size(value : Int, out : Array[Byte]) -> Unit {
+fn encode_delta_size(value : Int32, out : Array[Byte]) -> Unit {
   let mut v = value
   while true {
     let b = v & 0x7f
@@ -152,8 +162,8 @@ fn encode_delta_size(value : Int, out : Array[Byte]) -> Unit {
 ///|
 fn encode_delta_insert(
   data : Bytes,
-  start : Int,
-  len : Int,
+  start : Int32,
+  len : Int32,
   out : Array[Byte],
 ) -> Unit {
   let mut offset = start
@@ -171,8 +181,8 @@ fn encode_delta_insert(
 
 ///|
 fn encode_delta_copy_single(
-  offset : Int,
-  size : Int,
+  offset : Int32,
+  size : Int32,
   out : Array[Byte],
 ) -> Unit {
   // Compute the flag byte first so the offset/size bytes can be written
@@ -231,7 +241,7 @@ fn encode_delta_copy_single(
 }
 
 ///|
-fn encode_delta_copy(offset : Int, size : Int, out : Array[Byte]) -> Unit {
+fn encode_delta_copy(offset : Int32, size : Int32, out : Array[Byte]) -> Unit {
   let max_chunk = 0xffffff
   let mut remaining = size
   let mut off = offset
@@ -244,20 +254,20 @@ fn encode_delta_copy(offset : Int, size : Int, out : Array[Byte]) -> Unit {
 }
 
 ///|
-let delta_block_size : Int = 32
+let delta_block_size : Int32 = 32
 
 ///|
-fn byte_to_uint(b : Byte) -> UInt {
-  Int::reinterpret_as_uint(b.to_int())
+fn byte_to_uint(b : Byte) -> UInt32 {
+  Int32::reinterpret_as_uint(b.to_int())
 }
 
 ///|
-fn uint_from_int(v : Int) -> UInt {
-  Int::reinterpret_as_uint(v)
+fn uint_from_int(v : Int32) -> UInt32 {
+  Int32::reinterpret_as_uint(v)
 }
 
 ///|
-fn rolling_hash_init(data : Bytes, start : Int, len : Int) -> UInt {
+fn rolling_hash_init(data : Bytes, start : Int32, len : Int32) -> UInt32 {
   let base = uint_from_int(257)
   let mut h = uint_from_int(0)
   for i in 0..<len {
@@ -267,7 +277,7 @@ fn rolling_hash_init(data : Bytes, start : Int, len : Int) -> UInt {
 }
 
 ///|
-fn rolling_hash_base_pow(len : Int) -> UInt {
+fn rolling_hash_base_pow(len : Int32) -> UInt32 {
   let base = uint_from_int(257)
   let mut pow = uint_from_int(1)
   for _ in 1..<len {
@@ -278,11 +288,11 @@ fn rolling_hash_base_pow(len : Int) -> UInt {
 
 ///|
 fn rolling_hash_next(
-  hash : UInt,
-  base_pow : UInt,
+  hash : UInt32,
+  base_pow : UInt32,
   out_b : Byte,
   in_b : Byte,
-) -> UInt {
+) -> UInt32 {
   let base = uint_from_int(257)
   let removed = byte_to_uint(out_b) * base_pow
   let h1 = hash - removed
@@ -304,15 +314,15 @@ fn rolling_hash_next(
 /// visits identical candidates in the same order and the emitted delta is
 /// byte-for-byte unchanged.
 priv struct BlockIndex {
-  head : FixedArray[Int]
-  nxt : FixedArray[Int]
-  hashes : FixedArray[UInt]
-  mask : UInt
-  base_pow : UInt
+  head : FixedArray[Int32]
+  nxt : FixedArray[Int32]
+  hashes : FixedArray[UInt32]
+  mask : UInt32
+  base_pow : UInt32
 }
 
 ///|
-fn build_block_index(base : Bytes, block_size : Int) -> BlockIndex {
+fn build_block_index(base : Bytes, block_size : Int32) -> BlockIndex {
   let base_pow = rolling_hash_base_pow(block_size)
   if base.length() < block_size {
     return {
@@ -349,18 +359,18 @@ fn build_block_index(base : Bytes, block_size : Int) -> BlockIndex {
     nxt[i] = head[b]
     head[b] = i
   }
-  { head, nxt, hashes, mask, base_pow }
+  { head, nxt, hashes, mask, base_pow, }
 }
 
 ///|
 fn find_best_match(
   base : Bytes,
   target : Bytes,
-  target_pos : Int,
-  block_size : Int,
+  target_pos : Int32,
+  block_size : Int32,
   index : BlockIndex,
-  th : UInt,
-) -> (Int, Int)? {
+  th : UInt32,
+) -> (Int32, Int32)? {
   let mut best_len = 0
   let mut best_off = 0
   let mut checked = 0
@@ -525,23 +535,23 @@ pub fn build_delta_pub(base : Bytes, target : Bytes) -> Bytes {
 
 ///|
 priv struct DeltaWindowEntry {
-  offset : Int
+  offset : Int32
   obj : @bit.PackObject
-  depth : Int
+  depth : Int32
   mut block_index : BlockIndex?
 }
 
 ///|
 fn pack_object_with_delta(
   obj : @bit.PackObject,
-  base : (Int, @bit.PackObject)?,
-  obj_offset : Int,
+  base : (Int32, @bit.PackObject)?,
+  obj_offset : Int32,
   result : Array[Byte],
   delta_mode : @bit.PackDeltaMode,
   compression : @bit.PackCompression,
   precomputed_delta : Bytes?,
-  hash_size? : Int = 20,
-) -> (Int, Bool) {
+  hash_size~ : Int32 = 20,
+) -> (Int32, Bool) {
   let obj_type = obj.obj_type.to_packfile_type()
   let data = obj.data
   // NoDelta or no base: compress normally
@@ -665,7 +675,7 @@ fn pack_object_with_delta(
 ///   [hash trailer]   20 or 32 bytes
 pub fn create_packfile(
   objects : Array[@bit.PackObject],
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes {
   create_packfile_with_delta(objects, @bit.PackDeltaMode::OfsDelta, hash_size~)
 }
@@ -675,7 +685,7 @@ pub fn create_packfile(
 pub fn create_packfile_with_delta(
   objects : Array[@bit.PackObject],
   delta_mode : @bit.PackDeltaMode,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Bytes {
   let (pack, _) = create_packfile_with_delta_stats(
     objects,
@@ -690,8 +700,8 @@ pub fn create_packfile_with_delta(
 pub fn create_packfile_with_delta_stats(
   objects : Array[@bit.PackObject],
   delta_mode : @bit.PackDeltaMode,
-  hash_size? : Int = 20,
-) -> (Bytes, Int) {
+  hash_size~ : Int32 = 20,
+) -> (Bytes, Int32) {
   create_packfile_with_delta_stats_compression(
     objects,
     delta_mode,
@@ -706,8 +716,8 @@ pub fn create_packfile_with_delta_stats_compression(
   objects : Array[@bit.PackObject],
   delta_mode : @bit.PackDeltaMode,
   compression : @bit.PackCompression,
-  hash_size? : Int = 20,
-) -> (Bytes, Int) {
+  hash_size~ : Int32 = 20,
+) -> (Bytes, Int32) {
   let result : Array[Byte] = []
 
   // Magic: "PACK"
@@ -732,7 +742,7 @@ pub fn create_packfile_with_delta_stats_compression(
   // Pack each object with sliding window for delta base selection.
   // Window keeps recent objects of same type for better delta matches.
   let mut offset = 12
-  let window_by_type : Map[Int, Array[DeltaWindowEntry]] = Map([])
+  let window_by_type : Map[Int32, Array[DeltaWindowEntry]] = Map([])
   let window_size = 10
   let mut delta_count = 0
   for obj in objects {
@@ -747,7 +757,7 @@ pub fn create_packfile_with_delta_stats_compression(
       }
     }
     // Find best delta base from window (smallest delta wins)
-    let mut best_base : (Int, @bit.PackObject)? = None
+    let mut best_base : (Int32, @bit.PackObject)? = None
     let mut best_delta : Bytes? = None
     let mut best_delta_size = obj.data.length() // upper bound: raw size
     let try_window = match delta_mode {
@@ -806,7 +816,7 @@ pub fn create_packfile_with_delta_stats_compression(
       delta_count = delta_count + 1
     }
     // Add to window, evict oldest if full
-    window.push({ offset: obj_offset, obj, depth: 0, block_index: None })
+    window.push({ offset: obj_offset, obj, depth: 0, block_index: None, })
     if window.length() > window_size {
       ignore(window.remove(0))
     }
@@ -840,7 +850,7 @@ fn write_pack_header(result : Array[Byte]) -> Unit {
 
 ///|
 /// Fix up the object count in a PACK header (bytes 8-11)
-fn fixup_pack_header_count(result : Array[Byte], count : Int) -> Unit {
+fn fixup_pack_header_count(result : Array[Byte], count : Int32) -> Unit {
   result[8] = ((count >> 24) & 0xff).to_byte()
   result[9] = ((count >> 16) & 0xff).to_byte()
   result[10] = ((count >> 8) & 0xff).to_byte()
@@ -851,8 +861,8 @@ fn fixup_pack_header_count(result : Array[Byte], count : Int) -> Unit {
 /// Finalize a pack: fix header count, compute and append hash trailer
 fn finalize_pack(
   result : Array[Byte],
-  count : Int,
-  hash_size? : Int = 20,
+  count : Int32,
+  hash_size~ : Int32 = 20,
 ) -> Bytes {
   fixup_pack_header_count(result, count)
   let trailer = @bit.hash_array_prefix(result, result.length(), hash_size~)
@@ -873,11 +883,11 @@ pub fn create_packfiles_with_size_limit(
   delta_mode : @bit.PackDeltaMode,
   compression : @bit.PackCompression,
   reuse_only : Bool,
-  max_depth : Int,
+  max_depth : Int32,
   size_limit : Int64,
-  window : Int,
-  hash_size? : Int = 20,
-) -> (Array[Bytes], Int) {
+  window : Int32,
+  hash_size~ : Int32 = 20,
+) -> (Array[Bytes], Int32) {
   let (pack_entries, delta_count) = create_packfiles_with_size_limit_and_metadata(
     objects,
     delta_mode,
@@ -902,11 +912,11 @@ pub fn create_packfiles_with_size_limit_and_metadata(
   delta_mode : @bit.PackDeltaMode,
   compression : @bit.PackCompression,
   reuse_only : Bool,
-  max_depth : Int,
+  max_depth : Int32,
   size_limit : Int64,
-  window : Int,
-  hash_size? : Int = 20,
-) -> (Array[(Bytes, Array[@bit.PackObject])], Int) {
+  window : Int32,
+  hash_size~ : Int32 = 20,
+) -> (Array[(Bytes, Array[@bit.PackObject])], Int32) {
   let packs : Array[(Bytes, Array[@bit.PackObject])] = []
   let mut total_delta_count = 0
   if objects.length() == 0 {
@@ -933,7 +943,7 @@ pub fn create_packfiles_with_size_limit_and_metadata(
   let mut offset = 12
   let mut nr_written = 0
   let mut written_objects : Array[@bit.PackObject] = []
-  let window_by_type : Map[Int, Array[DeltaWindowEntry]] = Map([])
+  let window_by_type : Map[Int32, Array[DeltaWindowEntry]] = Map([])
   for obj in objects {
     let key = obj.obj_type.to_packfile_type()
     let entries = match window_by_type.get(key) {
@@ -950,7 +960,7 @@ pub fn create_packfiles_with_size_limit_and_metadata(
         @bit.PackDeltaMode::NoDelta => false
         _ => true
       })
-    let mut best : (Int, @bit.PackObject, Bytes, Int)? = None
+    let mut best : (Int32, @bit.PackObject, Bytes, Int32)? = None
     let mut best_size = obj.data.length()
     if can_delta {
       for i = entries.length() - 1; i >= 0; i = i - 1 {
@@ -979,7 +989,7 @@ pub fn create_packfiles_with_size_limit_and_metadata(
         }
       }
     }
-    let (base, precomputed) : ((Int, @bit.PackObject)?, Bytes?) = match best {
+    let (base, precomputed) : ((Int32, @bit.PackObject)?, Bytes?) = match best {
       Some((bo, bobj, delta, _)) => (Some((bo, bobj)), Some(delta))
       None => (None, None)
     }
@@ -1038,7 +1048,7 @@ pub fn create_packfiles_with_size_limit_and_metadata(
         ),
       )
       let new_entries : Array[DeltaWindowEntry] = []
-      new_entries.push({ offset: 12, obj, depth: 0, block_index: None })
+      new_entries.push({ offset: 12, obj, depth: 0, block_index: None, })
       window_by_type[key] = new_entries
       nr_written = 1
     } else {
@@ -1050,7 +1060,7 @@ pub fn create_packfiles_with_size_limit_and_metadata(
         total_delta_count += 1
       }
       let next_depth = if used_delta { best_depth + 1 } else { 0 }
-      entries.push({ offset, obj, depth: next_depth, block_index: None })
+      entries.push({ offset, obj, depth: next_depth, block_index: None, })
       if entries.length() > window_size {
         ignore(entries.remove(0))
       }
@@ -1080,10 +1090,10 @@ pub fn create_packfile_with_delta_stats_compression_reuse(
   delta_mode : @bit.PackDeltaMode,
   compression : @bit.PackCompression,
   reuse_only : Bool,
-  max_depth : Int,
-  window : Int,
-  hash_size? : Int = 20,
-) -> (Bytes, Int) {
+  max_depth : Int32,
+  window : Int32,
+  hash_size~ : Int32 = 20,
+) -> (Bytes, Int32) {
   let (pack, delta_count, _) = create_packfile_with_delta_stats_compression_reuse_and_metadata(
     objects,
     delta_mode,
@@ -1103,10 +1113,10 @@ pub fn create_packfile_with_delta_stats_compression_reuse_and_metadata(
   delta_mode : @bit.PackDeltaMode,
   compression : @bit.PackCompression,
   reuse_only : Bool,
-  max_depth : Int,
-  window : Int,
-  hash_size? : Int = 20,
-) -> (Bytes, Int, Array[@bit.PackObject]) {
+  max_depth : Int32,
+  window : Int32,
+  hash_size~ : Int32 = 20,
+) -> (Bytes, Int32, Array[@bit.PackObject]) {
   let result : Array[Byte] = []
 
   // Magic: "PACK"
@@ -1143,7 +1153,7 @@ pub fn create_packfile_with_delta_stats_compression_reuse_and_metadata(
   // Pack each object with sliding window delta search
   let window_size = if window > 0 { window } else { 1 }
   let mut offset = 12
-  let window_by_type : Map[Int, Array[DeltaWindowEntry]] = Map([])
+  let window_by_type : Map[Int32, Array[DeltaWindowEntry]] = Map([])
   let mut delta_count = 0
   let written_objects : Array[@bit.PackObject] = []
   for obj in sorted {
@@ -1163,7 +1173,7 @@ pub fn create_packfile_with_delta_stats_compression_reuse_and_metadata(
         @bit.PackDeltaMode::NoDelta => false
         _ => true
       })
-    let mut best : (Int, @bit.PackObject, Bytes, Int)? = None
+    let mut best : (Int32, @bit.PackObject, Bytes, Int32)? = None
     let mut best_size = obj.data.length()
     if can_delta {
       for i = entries.length() - 1; i >= 0; i = i - 1 {
@@ -1192,7 +1202,7 @@ pub fn create_packfile_with_delta_stats_compression_reuse_and_metadata(
         }
       }
     }
-    let (base, precomputed) : ((Int, @bit.PackObject)?, Bytes?) = match best {
+    let (base, precomputed) : ((Int32, @bit.PackObject)?, Bytes?) = match best {
       Some((bo, bobj, delta, _)) => (Some((bo, bobj)), Some(delta))
       None => (None, None)
     }
@@ -1251,8 +1261,8 @@ pub fn create_packfile_with_delta_stats_compression_reuse_and_metadata(
 ///|
 /// Encode type and size in Git's variable-length format
 pub fn encode_type_and_size(
-  obj_type : Int,
-  size : Int,
+  obj_type : Int32,
+  size : Int32,
   result : Array[Byte],
 ) -> Unit {
   // First byte: MSB | type(3) | size(4)
@@ -1279,7 +1289,7 @@ pub fn encode_type_and_size(
 
 ///|
 /// Create a packfile containing a single blob
-pub fn create_blob_packfile(content : Bytes, hash_size? : Int = 20) -> Bytes {
+pub fn create_blob_packfile(content : Bytes, hash_size~ : Int32 = 20) -> Bytes {
   let obj = @bit.PackObject::new(@bit.ObjectType::Blob, content)
   create_packfile([obj], hash_size~)
 }

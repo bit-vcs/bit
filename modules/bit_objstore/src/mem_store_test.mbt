@@ -25,7 +25,11 @@ fn etag_of(outcome : @bit_objstore.GetOutcome) -> String {
 async test "mem store: round trip and absent keys" {
   let store = @bit_objstore.MemStore::new()
   inspect(body_of(store.get("a")), content="<missing>")
-  let put = store.put("a", text("hello"), @bit_objstore.PutCondition::Unconditional)
+  let put = store.put(
+    "a",
+    text("hello"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
   inspect(put.is_applied(), content="true")
   inspect(body_of(store.get("a")), content="hello")
 }
@@ -34,10 +38,16 @@ async test "mem store: round trip and absent keys" {
 async test "mem store: create-only write loses cleanly to an existing key" {
   let store = @bit_objstore.MemStore::new()
   inspect(
-    store.put("k", text("first"), @bit_objstore.PutCondition::IfNotExists).is_applied(),
+    store
+    .put("k", text("first"), @bit_objstore.PutCondition::IfNotExists)
+    .is_applied(),
     content="true",
   )
-  let second = store.put("k", text("second"), @bit_objstore.PutCondition::IfNotExists)
+  let second = store.put(
+    "k",
+    text("second"),
+    @bit_objstore.PutCondition::IfNotExists,
+  )
   inspect(second, content="NotApplied")
   // The loser must not have overwritten the winner.
   inspect(body_of(store.get("k")), content="first")
@@ -46,7 +56,11 @@ async test "mem store: create-only write loses cleanly to an existing key" {
 ///|
 async test "mem store: compare-and-swap only lands on the expected version" {
   let store = @bit_objstore.MemStore::new()
-  let first = store.put("m", text("v1"), @bit_objstore.PutCondition::IfNotExists)
+  let first = store.put(
+    "m",
+    text("v1"),
+    @bit_objstore.PutCondition::IfNotExists,
+  )
   let etag1 = match first {
     Applied(e) => e
     _ => "<none>"
@@ -58,7 +72,11 @@ async test "mem store: compare-and-swap only lands on the expected version" {
   )
   inspect(body_of(store.get("m")), content="v1")
   // The holder of the current version wins.
-  let second = store.put("m", text("v2"), @bit_objstore.PutCondition::IfMatch(etag1))
+  let second = store.put(
+    "m",
+    text("v2"),
+    @bit_objstore.PutCondition::IfMatch(etag1),
+  )
   inspect(second.is_applied(), content="true")
   inspect(body_of(store.get("m")), content="v2")
   // ...and the version it replaced is now stale for everyone else.
@@ -72,7 +90,11 @@ async test "mem store: compare-and-swap only lands on the expected version" {
 async test "mem store: compare-and-swap against an absent key is refused" {
   let store = @bit_objstore.MemStore::new()
   inspect(
-    store.put("gone", text("x"), @bit_objstore.PutCondition::IfMatch("anything")),
+    store.put(
+      "gone",
+      text("x"),
+      @bit_objstore.PutCondition::IfMatch("anything"),
+    ),
     content="NotApplied",
   )
 }
@@ -80,9 +102,17 @@ async test "mem store: compare-and-swap against an absent key is refused" {
 ///|
 async test "mem store: the version tag is content-derived, as an S3 ETag is" {
   let store = @bit_objstore.MemStore::new()
-  let a = store.put("x", text("same"), @bit_objstore.PutCondition::Unconditional)
+  let a = store.put(
+    "x",
+    text("same"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
   store.delete("x")
-  let b = store.put("x", text("same"), @bit_objstore.PutCondition::Unconditional)
+  let b = store.put(
+    "x",
+    text("same"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
   // Rewriting identical bytes yields the same tag. Callers must not read a
   // changed tag as proof that a write happened.
   inspect(a == b, content="true")
@@ -91,7 +121,11 @@ async test "mem store: the version tag is content-derived, as an S3 ETag is" {
 ///|
 async test "mem store: conditional read reports NotModified for the current version" {
   let store = @bit_objstore.MemStore::new()
-  let _ = store.put("c", text("body"), @bit_objstore.PutCondition::Unconditional)
+  let _ = store.put(
+    "c",
+    text("body"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
   let etag = etag_of(store.get("c"))
   inspect(body_of(store.get_if_none_match("c", etag)), content="<not-modified>")
   inspect(body_of(store.get_if_none_match("c", "other")), content="body")
@@ -101,11 +135,21 @@ async test "mem store: conditional read reports NotModified for the current vers
 ///|
 async test "mem store: range reads clamp to the object" {
   let store = @bit_objstore.MemStore::new()
-  let _ = store.put("r", text("0123456789"), @bit_objstore.PutCondition::Unconditional)
-  inspect(body_of(store.get_range("r", { start: 0L, end: 3L })), content="0123")
-  inspect(body_of(store.get_range("r", { start: 7L, end: 99L })), content="789")
-  inspect(body_of(store.get_range("r", { start: 20L, end: 30L })), content="")
-  inspect(body_of(store.get_range("r", { start: 5L, end: 4L })), content="")
+  let _ = store.put(
+    "r",
+    text("0123456789"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
+  inspect(
+    body_of(store.get_range("r", { start: 0L, end: 3L, })),
+    content="0123",
+  )
+  inspect(
+    body_of(store.get_range("r", { start: 7L, end: 99L, })),
+    content="789",
+  )
+  inspect(body_of(store.get_range("r", { start: 20L, end: 30L, })), content="")
+  inspect(body_of(store.get_range("r", { start: 5L, end: 4L, })), content="")
 }
 
 ///|
@@ -154,7 +198,11 @@ async test "mem store: listing pages and resumes after the cursor" {
 ///|
 async test "mem store: a failed write leaves the store untouched" {
   let store = @bit_objstore.MemStore::new()
-  let _ = store.put("k", text("before"), @bit_objstore.PutCondition::Unconditional)
+  let _ = store.put(
+    "k",
+    text("before"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
   store.fail_next_puts(1)
   inspect(
     store.put("k", text("after"), @bit_objstore.PutCondition::Unconditional),
@@ -180,10 +228,18 @@ async test "mem store: a silenced write applies but reports Unknown" {
 ///|
 async test "put_immutable treats a lost create-only race as success" {
   let store = @bit_objstore.MemStore::new()
-  let first = @bit_objstore.put_immutable(store, "wal/abc.pack", text("packdata"))
+  let first = @bit_objstore.put_immutable(
+    store,
+    "wal/abc.pack",
+    text("packdata"),
+  )
   inspect(first.is_applied(), content="true")
   // Same content-addressed key written concurrently: the loser wrote the same
   // bytes, so the push step it belongs to may safely continue.
-  let second = @bit_objstore.put_immutable(store, "wal/abc.pack", text("packdata"))
+  let second = @bit_objstore.put_immutable(
+    store,
+    "wal/abc.pack",
+    text("packdata"),
+  )
   inspect(second.is_applied(), content="true")
 }

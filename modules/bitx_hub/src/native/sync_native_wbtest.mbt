@@ -209,8 +209,8 @@ test "relay: apply_relay_records stores imported record into notes" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(objects, refs, node_id="node-local")
@@ -245,8 +245,8 @@ async test "relay: relay_fetch_with_http imports records and stores cursor" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let hub = @hub.Hub::load(objects, refs, node_id="node-local")
@@ -274,12 +274,12 @@ async test "relay: relay_push_with_http sends local hub records" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(objects, refs, node_id="node-local")
-  let clock : FixedClock = { now_ts: 1L }
+  let clock : FixedClock = { now_ts: 1L, }
   let clock_ref : &@lib.Clock = clock
   ignore(
     store.put_record(
@@ -306,12 +306,12 @@ async test "relay: relay push forwards auth token header" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(objects, refs, node_id="node-local")
-  let clock : FixedClock = { now_ts: 1L }
+  let clock : FixedClock = { now_ts: 1L, }
   let clock_ref : &@lib.Clock = clock
   ignore(
     store.put_record(
@@ -358,12 +358,12 @@ async test "relay: relay push adds relay signature headers when key env is set" 
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(objects, refs, node_id="node-local")
-  let clock : FixedClock = { now_ts: 1L }
+  let clock : FixedClock = { now_ts: 1L, }
   let clock_ref : &@lib.Clock = clock
   ignore(
     store.put_record(
@@ -375,12 +375,12 @@ async test "relay: relay push adds relay signature headers when key env is set" 
     @env.now().to_int().to_string() +
     ".pem"
   let keygen_code = @process.run(
-    "openssl",
-    ["genpkey", "-algorithm", "Ed25519", "-out", key_path],
-    inherit_env=true,
-  ).exit_code catch {
-    _ => -1
-  }
+      "openssl",
+      ["genpkey", "-algorithm", "Ed25519", "-out", key_path],
+      inherit_env=true,
+    ).exit_code catch {
+      _ => -1
+    }
   if keygen_code != 0 {
     // Skip this test when openssl is unavailable in the runtime.
     return
@@ -467,12 +467,12 @@ async test "relay: relay push uses BIT_RELAY_SENDER for publish sender query" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(objects, refs, node_id="node-local")
-  let clock : FixedClock = { now_ts: 1L }
+  let clock : FixedClock = { now_ts: 1L, }
   let clock_ref : &@lib.Clock = clock
   ignore(
     store.put_record(
@@ -520,8 +520,8 @@ async test "relay: relay fetch forwards auth token header" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let hub = @hub.Hub::load(objects, refs, node_id="node-local")
@@ -569,8 +569,8 @@ async test "relay: strict signed policy rejects unsigned records during fetch" {
   let git_dir = "/repo/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let hub = @hub.Hub::load(

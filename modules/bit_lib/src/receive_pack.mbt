@@ -42,12 +42,12 @@ pub(all) struct ReceivePackProcResult {
 pub fn build_receive_pack_advertisement(
   fs : &@bit.RepoFileSystem,
   root : String,
-  agent? : String = "git/moonbit",
-  protocol_version? : Int = 0,
-  extra_haves? : Array[@bit.ObjectId] = [],
-  git_dir_override? : String = "",
-  advertise_push_options? : Bool = false,
-  cert_nonce? : String = "",
+  agent~ : String = "git/moonbit",
+  protocol_version~ : Int32 = 0,
+  extra_haves~ : Array[@bit.ObjectId] = [],
+  git_dir_override~ : String = "",
+  advertise_push_options~ : Bool = false,
+  cert_nonce~ : String = "",
 ) -> Bytes raise @bit.GitError {
   let git_dir = if git_dir_override.length() > 0 {
     git_dir_override
@@ -188,7 +188,7 @@ pub fn parse_receive_pack_request(
     let old_id = @bit.ObjectId::from_hex(parts[0])
     let new_id = @bit.ObjectId::from_hex(parts[1])
     let refname = normalize_receive_refname(parts[2])
-    updates.push({ old_id, new_id, refname })
+    updates.push({ old_id, new_id, refname, })
     i += len
   }
   // Phase 2: Read push-options after flush (if push-options capability is negotiated)
@@ -268,7 +268,7 @@ fn receive_parse_cert_content(
       let old_id = @bit.ObjectId::from_hex(parts[0]) catch { _ => continue }
       let new_id = @bit.ObjectId::from_hex(parts[1]) catch { _ => continue }
       let refname = normalize_receive_refname(parts[2]) catch { _ => continue }
-      updates.push({ old_id, new_id, refname })
+      updates.push({ old_id, new_id, refname, })
     }
   }
 }
@@ -279,8 +279,8 @@ pub fn apply_receive_pack(
   rfs : &@bit.RepoFileSystem,
   root : String,
   req : ReceivePackRequest,
-  skip_connectivity_check? : Bool = false,
-  git_dir_override? : String = "",
+  skip_connectivity_check~ : Bool = false,
+  git_dir_override~ : String = "",
 ) -> ReceivePackResult raise @bit.GitError {
   let git_dir = if git_dir_override.length() > 0 {
     git_dir_override
@@ -377,7 +377,7 @@ pub fn apply_receive_pack(
     }
     updated.push(refname)
   }
-  { updated, rejected, unpack_error: None, connectivity_error_oid: None }
+  { updated, rejected, unpack_error: None, connectivity_error_oid: None, }
 }
 
 ///|
@@ -386,8 +386,8 @@ pub fn receive_pack(
   rfs : &@bit.RepoFileSystem,
   root : String,
   data : Bytes,
-  skip_connectivity_check? : Bool = false,
-  git_dir_override? : String = "",
+  skip_connectivity_check~ : Bool = false,
+  git_dir_override~ : String = "",
 ) -> Bytes raise @bit.GitError {
   let req = parse_receive_pack_request(data)
   let result = apply_receive_pack(
@@ -454,7 +454,7 @@ pub fn receive_build_status_response(result : ReceivePackResult) -> Bytes {
 pub fn receive_build_status_response_with_proc(
   result : ReceivePackResult,
   proc_results : Array[ReceivePackProcResult],
-  original_updates? : Array[RefUpdate] = [],
+  original_updates~ : Array[RefUpdate] = [],
 ) -> Bytes {
   let out : Array[Byte] = []
   let unpack_line = match result.unpack_error {
@@ -625,7 +625,10 @@ fn receive_delete_ref(
 }
 
 ///|
-fn receive_parse_pkt_len(data : Bytes, start : Int) -> Int raise @bit.GitError {
+fn receive_parse_pkt_len(
+  data : Bytes,
+  start : Int32,
+) -> Int32 raise @bit.GitError {
   if start + 4 > data.length() {
     raise @bit.GitError::ProtocolError("Invalid pkt-line length")
   }
@@ -643,8 +646,8 @@ fn receive_parse_pkt_len(data : Bytes, start : Int) -> Int raise @bit.GitError {
 ///|
 fn receive_bytes_to_string_range(
   data : Bytes,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> String {
   let buf = StringBuilder()
   let mut i = start
@@ -656,7 +659,7 @@ fn receive_bytes_to_string_range(
 }
 
 ///|
-fn receive_bytes_slice(data : Bytes, start : Int, end : Int) -> Bytes {
+fn receive_bytes_slice(data : Bytes, start : Int32, end : Int32) -> Bytes {
   let len = end - start
   if len <= 0 {
     return Bytes::from_array([])
@@ -709,8 +712,8 @@ fn receive_push_bytes(out : Array[Byte], data : Bytes) -> Unit {
 ///|
 fn receive_default_caps(
   agent : String,
-  advertise_push_options? : Bool = false,
-  cert_nonce? : String = "",
+  advertise_push_options~ : Bool = false,
+  cert_nonce~ : String = "",
 ) -> String {
   let caps : Array[String] = [
     "report-status",

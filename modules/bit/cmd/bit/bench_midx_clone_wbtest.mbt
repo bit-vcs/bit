@@ -5,13 +5,13 @@
 /// - moon bench -p mizchi/bit/cmd/bit --target native -f bench_midx_clone_wbtest.mbt
 
 ///|
-let bench_pack_count : Int = 1500
+let bench_pack_count : Int32 = 1500
 
 ///|
-let bench_include_repeat : Int = 3
+let bench_include_repeat : Int32 = 3
 
 ///|
-let bench_clone_cap_count : Int = 240
+let bench_clone_cap_count : Int32 = 240
 
 ///|
 fn make_bench_all_pack_files() -> Array[String] {

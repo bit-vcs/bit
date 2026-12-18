@@ -4,7 +4,7 @@ priv struct PackRedundantEntry {
   ids : Array[String]
   remaining : Map[String, Bool]
   mut unique : Map[String, Bool]
-  all_objects_size : Int
+  all_objects_size : Int32
 }
 
 ///|
@@ -68,7 +68,9 @@ async fn handle_pack_redundant(args : Array[String]) -> Unit raise Error {
   }
   if !i_still_use_this {
     @stdio.stderr.write(
-      @utf8.encode("WARNING: git pack-redundant has been nominated for removal.\nIf you still use this command, please add an extra\noption, '--i-still-use-this', on the command line and\nlet us know you still use it by sending an e-mail\nto git@vger.kernel.org. Thanks.\n"),
+      @utf8.encode(
+        "WARNING: git pack-redundant has been nominated for removal.\nIf you still use this command, please add an extra\noption, '--i-still-use-this', on the command line and\nlet us know you still use it by sending an e-mail\nto git@vger.kernel.org. Thanks.\n",
+      ),
     )
     @sys.exit(1)
   }
@@ -155,7 +157,7 @@ async fn handle_pack_redundant(args : Array[String]) -> Unit raise Error {
     }
   }
   // Compute unique objects per pack
-  let object_pack_count : Map[String, Int] = Map([])
+  let object_pack_count : Map[String, Int32] = Map([])
   for pack in local_packs {
     for item in pack.remaining {
       let (id, _) = item
@@ -184,26 +186,34 @@ async fn handle_pack_redundant(args : Array[String]) -> Unit raise Error {
   // Verbose output (before stdout)
   if verbose {
     @stdio.stderr.write(
-      @utf8.encode("There are " +
-      altodb_packs.length().to_string() +
-      " packs available in alt-odbs.\n"),
+      @utf8.encode(
+        "There are " +
+        altodb_packs.length().to_string() +
+        " packs available in alt-odbs.\n",
+      ),
     )
-    @stdio.stderr.write(@utf8.encode("The smallest (bytewise) set of packs is:\n"))
+    @stdio.stderr.write(
+      @utf8.encode("The smallest (bytewise) set of packs is:\n"),
+    )
     for pack in min_set {
       let rel = make_relative_to_git_dir(pack.pack_path, git_dir)
       @stdio.stderr.write(@utf8.encode("\t" + rel + "\n"))
     }
     let redundancy = pack_redundant_get_redundancy(min_set)
     @stdio.stderr.write(
-      @utf8.encode("containing " +
-      redundancy.to_string() +
-      " duplicate objects " +
-      "with a total size of 0kb.\n"),
+      @utf8.encode(
+        "containing " +
+        redundancy.to_string() +
+        " duplicate objects " +
+        "with a total size of 0kb.\n",
+      ),
     )
     @stdio.stderr.write(
-      @utf8.encode("A total of " +
-      all_objects.length().to_string() +
-      " unique objects were considered.\n"),
+      @utf8.encode(
+        "A total of " +
+        all_objects.length().to_string() +
+        " unique objects were considered.\n",
+      ),
     )
     @stdio.stderr.write(@utf8.encode("Redundant packs (with indexes):\n"))
   }
@@ -292,7 +302,7 @@ fn pack_redundant_minimize(
 }
 
 ///|
-fn pack_redundant_get_redundancy(min_set : Array[PackRedundantEntry]) -> Int {
+fn pack_redundant_get_redundancy(min_set : Array[PackRedundantEntry]) -> Int32 {
   if min_set.length() < 2 {
     return 0
   }

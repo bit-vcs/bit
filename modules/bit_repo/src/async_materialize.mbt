@@ -83,7 +83,7 @@ async fn[FS : @types.AsyncFileSystem + @types.AsyncRepoFileSystem] write_index_v
 ) -> Unit raise @object.GitError {
   let entries = collect_commit_entries(store, commit_id)
   entries.sort_by((a, b) => String::lexical_compare(a.path, b.path))
-  let entries_with_mtime : Array[(IndexEntryInfo, (Int, Int))] = []
+  let entries_with_mtime : Array[(IndexEntryInfo, (Int32, Int32))] = []
   for entry in entries {
     let mtime = if entry.mode == 0o160000 {
       (0, 0)

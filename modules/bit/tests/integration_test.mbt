@@ -258,7 +258,7 @@ test "integration: receive-pack body format" {
 test "integration: parse successful push response" {
   // Simulate server response: unpack ok, ref ok
   let response = build_test_response(["unpack ok\n", "ok refs/heads/main\n"])
-  let result = try Ok(@protocol.parse_receive_pack_response(response)) catch {
+  let result = Ok(@protocol.parse_receive_pack_response(response)) catch {
     e => Err(e)
   }
   match result {
@@ -271,7 +271,7 @@ test "integration: parse successful push response" {
 test "integration: parse failed push response" {
   // Simulate server response: unpack error
   let response = build_test_response(["unpack error - bad pack\n"])
-  let result = try Ok(@protocol.parse_receive_pack_response(response)) catch {
+  let result = Ok(@protocol.parse_receive_pack_response(response)) catch {
     e => Err(e)
   }
   match result {
@@ -376,7 +376,7 @@ test "integration: hex dump format" {
 }
 
 ///|
-fn test_hex_digit(n : Int) -> Char {
+fn test_hex_digit(n : Int32) -> Char {
   if n < 10 {
     (n + 48).unsafe_to_char() // '0' = 48
   } else {

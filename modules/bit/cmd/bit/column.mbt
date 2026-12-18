@@ -76,8 +76,8 @@ async fn handle_column(args : Array[String]) -> Unit raise Error {
 ///|
 async fn column_layout_column(
   items : Array[String],
-  width : Int,
-  padding : Int,
+  width : Int32,
+  padding : Int32,
 ) -> Unit {
   // Find the maximum item width
   let mut max_width = 0
@@ -128,8 +128,8 @@ async fn column_layout_column(
 ///|
 async fn column_layout_row(
   items : Array[String],
-  width : Int,
-  padding : Int,
+  width : Int32,
+  padding : Int32,
 ) -> Unit {
   // Find the maximum item width
   let mut max_width = 0

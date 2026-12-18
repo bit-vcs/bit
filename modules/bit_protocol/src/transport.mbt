@@ -1,11 +1,12 @@
 ///| Transport utilities (remote parsing)
 
 ///|
+#derive(Eq)
 pub(all) enum RemoteKind {
   Http
   Ssh
   File
-} derive(Eq)
+}
 
 ///|
 pub extend RemoteKind with Eq::{not_equal, equal}

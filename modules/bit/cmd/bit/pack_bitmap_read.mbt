@@ -2,34 +2,34 @@
 
 ///|
 priv struct PackBitmapBits {
-  bit_size : Int
-  positions : Array[Int]
+  bit_size : Int32
+  positions : Array[Int32]
 }
 
 ///|
 priv struct PackBitmapEntry {
-  object_pos : Int
-  flags : Int
-  positions : Array[Int]
+  object_pos : Int32
+  flags : Int32
+  positions : Array[Int32]
 }
 
 ///|
 priv struct PackBitmap {
-  version : Int
-  options : Int
-  entry_count : Int
-  object_count : Int
+  version : Int32
+  options : Int32
+  entry_count : Int32
+  object_count : Int32
   pack_checksum : Bytes
-  commit_positions : Array[Int]
-  tree_positions : Array[Int]
-  blob_positions : Array[Int]
-  tag_positions : Array[Int]
+  commit_positions : Array[Int32]
+  tree_positions : Array[Int32]
+  blob_positions : Array[Int32]
+  tag_positions : Array[Int32]
   entries : Array[PackBitmapEntry]
-  name_hashes : Array[Int]
+  name_hashes : Array[Int32]
 }
 
 ///|
-fn pack_bitmap_read_u16(data : Bytes, offset : Int) -> Int {
+fn pack_bitmap_read_u16(data : Bytes, offset : Int32) -> Int32 {
   (data[offset].to_int() << 8) | data[offset + 1].to_int()
 }
 
@@ -51,11 +51,11 @@ fn pack_bitmap_verify_trailer(data : Bytes) -> Bool {
 
 ///|
 fn pack_bitmap_push_word_positions(
-  out : Array[Int],
-  word_pos : Int,
-  hi : Int,
-  lo : Int,
-  bit_size : Int,
+  out : Array[Int32],
+  word_pos : Int32,
+  hi : Int32,
+  lo : Int32,
+  bit_size : Int32,
 ) -> Unit {
   for bit in 0..<32 {
     let pos = word_pos * 64 + bit
@@ -79,10 +79,10 @@ fn pack_bitmap_push_word_positions(
 
 ///|
 fn pack_bitmap_push_run_positions(
-  out : Array[Int],
-  start_word : Int,
-  word_count : Int,
-  bit_size : Int,
+  out : Array[Int32],
+  start_word : Int32,
+  word_count : Int32,
+  bit_size : Int32,
 ) -> Unit {
   for word_delta in 0..<word_count {
     let base = (start_word + word_delta) * 64
@@ -99,9 +99,9 @@ fn pack_bitmap_push_run_positions(
 ///|
 fn pack_bitmap_read_ewah(
   data : Bytes,
-  offset : Int,
-  limit : Int,
-) -> (PackBitmapBits, Int)? {
+  offset : Int32,
+  limit : Int32,
+) -> (PackBitmapBits, Int32)? {
   if offset < 0 || limit > data.length() || offset + 12 > limit {
     return None
   }
@@ -116,7 +116,7 @@ fn pack_bitmap_read_ewah(
   if words_bytes < 0 || words_end < words_start || words_end + 4 > limit {
     return None
   }
-  let positions : Array[Int] = []
+  let positions : Array[Int32] = []
   let mut word_index = 0
   let mut logical_word = 0
   while word_index < word_count {
@@ -153,7 +153,7 @@ fn pack_bitmap_read_ewah(
       word_index += 1
     }
   }
-  Some(({ bit_size, positions }, words_end + 4))
+  Some(({ bit_size, positions, }, words_end + 4))
 }
 
 ///|
@@ -220,10 +220,10 @@ fn pack_bitmap_parse(data : Bytes) -> PackBitmap? {
     if bits.bit_size != object_count {
       return None
     }
-    entries.push({ object_pos, flags, positions: bits.positions })
+    entries.push({ object_pos, flags, positions: bits.positions, })
     pos = next
   }
-  let name_hashes : Array[Int] = []
+  let name_hashes : Array[Int32] = []
   if (options & 4) != 0 {
     let hash_bytes = object_count * 4
     if hash_bytes < 0 || pos + hash_bytes > body_limit {

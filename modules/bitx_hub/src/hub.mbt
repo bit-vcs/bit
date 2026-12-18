@@ -11,9 +11,9 @@ pub struct Hub {
 pub fn Hub::load(
   objects : &@lib.ObjectStore,
   refs : &@lib.RefStore,
-  node_id? : String = "local",
-  signing_key? : String? = None,
-  require_signed? : Bool = false,
+  node_id~ : String = "local",
+  signing_key~ : String? = None,
+  require_signed~ : Bool = false,
 ) -> Hub raise @bit.GitError {
   let store = HubStore::load(
     objects,
@@ -46,9 +46,9 @@ pub fn Hub::reload_store(
 pub fn Hub::init(
   objects : &@lib.ObjectStore,
   refs : &@lib.RefStore,
-  node_id? : String = "local",
-  signing_key? : String? = None,
-  require_signed? : Bool = false,
+  node_id~ : String = "local",
+  signing_key~ : String? = None,
+  require_signed~ : Bool = false,
 ) -> Hub raise @bit.GitError {
   Hub::load(objects, refs, node_id~, signing_key~, require_signed~)
 }
@@ -65,8 +65,8 @@ pub fn Hub::create_pr(
   source_branch : String,
   target_branch : String,
   author : String,
-  source_repo? : String? = None,
-  source_ref? : String? = None,
+  source_repo~ : String? = None,
+  source_ref~ : String? = None,
 ) -> PullRequest raise @bit.GitError {
   let timestamp = clock.now()
   // Resolve source and target commits
@@ -149,7 +149,7 @@ pub fn Hub::get_pr(
 pub fn Hub::list_prs(
   self : Hub,
   objects : &@lib.ObjectStore,
-  state? : PrState? = None,
+  state~ : PrState? = None,
 ) -> Array[PullRequest] {
   let item_state = match state {
     None => None
@@ -178,9 +178,9 @@ pub fn Hub::update_pr(
   refs : &@lib.RefStore,
   clock : &@lib.Clock,
   pr_id : String,
-  title? : String? = None,
-  body? : String? = None,
-  labels? : Array[String]? = None,
+  title~ : String? = None,
+  body~ : String? = None,
+  labels~ : Array[String]? = None,
 ) -> PullRequest raise @bit.GitError {
   let pr = self.get_pr(objects, pr_id)
   guard pr is Some(existing) else {
@@ -332,7 +332,7 @@ fn generate_entity_id(
 }
 
 ///|
-fn short_hex_id(hex : String, n : Int) -> String {
+fn short_hex_id(hex : String, n : Int32) -> String {
   if hex.length() <= n {
     hex
   } else {

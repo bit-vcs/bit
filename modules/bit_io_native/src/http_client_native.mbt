@@ -5,7 +5,7 @@
 ///|
 pub struct NativeHttpClient {
   // No state needed, uses @http directly
-  dummy : Int
+  dummy : Int32
 }
 
 ///|
@@ -161,11 +161,17 @@ async fn bit_credential_fill(
     err => raise @bit.GitError::IoError("git credential fill failed: \{err}")
   }
   child.stdin.write(@utf8.encode(input)) catch {
-    err => raise @bit.GitError::IoError("git credential write failed: \{(err : Error)}")
+    err =>
+      raise @bit.GitError::IoError(
+        "git credential write failed: \{(err : Error)}",
+      )
   }
   child.stdin.close()
   let stdout = child.stdout.read_all() catch {
-    err => raise @bit.GitError::IoError("git credential read failed: \{(err : Error)}")
+    err =>
+      raise @bit.GitError::IoError(
+        "git credential read failed: \{(err : Error)}",
+      )
   }
   let code = child.wait() catch {
     err => raise @bit.GitError::IoError("git credential fill failed: \{err}")
@@ -227,7 +233,9 @@ fn build_credential_input(
 /// A read error is treated as end of body rather than raised, because some
 /// servers close abruptly once the body is complete. `drain_response_strict`
 /// is the variant for callers that cannot tolerate a silent truncation.
-async fn drain_response(client : @http.ClientConnection) -> Bytes raise @bit.GitError {
+async fn drain_response(
+  client : @http.ClientConnection,
+) -> Bytes raise @bit.GitError {
   let data = collect_response(client, false)
   client.close()
   data
@@ -257,7 +265,9 @@ async fn collect_response(
     let chunk = client.read() catch {
       err =>
         if strict {
-          raise @bit.GitError::IoError("HTTP response body truncated: \{(err : Error)}")
+          raise @bit.GitError::IoError(
+            "HTTP response body truncated: \{(err : Error)}",
+          )
         } else {
           break
         }
@@ -480,7 +490,7 @@ pub async fn native_objstore_send(
 /// Build an S3-backed store wired to the native transport and clock.
 pub fn native_s3_store(
   config : @objstore.S3Config,
-  page_size? : Int = 1000,
+  page_size~ : Int32 = 1000,
 ) -> @objstore.S3Store {
   @objstore.S3Store::new(
     config,

@@ -1,7 +1,7 @@
 ///| Profiling benchmarks to isolate pack-objects bottleneck
 
 ///|
-fn make_realistic_objects(count : Int) -> Array[@bit.PackObject] {
+fn make_realistic_objects(count : Int32) -> Array[@bit.PackObject] {
   // Simulate real repo: mix of blobs, trees, commits with similar content
   let objects : Array[@bit.PackObject] = []
   for i in 0..<count {

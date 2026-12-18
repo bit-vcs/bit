@@ -26,7 +26,7 @@ fn handle_pack_refs(args : Array[String]) -> Unit raise Error {
   let refs_to_pack : Array[(String, String)] = []
   collect_refs_to_pack(fs, refs_dir, "refs", refs_to_pack, all)
   for r in refs_to_pack {
-    entries.push({ refname: r.0, oid: r.1, peeled: None })
+    entries.push({ refname: r.0, oid: r.1, peeled: None, })
   }
   fs.write_string(
     packed_refs_path,

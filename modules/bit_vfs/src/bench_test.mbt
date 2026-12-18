@@ -48,9 +48,7 @@ let bench_compressed_64kb : Bytes = @zlib.zlib_compress(bench_64kb)
 
 ///|
 test "bench zlib decompress 64KB" (b : @bench.T) {
-  b.bench(fn() {
-    b.keep(try! @zlib.zlib_decompress(bench_compressed_64kb))
-  })
+  b.bench(fn() { b.keep(try! @zlib.zlib_decompress(bench_compressed_64kb)) })
 }
 
 ///|
@@ -96,7 +94,7 @@ test "bench bitfs write 1000 files" (b : @bench.T) {
 
 ///|
 fn setup_repo_with_files(
-  count : Int,
+  count : Int32,
 ) -> (@bit.TestFs, @bit.ObjectId) raise @bit.GitError {
   let fs = @bit.TestFs::new()
   @lib.init_repo(fs, "/repo")
@@ -189,7 +187,9 @@ test "bench bitfs snapshot incremental 1/500 files" (b : @bench.T) {
 ///|
 test "bench bitfs from_commit only" (b : @bench.T) {
   let (fs, commit) = bench_repo_100
-  b.bench(fn() { b.keep(try! @bit_vfs.Fs::from_commit(fs, "/repo/.git", commit)) })
+  b.bench(fn() {
+    b.keep(try! @bit_vfs.Fs::from_commit(fs, "/repo/.git", commit))
+  })
 }
 
 ///|

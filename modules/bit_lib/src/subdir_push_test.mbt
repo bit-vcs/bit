@@ -38,7 +38,9 @@ test "subdir_push: transform single commit tree structure" {
     _ => return ()
   }
   // Now simulate the transform: replace src/x/fs in upstream tree with subdir tree
-  let subdir_db = @bit_lib.ObjectDb::load(fs, "/subdir/.git") catch { _ => return () }
+  let subdir_db = @bit_lib.ObjectDb::load(fs, "/subdir/.git") catch {
+    _ => return ()
+  }
   let subdir_obj = subdir_db.get(fs, subdir_commit) catch { _ => return () }
   guard subdir_obj is Some(so) else { return () }
   let subdir_info = @bit.parse_commit(so.data) catch { _ => return () }
@@ -82,7 +84,9 @@ test "subdir_push: collect diff correctly excludes base objects" {
   fs.write_file("/repo/src/lib/a.mbt", b"a original")
   fs.write_file("/repo/src/lib/b.mbt", b"b original")
   fs.write_file("/repo/other.txt", b"other content")
-  let base = @bit_lib.commit(fs, fs, "/repo", "Base", "test <test@test.com>", 1000L) catch {
+  let base = @bit_lib.commit(
+    fs, fs, "/repo", "Base", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   // Modify only lib/a.mbt
@@ -128,7 +132,9 @@ test "subdir_push: multiple commits transform correctly" {
   }
   // Create base
   fs.write_file("/repo/file.txt", b"v1")
-  let commit1 = @bit_lib.commit(fs, fs, "/repo", "v1", "test <test@test.com>", 1000L) catch {
+  let commit1 = @bit_lib.commit(
+    fs, fs, "/repo", "v1", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   // Second commit
@@ -138,12 +144,16 @@ test "subdir_push: multiple commits transform correctly" {
   }
   // Third commit
   fs.write_file("/repo/file.txt", b"v3")
-  let tip = @bit_lib.commit(fs, fs, "/repo", "v3", "test <test@test.com>", 3000L) catch {
+  let tip = @bit_lib.commit(
+    fs, fs, "/repo", "v3", "test <test@test.com>", 3000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
   // Diff from v1 to v3 should include v2 and v3 commits, not v1
-  let diff = @bit_lib.collect_diff_objects(db, fs, commit1, tip) catch { _ => return () }
+  let diff = @bit_lib.collect_diff_objects(db, fs, commit1, tip) catch {
+    _ => return ()
+  }
   let mut commit_count = 0
   for obj in diff {
     if obj.obj_type == @bit.ObjectType::Commit {
@@ -330,7 +340,9 @@ test "subdir_push: file mode changes" {
   }
   // Change content (simulating mode + content change)
   fs.write_file("/repo/script.sh", b"#!/bin/sh\necho goodbye")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "Modify", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "Modify", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }

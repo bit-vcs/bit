@@ -57,7 +57,7 @@ async fn handle_check_ref_format(args : Array[String]) -> Unit raise Error {
 ///|
 fn check_ref_format_valid(
   refname : String,
-  allow_onelevel? : Bool = false,
+  allow_onelevel~ : Bool = false,
 ) -> Bool {
   if refname.length() == 0 {
     return false

@@ -432,7 +432,7 @@ fn index_test_mark_single_entry_skip_worktree(
 fn index_test_replace_single_entry_with_stages(
   fs : @bit.TestFs,
   index_path : String,
-  stages : Array[Int],
+  stages : Array[Int32],
 ) -> Unit {
   let data = fs.read_file(index_path) catch { _ => Default::default() }
   if data.length() < 12 + 20 {
@@ -564,7 +564,7 @@ fn index_test_append_hex_bytes(target : Array[Byte], hex : String) -> Unit {
 }
 
 ///|
-fn index_test_append_u32_be(target : Array[Byte], value : Int) -> Unit {
+fn index_test_append_u32_be(target : Array[Byte], value : Int32) -> Unit {
   target.push(((value >> 24) & 0xFF).to_byte())
   target.push(((value >> 16) & 0xFF).to_byte())
   target.push(((value >> 8) & 0xFF).to_byte())
@@ -585,7 +585,7 @@ fn index_test_cache_tree_subtree(
 }
 
 ///|
-fn index_test_hex_char_to_int(c : Char) -> Int {
+fn index_test_hex_char_to_int(c : Char) -> Int32 {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {

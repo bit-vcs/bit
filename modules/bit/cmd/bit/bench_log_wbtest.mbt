@@ -49,8 +49,8 @@ fn bench_log_init_probe() -> Unit {
 ///|
 fn bench_log_ensure_repo(
   repo_root : String,
-  file_count : Int,
-  commit_count : Int,
+  file_count : Int32,
+  commit_count : Int32,
 ) -> Unit {
   let marker = repo_root + "/.bench_ready"
   if @fs.path_exists(marker) {
@@ -116,7 +116,7 @@ fn bench_log_ensure_repo(
 }
 
 ///|
-fn bench_log_run(repo_root : String, args : Array[String]) -> Int {
+fn bench_log_run(repo_root : String, args : Array[String]) -> Int32 {
   bench_log_init_probe()
   bench_reset_env()
   let full_args = ["bit", "-C", repo_root] + args

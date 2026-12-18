@@ -205,7 +205,7 @@ pub fn resolve_eol_attrs(
   if text is Unspecified && !(eol is Unspecified) {
     text = Set
   }
-  { text, eol, filter }
+  { text, eol, filter, }
 }
 
 ///|
@@ -290,7 +290,7 @@ pub fn smudge_for_checkout(
   content : Bytes,
   attrs : FileEolAttrs,
   autocrlf : AutoCrlf,
-  core_eol? : EolAttr = Unspecified,
+  core_eol~ : EolAttr = Unspecified,
 ) -> Bytes {
   match attrs.text {
     Unset => content // -text: no conversion

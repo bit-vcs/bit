@@ -22,7 +22,7 @@ fn parse_cross_repo_ref(input : String) -> (String, String) {
 fn resolve_repo_ref_to_path(
   repo_ref : String,
   home : String,
-  aliases? : Map[String, String] = Map([]),
+  aliases~ : Map[String, String] = Map([]),
 ) -> String raise Error {
   // 1. Check alias map
   match aliases.get(repo_ref) {

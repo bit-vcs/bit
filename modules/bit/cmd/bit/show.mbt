@@ -118,7 +118,7 @@ fn show_signature_display_config_enabled(git_dir : String) -> Bool {
 }
 
 ///|
-fn show_requires_real_git(args : Array[String], git_dir? : String = "") -> Bool {
+fn show_requires_real_git(args : Array[String], git_dir~ : String = "") -> Bool {
   if show_args_request_signature_placeholder(args) {
     return true
   }
@@ -143,13 +143,13 @@ async fn delegate_show_to_real_git(args : Array[String]) -> Unit {
     argv.push(arg)
   }
   let code = @process.run(
-    resolve_real_git_for_dispatch(),
-    argv,
-    inherit_env=true,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_dispatch(),
+      argv,
+      inherit_env=true,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }
 
@@ -201,7 +201,7 @@ priv struct ShowArgs {
   grep_ignore_case : Bool
   graph_requested : Bool
   walk_mode : Bool
-  max_count : Int
+  max_count : Int32
   show_signature_override : Bool?
 }
 
@@ -257,7 +257,7 @@ fn parse_show_commit(data : Bytes) -> ShowCommitInfo {
     }
   }
   let message = show_strip_terminal_message_newline(message_lines.join("\n"))
-  { author, timestamp, timezone, message }
+  { author, timestamp, timezone, message, }
 }
 
 ///|
@@ -299,7 +299,7 @@ fn format_show_date_iso_short(timestamp : Int64, timezone : String) -> String {
 }
 
 ///|
-fn parse_timezone_offset_seconds(timezone : String) -> Int {
+fn parse_timezone_offset_seconds(timezone : String) -> Int32 {
   if timezone.length() != 5 {
     return 0
   }

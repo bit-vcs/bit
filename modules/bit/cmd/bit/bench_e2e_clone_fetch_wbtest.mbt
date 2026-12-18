@@ -89,8 +89,8 @@ fn e2e_commit_all(fs : OsFs, repo_root : String, message : String) -> Unit {
 ///|
 fn e2e_seed_repo_files(
   repo_root : String,
-  dir_count : Int,
-  files_per_dir : Int,
+  dir_count : Int32,
+  files_per_dir : Int32,
 ) -> Unit {
   for d in 0..<dir_count {
     let dir = repo_root + "/dir_\{d}"
@@ -140,7 +140,7 @@ fn ensure_fetch_repos_for_e2e_bench() -> Unit {
 }
 
 ///|
-fn append_fetch_update_commit_for_e2e_bench(step : Int) -> Unit {
+fn append_fetch_update_commit_for_e2e_bench(step : Int32) -> Unit {
   let fs = OsFs::new()
   ensure_bench_dir(bench_e2e_fetch_updates_dir)
   @fs.write_string_to_file(

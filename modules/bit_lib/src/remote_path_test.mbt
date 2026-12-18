@@ -31,6 +31,8 @@ test "remote-path: ignore non-local scheme URL" {
 test "remote-path: prefer root-relative resolution for dot-dot path" {
   let fs = @bit.TestFs::new()
   fs.mkdir_p("/work/repo/.git/objects")
-  let resolved = @bit_lib.resolve_local_repo_path(fs, "/work/repo/testrepo", "..")
+  let resolved = @bit_lib.resolve_local_repo_path(
+    fs, "/work/repo/testrepo", "..",
+  )
   @test.assert_eq(resolved, Some("/work/repo"))
 }

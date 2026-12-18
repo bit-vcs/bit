@@ -7,7 +7,7 @@
 /// one of these functions, so a few percent here flows everywhere.
 
 ///|
-fn bench_make_bytes(len : Int) -> Bytes {
+fn bench_make_bytes(len : Int32) -> Bytes {
   // Deterministic non-zero payload — random-shaped enough to defeat
   // any compiler / hardware tricks that special-case all-zero input.
   Bytes::makei(len, fn(i) { ((i * 31 + 7) % 251).to_byte() })

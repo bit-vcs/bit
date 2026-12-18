@@ -3,12 +3,12 @@
 ///|
 pub struct CommitGraphFile {
   data : Bytes
-  hash_size : Int
-  num_commits : Int
-  oidf_offset : Int // OID fanout chunk
-  oidl_offset : Int // OID lookup chunk
-  cdat_offset : Int // commit data chunk
-  edge_offset : Int // extra edges chunk (0 if absent)
+  hash_size : Int32
+  num_commits : Int32
+  oidf_offset : Int32 // OID fanout chunk
+  oidl_offset : Int32 // OID lookup chunk
+  cdat_offset : Int32 // commit data chunk
+  edge_offset : Int32 // extra edges chunk (0 if absent)
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn CommitGraphFile::load(
   let mut edge_offset = 0
   // Parse chunk TOC: each entry is 4 bytes chunk_id + 8 bytes offset
   // After the last chunk entry there is a terminator entry.
-  let chunk_offsets : Array[(Int, Int)] = [] // (chunk_id, offset)
+  let chunk_offsets : Array[(Int32, Int32)] = [] // (chunk_id, offset)
   for i = 0; i <= num_chunks; i = i + 1 {
     let entry = toc_start + i * 12
     if entry + 12 > data.length() {
@@ -86,7 +86,7 @@ pub fn CommitGraphFile::load(
 pub fn CommitGraphFile::find_commit(
   self : CommitGraphFile,
   id : @bit.ObjectId,
-) -> Int {
+) -> Int32 {
   let hex_bytes = id.bytes
   let first_byte = hex_bytes[0].to_int()
   // Fanout: lo = fanout[first_byte - 1], hi = fanout[first_byte]
@@ -122,7 +122,7 @@ pub fn CommitGraphFile::find_commit(
 /// Get the OID at position `pos` in the OID lookup table.
 pub fn CommitGraphFile::get_oid(
   self : CommitGraphFile,
-  pos : Int,
+  pos : Int32,
 ) -> @bit.ObjectId {
   let offset = self.oidl_offset + pos * self.hash_size
   if offset + self.hash_size > self.data.length() {
@@ -135,7 +135,7 @@ pub fn CommitGraphFile::get_oid(
 /// Read commit data at position `pos`. Returns (tree_oid, parent_ids, timestamp).
 pub fn CommitGraphFile::read_commit(
   self : CommitGraphFile,
-  pos : Int,
+  pos : Int32,
 ) -> (@bit.ObjectId, Array[@bit.ObjectId], Int64) {
   let entry = self.cdat_offset + pos * (self.hash_size + 16)
   if entry + self.hash_size + 16 > self.data.length() {
@@ -187,17 +187,17 @@ pub fn CommitGraphFile::read_commit(
 ///|
 pub fn CommitGraphFile::read_commit_info(
   self : CommitGraphFile,
-  pos : Int,
+  pos : Int32,
 ) -> CommitGraphCommitInfo {
   let (tree, parents, committer_timestamp) = self.read_commit(pos)
-  { tree, parents, committer_timestamp }
+  { tree, parents, committer_timestamp, }
 }
 
 ///|
 /// Synthesize a commit object from graph data (for fallback when loose/packed missing).
 pub fn CommitGraphFile::synthesize_commit_object(
   self : CommitGraphFile,
-  pos : Int,
+  pos : Int32,
   id : @bit.ObjectId,
 ) -> @bit.PackObject {
   let (tree_oid, parents, timestamp) = self.read_commit(pos)
@@ -230,7 +230,7 @@ pub fn CommitGraphFile::synthesize_commit_object(
 }
 
 ///|
-fn cgraph_read_u32(data : Bytes, offset : Int) -> Int {
+fn cgraph_read_u32(data : Bytes, offset : Int32) -> Int32 {
   (data[offset].to_int() << 24) |
   (data[offset + 1].to_int() << 16) |
   (data[offset + 2].to_int() << 8) |
@@ -240,10 +240,10 @@ fn cgraph_read_u32(data : Bytes, offset : Int) -> Int {
 ///|
 fn cgraph_compare_oid(
   data : Bytes,
-  offset : Int,
+  offset : Int32,
   target : FixedArray[Byte],
-  len : Int,
-) -> Int {
+  len : Int32,
+) -> Int32 {
   for i = 0; i < len; i = i + 1 {
     let a = data[offset + i].to_int()
     let b = target[i].to_int()

@@ -3,7 +3,7 @@
 ///|
 /// Directory index: maps directory relative path to sorted (index_position, filename) pairs.
 priv struct DirIndex {
-  dir_files : Map[String, Array[(Int, String)]]
+  dir_files : Map[String, Array[(Int32, String)]]
   dir_has_descendants : Map[String, Bool]
 }
 
@@ -15,7 +15,7 @@ fn build_dir_index(
   entries : Array[IndexEntry],
   skip_worktree : Map[String, Bool],
 ) -> DirIndex {
-  let dir_files : Map[String, Array[(Int, String)]] = Map([])
+  let dir_files : Map[String, Array[(Int32, String)]] = Map([])
   let dir_has_descendants : Map[String, Bool] = Map([])
   for i, entry in entries {
     if skip_worktree.contains(entry.path) {
@@ -67,7 +67,7 @@ fn build_dir_index(
       d = parent
     }
   }
-  { dir_files, dir_has_descendants }
+  { dir_files, dir_has_descendants, }
 }
 
 ///|
@@ -186,7 +186,7 @@ async fn walk_dir_guided(
   let sorted_disk = disk_files.copy()
   sorted_disk.sort_by(fn(a, b) { compare_strings_lexicographic(a.0, b.0) })
   // Sort index files by name
-  let sorted_idx : Array[(Int, String)] = idx_files.copy()
+  let sorted_idx : Array[(Int32, String)] = idx_files.copy()
   sorted_idx.sort_by(fn(a, b) { compare_strings_lexicographic(a.1, b.1) })
   // Two-pointer merge
   let mut di = 0
@@ -348,9 +348,9 @@ fn classify_readdir_typed(
   root : String,
   rel : String,
   _dir : String,
-  typed_entries : Array[(String, Int)],
-) -> (Array[(String, Int)], Array[String]) {
-  let files : Array[(String, Int)] = []
+  typed_entries : Array[(String, Int32)],
+) -> (Array[(String, Int32)], Array[String]) {
+  let files : Array[(String, Int32)] = []
   let dirs : Array[String] = []
   for entry in typed_entries {
     let name = entry.0
@@ -398,8 +398,8 @@ fn classify_readdir_fallback(
   root : String,
   rel : String,
   entries : Array[String],
-) -> (Array[(String, Int)], Array[String]) {
-  let files : Array[(String, Int)] = []
+) -> (Array[(String, Int32)], Array[String]) {
+  let files : Array[(String, Int32)] = []
   let dirs : Array[String] = []
   for name in entries {
     if name == "." || name == ".." {

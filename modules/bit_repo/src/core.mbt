@@ -7,7 +7,7 @@ pub struct ObjectStore {
 
 ///|
 pub fn ObjectStore::new() -> ObjectStore {
-  { objects: Map([]) }
+  { objects: Map([]), }
 }
 
 ///|
@@ -76,7 +76,7 @@ pub fn parse_commit(content : Bytes) -> CommitInfo raise @object.GitError {
     }
   }
   match tree_id {
-    Some(tree) => { tree, parents }
+    Some(tree) => { tree, parents, }
     None => raise @object.GitError::InvalidObject("Missing tree in commit")
   }
 }
@@ -97,7 +97,7 @@ fn parse_tree_mode_is_octal(mode : String) -> Bool {
 ///|
 fn parse_tree_with_hash_size(
   content : Bytes,
-  hash_size : Int,
+  hash_size : Int32,
 ) -> Array[@object.TreeEntry] raise @object.GitError {
   let entries : Array[@object.TreeEntry] = []
   let mut i = 0
@@ -466,7 +466,7 @@ pub fn parent_dir(path : String) -> String {
 /// worktree.
 pub fn verify_tree_entry_name(
   name : String,
-  mode? : String = "",
+  mode~ : String = "",
 ) -> Unit raise @object.GitError {
   if name.length() == 0 {
     raise @object.GitError::InvalidObject("tree entry: empty name")
@@ -512,7 +512,7 @@ pub fn verify_tree_entry_name(
 /// everywhere, and bit also enables the HFS+ checks off macOS because a
 /// clone may later be used from one. The CLI lowers them from repository
 /// config via `set_tree_path_protection`.
-let tree_path_protection : Ref[(Bool, Bool)] = { val: (true, true) }
+let tree_path_protection : Ref[(Bool, Bool)] = { val: (true, true), }
 
 ///|
 /// Set which filesystem-specific `.git` aliases `verify_tree_entry_name`
@@ -526,13 +526,13 @@ pub fn set_tree_path_protection(hfs~ : Bool, ntfs~ : Bool) -> Unit {
 fn tree_name_ascii_fold(name : String) -> String {
   let out = StringBuilder::StringBuilder()
   for c in name {
-    out.write_char(Int::unsafe_to_char(tree_name_ascii_lower(c.to_int())))
+    out.write_char(Int32::unsafe_to_char(tree_name_ascii_lower(c.to_int())))
   }
   out.to_string()
 }
 
 ///|
-fn tree_name_ascii_lower(c : Int) -> Int {
+fn tree_name_ascii_lower(c : Int32) -> Int32 {
   if c >= 0x41 && c <= 0x5A {
     c + 32
   } else {
@@ -542,7 +542,7 @@ fn tree_name_ascii_lower(c : Int) -> Int {
 
 ///|
 /// `seg[start:]` begins with `word` (ASCII, compared case-insensitively).
-fn tree_name_has_word_at(seg : String, start : Int, word : String) -> Bool {
+fn tree_name_has_word_at(seg : String, start : Int32, word : String) -> Bool {
   if start + word.length() > seg.length() {
     return false
   }
@@ -599,7 +599,7 @@ fn tree_name_is_ntfs_dot(name : String, marker : String) -> Bool {
 
 ///|
 /// Code points HFS+ ignores when comparing names (git's `next_hfs_char`).
-fn tree_name_is_hfs_ignorable(c : Int) -> Bool {
+fn tree_name_is_hfs_ignorable(c : Int32) -> Bool {
   (c >= 0x200C && c <= 0x200F) || // ZWNJ, ZWJ, LRM, RLM
   (c >= 0x202A && c <= 0x202E) || // bidi embeddings / overrides
   (c >= 0x206A && c <= 0x206F) || // deprecated format characters
@@ -616,7 +616,7 @@ fn tree_name_is_hfs_dot(name : String, marker : String) -> Bool {
     if tree_name_is_hfs_ignorable(cp) {
       continue
     }
-    folded.write_char(Int::unsafe_to_char(tree_name_ascii_lower(cp)))
+    folded.write_char(Int32::unsafe_to_char(tree_name_ascii_lower(cp)))
   }
   folded.to_string() == "." + marker
 }

@@ -21,7 +21,7 @@ test "write and read reftable with single Val1 record" {
     "aabbccddee00112233445566778899aabbccddee",
   )
   let records : Array[RefRecord] = [
-    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid) },
+    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid), },
   ]
   let data = write_reftable(records, 4096, 1UL, 1UL)
   let header = parse_header(data)
@@ -43,7 +43,7 @@ test "write and read reftable with single Val1 record" {
 ///|
 test "write and read reftable with symref" {
   let records : Array[RefRecord] = [
-    { refname: "HEAD", update_index: 1UL, value: Symref("refs/heads/main") },
+    { refname: "HEAD", update_index: 1UL, value: Symref("refs/heads/main"), },
   ]
   let data = write_reftable(records, 4096, 1UL, 1UL)
   let read = read_refs(data)
@@ -66,10 +66,10 @@ test "write and read reftable with multiple records" {
     "3333333333333333333333333333333333333333",
   )
   let records : Array[RefRecord] = [
-    { refname: "HEAD", update_index: 1UL, value: Symref("refs/heads/main") },
-    { refname: "refs/heads/feature", update_index: 1UL, value: Val1(oid2) },
-    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1) },
-    { refname: "refs/tags/v1.0", update_index: 1UL, value: Val2(oid3, oid1) },
+    { refname: "HEAD", update_index: 1UL, value: Symref("refs/heads/main"), },
+    { refname: "refs/heads/feature", update_index: 1UL, value: Val1(oid2), },
+    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1), },
+    { refname: "refs/tags/v1.0", update_index: 1UL, value: Val2(oid3, oid1), },
   ]
   let data = write_reftable(records, 4096, 1UL, 1UL)
   let read = read_refs(data)
@@ -88,7 +88,7 @@ test "lookup_ref finds existing ref" {
     "aabbccddee00112233445566778899aabbccddee",
   )
   let records : Array[RefRecord] = [
-    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid) },
+    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid), },
   ]
   let data = write_reftable(records, 4096, 1UL, 1UL)
   let result = lookup_ref(data, "refs/heads/main")
@@ -107,9 +107,9 @@ test "iter_refs filters by prefix" {
     "2222222222222222222222222222222222222222",
   )
   let records : Array[RefRecord] = [
-    { refname: "HEAD", update_index: 1UL, value: Symref("refs/heads/main") },
-    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1) },
-    { refname: "refs/tags/v1.0", update_index: 1UL, value: Val1(oid2) },
+    { refname: "HEAD", update_index: 1UL, value: Symref("refs/heads/main"), },
+    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1), },
+    { refname: "refs/tags/v1.0", update_index: 1UL, value: Val1(oid2), },
   ]
   let data = write_reftable(records, 4096, 1UL, 1UL)
   let heads = iter_refs([data], "refs/heads/")
@@ -129,13 +129,13 @@ test "stacked tables: newer table wins" {
     "2222222222222222222222222222222222222222",
   )
   let table1 = write_reftable(
-    [{ refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1) }],
+    [{ refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1), }],
     4096,
     1UL,
     1UL,
   )
   let table2 = write_reftable(
-    [{ refname: "refs/heads/main", update_index: 2UL, value: Val1(oid2) }],
+    [{ refname: "refs/heads/main", update_index: 2UL, value: Val1(oid2), }],
     4096,
     2UL,
     2UL,
@@ -151,13 +151,13 @@ test "stacked tables: deletion removes ref" {
     "1111111111111111111111111111111111111111",
   )
   let table1 = write_reftable(
-    [{ refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1) }],
+    [{ refname: "refs/heads/main", update_index: 1UL, value: Val1(oid1), }],
     4096,
     1UL,
     1UL,
   )
   let table2 = write_reftable(
-    [{ refname: "refs/heads/main", update_index: 2UL, value: Deletion }],
+    [{ refname: "refs/heads/main", update_index: 2UL, value: Deletion, }],
     4096,
     2UL,
     2UL,
@@ -172,7 +172,7 @@ test "footer CRC32 verification" {
     "aabbccddee00112233445566778899aabbccddee",
   )
   let records : Array[RefRecord] = [
-    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid) },
+    { refname: "refs/heads/main", update_index: 1UL, value: Val1(oid), },
   ]
   let data = write_reftable(records, 4096, 1UL, 1UL)
   let footer = parse_footer(data)

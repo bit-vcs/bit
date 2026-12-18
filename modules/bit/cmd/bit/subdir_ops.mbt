@@ -290,7 +290,7 @@ fn write_subdir_tree_to_worktree(
   fs : OsFs,
   tree_id : @bitcore.ObjectId,
   root : String,
-  rel? : String = "",
+  rel~ : String = "",
 ) -> Unit raise Error {
   let rfs : &@bitcore.RepoFileSystem = fs
   let wfs : &@bitcore.FileSystem = fs

@@ -19,7 +19,7 @@ fn strip_file_scheme(url : String) -> String? {
 }
 
 ///|
-fn hex_char_to_int(c : Char) -> Int? {
+fn hex_char_to_int(c : Char) -> Int32? {
   if c >= '0' && c <= '9' {
     Some(c.to_int() - '0'.to_int())
   } else if c >= 'a' && c <= 'f' {
@@ -249,7 +249,7 @@ fn is_dir_separator(c : UInt16) -> Bool {
 
 ///|
 /// Index of the last `/` or `\` in `path`.
-fn last_dir_separator(path : String) -> Int? {
+fn last_dir_separator(path : String) -> Int32? {
   let mut i = path.length() - 1
   while i >= 0 {
     if is_dir_separator(path.unsafe_get(i)) {

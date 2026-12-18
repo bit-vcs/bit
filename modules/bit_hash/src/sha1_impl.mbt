@@ -3,7 +3,7 @@
 ///|
 fn Sha1State::process_block(self : Sha1State) -> Unit {
   let h = self.h
-  let w : FixedArray[Int] = self.w
+  let w : FixedArray[Int32] = self.w
   let block = self.block
   for i = 0; i < 16; i = i + 1 {
     w[i] = (block[i * 4].to_int() << 24) |
@@ -63,7 +63,7 @@ fn Sha1State::process_block(self : Sha1State) -> Unit {
 }
 
 ///|
-fn sha1_rotl32(x : Int, n : Int) -> Int {
+fn sha1_rotl32(x : Int32, n : Int32) -> Int32 {
   ((x << n) | (x.reinterpret_as_uint() >> (32 - n)).reinterpret_as_int()) &
   0xffffffff
 }

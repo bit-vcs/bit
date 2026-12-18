@@ -6,13 +6,19 @@ test "format_amz_date: the epoch itself" {
 ///|
 test "format_amz_date: the AWS documented example timestamp" {
   // 20130524T000000Z, the instant used by the published GET Object vector.
-  inspect(@bit_objstore.format_amz_date(1369353600L), content="20130524T000000Z")
+  inspect(
+    @bit_objstore.format_amz_date(1369353600L),
+    content="20130524T000000Z",
+  )
 }
 
 ///|
 test "format_amz_date: leap day" {
   // 2024-02-29T12:34:56Z
-  inspect(@bit_objstore.format_amz_date(1709210096L), content="20240229T123456Z")
+  inspect(
+    @bit_objstore.format_amz_date(1709210096L),
+    content="20240229T123456Z",
+  )
 }
 
 ///|

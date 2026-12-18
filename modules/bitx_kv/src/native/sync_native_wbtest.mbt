@@ -108,7 +108,7 @@ fn make_test_kv_simple(node_id : String) -> @kv.Kv {
     _ => ()
   }
   let bitfs = @fs.Fs::empty("/repo/.git")
-  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs }
+  let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs, }
   let store : TestObjectStore = {
     backing_fs: fs,
     write_fs: fs,

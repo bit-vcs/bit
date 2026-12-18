@@ -80,7 +80,11 @@ async fn update_index_wbtest_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
 }
 
@@ -125,7 +129,11 @@ async fn update_index_wbtest_run_sparse_checkout_shim(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   let stderr_text = @utf8.decode(stderr) catch { _ => "" }
   @test.assert_eq(stderr_text, "")

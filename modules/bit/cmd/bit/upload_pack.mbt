@@ -46,7 +46,9 @@ async fn handle_upload_pack(args : Array[String]) -> Unit raise Error {
       git_dir
     }
     if is_sha256_repo(config_git_dir) {
-      @stdio.stderr.write(@utf8.encode("bit: SHA256 repositories are not supported\n"))
+      @stdio.stderr.write(
+        @utf8.encode("bit: SHA256 repositories are not supported\n"),
+      )
       @sys.exit(1)
     }
     let mut has_uploadpackfilter = false
@@ -55,7 +57,9 @@ async fn handle_upload_pack(args : Array[String]) -> Unit raise Error {
       if key.has_prefix("uploadpackfilter.") {
         if value.length() == 0 {
           @stdio.stderr.write(
-            @utf8.encode("unable to parse '" + key + "' from command-line config\n"),
+            @utf8.encode(
+              "unable to parse '" + key + "' from command-line config\n",
+            ),
           )
           @sys.exit(129)
         }
@@ -74,7 +78,9 @@ async fn handle_upload_pack(args : Array[String]) -> Unit raise Error {
       None => false
     }
     if has_uploadpackfilter || allow_filter || allow_any_want {
-      @stdio.stderr.write(@utf8.encode("bit: upload-pack filter options are not supported\n"))
+      @stdio.stderr.write(
+        @utf8.encode("bit: upload-pack filter options are not supported\n"),
+      )
       @sys.exit(1)
     }
     if advertise {
@@ -145,10 +151,10 @@ fn find_malformed_uploadpackfilter_override() -> String? {
 ///|
 async fn upload_pack_fail(
   err : Error,
-  protocol_version : Int,
+  protocol_version : Int32,
   advertise : Bool,
 ) -> Unit {
-  let _ : Int = protocol_version
+  let _ : Int32 = protocol_version
   let msg = upload_pack_error_text(err)
   if !advertise {
     let line = upload_pack_first_line(msg)

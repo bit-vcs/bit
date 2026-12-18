@@ -707,7 +707,9 @@ async fn sparse_checkout_run_clean(
 
   if !force && !dry_run && sparse_checkout_clean_requires_force(fs, git_dir) {
     @stdio.stderr.write(
-      @utf8.encode("fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean"),
+      @utf8.encode(
+        "fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean",
+      ),
     )
     @sys.exit(1)
   }

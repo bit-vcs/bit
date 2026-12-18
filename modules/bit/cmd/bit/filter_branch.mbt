@@ -14,13 +14,13 @@ async fn handle_filter_branch(args : Array[String]) -> Unit raise Error {
   }
   let cwd = @env.current_dir().unwrap_or(".")
   let code = @process.run(
-    resolve_real_git_for_dispatch(),
-    argv,
-    inherit_env=true,
-    cwd~,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_dispatch(),
+      argv,
+      inherit_env=true,
+      cwd~,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }

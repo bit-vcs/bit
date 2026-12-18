@@ -150,7 +150,7 @@ fn reflog_walk_logs_dir(
 priv struct ReflogShowArgs {
   refname : String
   no_abbrev_commit : Bool
-  max_count : Int?
+  max_count : Int32?
   grep_patterns : Array[String]
   grep_pattern_type_override : GrepPatternType?
   grep_ignore_case : Bool
@@ -211,7 +211,7 @@ fn parse_reflog_expire_args(args : Array[String]) -> ReflogExpireArgs {
     }
     i += 1
   }
-  { expire, expire_unreachable, all, dry_run, verbose, refs }
+  { expire, expire_unreachable, all, dry_run, verbose, refs, }
 }
 
 ///|
@@ -314,7 +314,9 @@ async fn handle_reflog(args : Array[String]) -> Unit raise Error {
     }
     "delete" | "drop" => {
       if rest.length() == 0 {
-        @stdio.stderr.write(@utf8.encode("usage: git reflog delete <ref>@{<n>}"))
+        @stdio.stderr.write(
+          @utf8.encode("usage: git reflog delete <ref>@{<n>}"),
+        )
         @sys.exit(1)
       }
       let ref_arg = rest[rest.length() - 1]
@@ -533,7 +535,7 @@ async fn reflog_expire_single_ref(
 fn reflog_format_entry_line(
   entry : @bitlib.ReflogEntry,
   display_refname : String,
-  index : Int,
+  index : Int32,
   no_abbrev_commit : Bool,
   oneline : Bool,
   format : String,
@@ -577,7 +579,7 @@ async fn show_reflog(
   refname : String,
   display_refname : String,
   no_abbrev_commit : Bool,
-  max_count : Int?,
+  max_count : Int32?,
   grep_patterns : Array[String],
   grep_pattern_type : GrepPatternType,
   grep_ignore_case : Bool,
@@ -646,7 +648,7 @@ async fn show_reflog(
 fn parse_reflog_show_args(args : Array[String]) -> ReflogShowArgs {
   let mut refname = "HEAD"
   let mut no_abbrev_commit = false
-  let mut max_count : Int? = None
+  let mut max_count : Int32? = None
   let mut has_refname = false
   let grep_patterns : Array[String] = []
   let mut grep_pattern_type_override : GrepPatternType? = None
@@ -769,7 +771,7 @@ fn reflog_ref_exists_or_resolves(
 }
 
 ///|
-fn parse_reflog_max_count_value(value : String) -> Int? {
+fn parse_reflog_max_count_value(value : String) -> Int32? {
   if value.length() == 0 {
     return None
   }
@@ -782,7 +784,7 @@ fn parse_reflog_max_count_value(value : String) -> Int? {
 }
 
 ///|
-fn reflog_parse_short_max_count(arg : String) -> Int? {
+fn reflog_parse_short_max_count(arg : String) -> Int32? {
   if arg.length() <= 1 || !arg.has_prefix("-") {
     return None
   }
@@ -792,7 +794,7 @@ fn reflog_parse_short_max_count(arg : String) -> Int? {
 }
 
 ///|
-fn reflog_limit_reached(max_count : Int?, printed : Int) -> Bool {
+fn reflog_limit_reached(max_count : Int32?, printed : Int32) -> Bool {
   match max_count {
     Some(limit) => printed >= limit
     None => false
@@ -806,7 +808,7 @@ async fn reflog_delete_entry(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
   refname : String,
-  index : Int,
+  index : Int32,
 ) -> Unit raise Error {
   let entries = @bitrepo.read_reflog(rfs, git_dir, refname)
   let len = entries.length()

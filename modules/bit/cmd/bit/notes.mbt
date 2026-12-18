@@ -79,7 +79,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
         }
       }
       guard message is Some(msg) else {
-        @stdio.stderr.write(@utf8.encode("error: notes add requires -m <message>"))
+        @stdio.stderr.write(
+          @utf8.encode("error: notes add requires -m <message>"),
+        )
         @sys.exit(1)
       }
       notes_add(
@@ -117,7 +119,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
         }
       }
       guard message is Some(msg) else {
-        @stdio.stderr.write(@utf8.encode("error: notes append requires -m <message>"))
+        @stdio.stderr.write(
+          @utf8.encode("error: notes append requires -m <message>"),
+        )
         @sys.exit(1)
       }
       notes_append(
@@ -155,7 +159,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
         }
       }
       guard message is Some(msg) else {
-        @stdio.stderr.write(@utf8.encode("error: notes edit requires -m <message>"))
+        @stdio.stderr.write(
+          @utf8.encode("error: notes edit requires -m <message>"),
+        )
         @sys.exit(1)
       }
       notes_add(
@@ -239,7 +245,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
             s != "theirs" &&
             s != "union" &&
             s != "cat_sort_uniq" {
-            @stdio.stderr.write(@utf8.encode("error: unsupported merge strategy: \{s}"))
+            @stdio.stderr.write(
+              @utf8.encode("error: unsupported merge strategy: \{s}"),
+            )
             @sys.exit(1)
           }
         None => ()
@@ -283,7 +291,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
       if use_stdin {
         if from_ref is Some(_) || to_ref is Some(_) {
           @stdio.stderr.write(
-            @utf8.encode("usage: git notes rewrite [--stdin] [-f] [<from> <to>]"),
+            @utf8.encode(
+              "usage: git notes rewrite [--stdin] [-f] [<from> <to>]",
+            ),
           )
           @sys.exit(1)
         }
@@ -293,7 +303,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
         for line in lines {
           let parts = split_whitespace_tokens(line)
           if parts.length() != 2 {
-            @stdio.stderr.write(@utf8.encode("error: invalid rewrite line: \{line}"))
+            @stdio.stderr.write(
+              @utf8.encode("error: invalid rewrite line: \{line}"),
+            )
             @sys.exit(1)
           }
           let from = parts[0]
@@ -305,11 +317,15 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
         return
       }
       guard from_ref is Some(from_commit) else {
-        @stdio.stderr.write(@utf8.encode("usage: git notes rewrite <from> <to>"))
+        @stdio.stderr.write(
+          @utf8.encode("usage: git notes rewrite <from> <to>"),
+        )
         @sys.exit(1)
       }
       guard to_ref is Some(to_commit) else {
-        @stdio.stderr.write(@utf8.encode("usage: git notes rewrite <from> <to>"))
+        @stdio.stderr.write(
+          @utf8.encode("usage: git notes rewrite <from> <to>"),
+        )
         @sys.exit(1)
       }
       notes_rewrite(
@@ -323,7 +339,9 @@ async fn handle_notes(args : Array[String]) -> Unit raise Error {
     "prune" => notes_prune(wfs, rfs, git_dir, common_git_dir, notes_ref)
     _ => {
       @stdio.stderr.write(
-        @utf8.encode("usage: git notes [--ref <name>] [list | show | add | append | edit | copy | merge | rewrite | remove | prune]"),
+        @utf8.encode(
+          "usage: git notes [--ref <name>] [list | show | add | append | edit | copy | merge | rewrite | remove | prune]",
+        ),
       )
       @sys.exit(1)
     }
@@ -456,7 +474,7 @@ fn notes_walk_tree(
 /// Threshold above which the notes tree is rebalanced into 1-level fanout
 /// (subdirs named with the first 2 hex chars of the commit OID). Matches
 /// the conventional 256-entry boundary used by upstream git.
-let notes_fanout_threshold : Int = 256
+let notes_fanout_threshold : Int32 = 256
 
 ///|
 /// Build and write a notes tree for the given (commit_hex, blob_id) entries.
@@ -555,7 +573,9 @@ async fn notes_add(
               @stdio.stderr.write(
                 @utf8.encode("error: note already exists for \{target_hex}"),
               )
-              @stdio.stderr.write(@utf8.encode("Use -f to overwrite existing note"))
+              @stdio.stderr.write(
+                @utf8.encode("Use -f to overwrite existing note"),
+              )
               @sys.exit(1)
             }
             // Skip existing note (will be replaced)
@@ -687,7 +707,9 @@ async fn notes_copy(
   let from_hex = fid.to_hex()
   let to_hex = tid.to_hex()
   if from_hex == to_hex {
-    @stdio.stderr.write(@utf8.encode("error: note already exists for \{to_hex}"))
+    @stdio.stderr.write(
+      @utf8.encode("error: note already exists for \{to_hex}"),
+    )
     @sys.exit(1)
   }
   // Load notes tree
@@ -727,7 +749,9 @@ async fn notes_copy(
     @sys.exit(1)
   }
   if dest_exists && !force {
-    @stdio.stderr.write(@utf8.encode("error: note already exists for \{to_hex}"))
+    @stdio.stderr.write(
+      @utf8.encode("error: note already exists for \{to_hex}"),
+    )
     @sys.exit(1)
   }
   notes.push((to_hex, src_id))
@@ -841,9 +865,7 @@ async fn notes_prune(
   for pair in collected {
     let (hex, id) = pair
     let ref_id = @bitcore.ObjectId::from_hex(hex)
-    let ref_obj = db.get(rfs, ref_id) catch {
-      _ => None
-    }
+    let ref_obj = db.get(rfs, ref_id) catch { _ => None }
     match ref_obj {
       Some(_) => notes.push((hex, id))
       None => pruned += 1
@@ -1144,7 +1166,9 @@ async fn notes_rewrite(
   }
   guard source is Some(src) else { return }
   if dest_exists && !force {
-    @stdio.stderr.write(@utf8.encode("error: note already exists for \{to_hex}"))
+    @stdio.stderr.write(
+      @utf8.encode("error: note already exists for \{to_hex}"),
+    )
     @sys.exit(1)
   }
   entries.remove(from_hex)

@@ -30,7 +30,7 @@ fn split_lines(s : String) -> Array[String] {
       }
       buf.reset()
     } else {
-      buf.write_char(Int::unsafe_to_char(ch))
+      buf.write_char(Int32::unsafe_to_char(ch))
     }
   }
   let last = buf.to_string()
@@ -74,7 +74,7 @@ pub fn resolve_ref_reftable(
 fn resolve_ref_from_tables(
   tables : Array[Bytes],
   refname : String,
-  depth : Int,
+  depth : Int32,
 ) -> @object.ObjectId? {
   if depth > 8 {
     return None

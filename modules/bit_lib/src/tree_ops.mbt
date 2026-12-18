@@ -3,7 +3,7 @@
 ///|
 pub struct TreeFileEntry {
   id : @bit.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -190,7 +190,7 @@ fn tree_ops_find_submodule_name_by_path(
   rfs : &@bit.RepoFileSystem,
   root : String,
   path : String,
-  gitmodules_content? : String? = None,
+  gitmodules_content~ : String? = None,
 ) -> String {
   match gitmodules_content {
     Some(content) =>
@@ -319,7 +319,7 @@ fn restore_gitlink_worktree(
   git_dir : String,
   path : String,
   commit_id : @bit.ObjectId,
-  gitmodules_content? : String? = None,
+  gitmodules_content~ : String? = None,
 ) -> Unit raise @bit.GitError {
   let full_path = join_path(root, path)
   let worktree_git_path = join_path(full_path, ".git")
@@ -530,7 +530,9 @@ fn tree_ops_prune_empty_dirs(
       if children.length() > 0 {
         break
       }
-      fs.remove_dir(dir) catch { _ => break }
+      fs.remove_dir(dir) catch {
+        _ => break
+      }
       dir = parent_dir(dir)
     }
   }
@@ -587,9 +589,7 @@ pub fn verify_worktree_dir_path(
 ) -> Unit raise @bit.GitError {
   verify_worktree_path(root, rel_path)
   if worktree_path_is_symlink(join_path(root, rel_path)) {
-    raise @bit.GitError::InvalidObject(
-      "'\{rel_path}' is a symbolic link",
-    )
+    raise @bit.GitError::InvalidObject("'\{rel_path}' is a symbolic link")
   }
 }
 
@@ -661,8 +661,8 @@ pub fn write_worktree_from_files(
   root : String,
   git_dir : String,
   files : Map[String, TreeFileEntry],
-  remove_missing? : Bool = false,
-  preserve_removed_gitlinks? : Bool = false,
+  remove_missing~ : Bool = false,
+  preserve_removed_gitlinks~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   if remove_missing {
     tree_ops_remove_missing_paths(
@@ -752,8 +752,8 @@ pub fn write_worktree_and_build_index(
   root : String,
   git_dir : String,
   files : Map[String, TreeFileEntry],
-  remove_missing? : Bool = false,
-  preserve_removed_gitlinks? : Bool = false,
+  remove_missing~ : Bool = false,
+  preserve_removed_gitlinks~ : Bool = false,
 ) -> Array[IndexEntry] raise @bit.GitError {
   if remove_missing {
     tree_ops_remove_missing_paths(
@@ -844,7 +844,7 @@ pub fn write_worktree_and_build_index(
           }
           let output = smudge_for_checkout(data, attrs, autocrlf, core_eol~)
           fs.write_file(full_path, output)
-        tree_ops_apply_entry_mode(fs, full_path, info.mode, o.data)
+          tree_ops_apply_entry_mode(fs, full_path, info.mode, o.data)
         }
         // Get actual mtime from the file we just wrote
         let (mtime_sec, mtime_nsec) = match
@@ -904,7 +904,7 @@ fn collect_tree_files_inner(
           collect_tree_files_inner(db, fs, entry.id, path, out)
         } else {
           let mode = worktree_parse_octal(entry.mode)
-          out[path] = { id: entry.id, mode }
+          out[path] = { id: entry.id, mode, }
         }
       }
     }
@@ -918,7 +918,7 @@ fn collect_tree_files_inner(
 fn tree_ops_apply_entry_mode(
   fs : &@bit.FileSystem,
   full_path : String,
-  mode : Int,
+  mode : Int32,
   data : Bytes,
 ) -> Unit {
   if mode == 0o120000 {

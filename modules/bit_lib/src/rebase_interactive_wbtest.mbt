@@ -38,8 +38,8 @@ test "parse_interactive_todo: empty input" {
 ///|
 test "serialize_interactive_todo: roundtrip" {
   let entries : Array[InteractiveTodoEntry] = [
-    { command: TodoCommand::Pick, commit_hex: "abc123", subject: "first" },
-    { command: TodoCommand::Squash, commit_hex: "def456", subject: "second" },
+    { command: TodoCommand::Pick, commit_hex: "abc123", subject: "first", },
+    { command: TodoCommand::Squash, commit_hex: "def456", subject: "second", },
   ]
   let text = serialize_interactive_todo(entries)
   let parsed = parse_interactive_todo(text)
@@ -52,8 +52,8 @@ test "serialize_interactive_todo: roundtrip" {
 ///|
 test "autosquash_interactive_todo: fixup! moves after target" {
   let entries : Array[InteractiveTodoEntry] = [
-    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "base feature" },
-    { command: TodoCommand::Pick, commit_hex: "bbb", subject: "other work" },
+    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "base feature", },
+    { command: TodoCommand::Pick, commit_hex: "bbb", subject: "other work", },
     {
       command: TodoCommand::Pick,
       commit_hex: "ccc",
@@ -71,7 +71,7 @@ test "autosquash_interactive_todo: fixup! moves after target" {
 ///|
 test "autosquash_interactive_todo: squash! moves after target" {
   let entries : Array[InteractiveTodoEntry] = [
-    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "implement X" },
+    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "implement X", },
     {
       command: TodoCommand::Pick,
       commit_hex: "bbb",
@@ -88,7 +88,7 @@ test "autosquash_interactive_todo: squash! moves after target" {
 ///|
 test "autosquash_interactive_todo: no match leaves in place" {
   let entries : Array[InteractiveTodoEntry] = [
-    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "first" },
+    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "first", },
     {
       command: TodoCommand::Pick,
       commit_hex: "bbb",
@@ -105,10 +105,18 @@ test "autosquash_interactive_todo: no match leaves in place" {
 ///|
 test "autosquash_interactive_todo: multiple fixups for same target" {
   let entries : Array[InteractiveTodoEntry] = [
-    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "feature" },
-    { command: TodoCommand::Pick, commit_hex: "bbb", subject: "unrelated" },
-    { command: TodoCommand::Pick, commit_hex: "ccc", subject: "fixup! feature" },
-    { command: TodoCommand::Pick, commit_hex: "ddd", subject: "fixup! feature" },
+    { command: TodoCommand::Pick, commit_hex: "aaa", subject: "feature", },
+    { command: TodoCommand::Pick, commit_hex: "bbb", subject: "unrelated", },
+    {
+      command: TodoCommand::Pick,
+      commit_hex: "ccc",
+      subject: "fixup! feature",
+    },
+    {
+      command: TodoCommand::Pick,
+      commit_hex: "ddd",
+      subject: "fixup! feature",
+    },
   ]
   let result = autosquash_interactive_todo(entries)
   assert_eq(result.length(), 4)

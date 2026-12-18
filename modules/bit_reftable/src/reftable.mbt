@@ -6,20 +6,20 @@
 let reftable_magic : FixedArray[Byte] = [b'R', b'E', b'F', b'T']
 
 ///|
-let reftable_version : Int = 1
+let reftable_version : Int32 = 1
 
 ///|
-let reftable_header_size : Int = 24
+let reftable_header_size : Int32 = 24
 
 ///|
-let reftable_footer_size : Int = 68
+let reftable_footer_size : Int32 = 68
 
 ///|
-let hash_size : Int = 20
+let hash_size : Int32 = 20
 
 ///|
 /// Get hash size for the given algorithm (for future SHA-256 reftable v2 support).
-pub fn reftable_hash_size(algo? : @object.HashAlgorithm = Sha1) -> Int {
+pub fn reftable_hash_size(algo~ : @object.HashAlgorithm = Sha1) -> Int32 {
   algo.hash_size()
 }
 
@@ -27,18 +27,19 @@ pub fn reftable_hash_size(algo? : @object.HashAlgorithm = Sha1) -> Int {
 let block_type_ref : Byte = b'r'
 
 ///|
-let default_block_size : Int = 4096
+let default_block_size : Int32 = 4096
 
 ///|
-let default_restart_interval : Int = 16
+let default_restart_interval : Int32 = 16
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RefValue {
   Deletion
   Val1(@object.ObjectId)
   Val2(@object.ObjectId, @object.ObjectId)
   Symref(String)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend RefValue with Eq::{not_equal, equal}
@@ -47,11 +48,12 @@ pub extend RefValue with Eq::{not_equal, equal}
 pub extend RefValue with Debug::{to_repr}
 
 ///|
+#derive(Eq)
 pub(all) struct RefRecord {
   refname : String
   update_index : UInt64
   value : RefValue
-} derive(Eq)
+}
 
 ///|
 pub extend RefRecord with Eq::{not_equal, equal}
@@ -111,12 +113,13 @@ pub impl Show for RefRecord with fn output(self, logger) {
 pub extend RefRecord with Show::{to_string, output}
 
 ///|
+#derive(Eq, Debug)
 pub struct ReftableHeader {
-  version : Int
-  block_size : Int
+  version : Int32
+  block_size : Int32
   min_update_index : UInt64
   max_update_index : UInt64
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ReftableHeader with Eq::{not_equal, equal}
@@ -125,6 +128,7 @@ pub extend ReftableHeader with Eq::{not_equal, equal}
 pub extend ReftableHeader with Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 struct ReftableFooter {
   header : ReftableHeader
   ref_index_offset : UInt64
@@ -132,8 +136,8 @@ struct ReftableFooter {
   obj_index_offset : UInt64
   log_offset : UInt64
   log_index_offset : UInt64
-  crc32 : UInt
-} derive(Eq, Debug)
+  crc32 : UInt32
+}
 
 ///|
 pub extend ReftableFooter with Eq::{not_equal, equal}
@@ -162,7 +166,7 @@ pub fn encode_varint(out : Array[Byte], value : UInt64) -> Unit {
 ///|
 /// Decode a varint from bytes at the given position.
 /// Returns (value, bytes_consumed).
-pub fn decode_varint(data : Bytes, pos : Int) -> (UInt64, Int) {
+pub fn decode_varint(data : Bytes, pos : Int32) -> (UInt64, Int32) {
   let mut val = 0UL
   let mut i = pos
   while true {
@@ -179,13 +183,13 @@ pub fn decode_varint(data : Bytes, pos : Int) -> (UInt64, Int) {
 
 ///|
 /// Read a big-endian u16 from bytes.
-fn read_be_u16(data : Bytes, pos : Int) -> Int {
+fn read_be_u16(data : Bytes, pos : Int32) -> Int32 {
   (data[pos].to_int() << 8) | data[pos + 1].to_int()
 }
 
 ///|
 /// Read a big-endian u24 (3 bytes) from bytes.
-fn read_be_u24(data : Bytes, pos : Int) -> Int {
+fn read_be_u24(data : Bytes, pos : Int32) -> Int32 {
   (data[pos].to_int() << 16) |
   (data[pos + 1].to_int() << 8) |
   data[pos + 2].to_int()
@@ -193,7 +197,7 @@ fn read_be_u24(data : Bytes, pos : Int) -> Int {
 
 ///|
 /// Read a big-endian u32 from bytes.
-fn read_be_u32(data : Bytes, pos : Int) -> UInt {
+fn read_be_u32(data : Bytes, pos : Int32) -> UInt32 {
   ((data[pos].to_int() << 24) |
   (data[pos + 1].to_int() << 16) |
   (data[pos + 2].to_int() << 8) |
@@ -202,7 +206,7 @@ fn read_be_u32(data : Bytes, pos : Int) -> UInt {
 
 ///|
 /// Read a big-endian u64 from bytes.
-fn read_be_u64(data : Bytes, pos : Int) -> UInt64 {
+fn read_be_u64(data : Bytes, pos : Int32) -> UInt64 {
   let hi = read_be_u32(data, pos).to_uint64()
   let lo = read_be_u32(data, pos + 4).to_uint64()
   (hi << 32) | lo
@@ -227,7 +231,7 @@ pub fn parse_header(data : Bytes) -> ReftableHeader? {
   let block_size = read_be_u24(data, 5)
   let min_update_index = read_be_u64(data, 8)
   let max_update_index = read_be_u64(data, 16)
-  Some({ version, block_size, min_update_index, max_update_index })
+  Some({ version, block_size, min_update_index, max_update_index, })
 }
 
 ///|
@@ -267,10 +271,10 @@ pub fn parse_footer(data : Bytes) -> ReftableFooter? {
 
 ///|
 /// Extract a UTF-8 string from bytes.
-fn bytes_to_string(data : Bytes, start : Int, len : Int) -> String {
+fn bytes_to_string(data : Bytes, start : Int32, len : Int32) -> String {
   let buf = StringBuilder()
   for i = start; i < start + len; i = i + 1 {
-    buf.write_char(Int::unsafe_to_char(data[i].to_int()))
+    buf.write_char(Int32::unsafe_to_char(data[i].to_int()))
   }
   buf.to_string()
 }
@@ -281,10 +285,10 @@ fn bytes_to_string(data : Bytes, start : Int, len : Int) -> String {
 /// Returns (RefRecord, bytes_consumed).
 pub fn decode_ref_record(
   data : Bytes,
-  pos : Int,
+  pos : Int32,
   prev_key : String,
   header : ReftableHeader,
-) -> (RefRecord, Int)? {
+) -> (RefRecord, Int32)? {
   if pos >= data.length() {
     return None
   }
@@ -302,11 +306,11 @@ pub fn decode_ref_record(
   let key_buf = StringBuilder()
   for i = 0; i < prefix_len_int; i = i + 1 {
     if i < prev_key.length() {
-      key_buf.write_char(Int::unsafe_to_char(prev_key[i].to_int()))
+      key_buf.write_char(Int32::unsafe_to_char(prev_key[i].to_int()))
     }
   }
   for i = 0; i < suffix_len; i = i + 1 {
-    key_buf.write_char(Int::unsafe_to_char(data[offset + i].to_int()))
+    key_buf.write_char(Int32::unsafe_to_char(data[offset + i].to_int()))
   }
   offset += suffix_len
   let refname = key_buf.to_string()
@@ -341,7 +345,7 @@ pub fn decode_ref_record(
     }
     _ => return None
   }
-  Some(({ refname, update_index, value }, offset - pos))
+  Some(({ refname, update_index, value, }, offset - pos))
 }
 
 ///|
@@ -473,11 +477,11 @@ pub fn iter_refs(tables : Array[Bytes], prefix : String) -> Array[RefRecord] {
 
 ///|
 /// CRC32 lookup table (standard zlib CRC32)
-let crc32_table : FixedArray[UInt] = build_crc32_table()
+let crc32_table : FixedArray[UInt32] = build_crc32_table()
 
 ///|
-fn build_crc32_table() -> FixedArray[UInt] {
-  let table : FixedArray[UInt] = FixedArray::make(256, 0U)
+fn build_crc32_table() -> FixedArray[UInt32] {
+  let table : FixedArray[UInt32] = FixedArray::make(256, 0U)
   for i = 0; i < 256; i = i + 1 {
     let mut crc = i.reinterpret_as_uint()
     for _j = 0; _j < 8; _j = _j + 1 {
@@ -493,7 +497,7 @@ fn build_crc32_table() -> FixedArray[UInt] {
 }
 
 ///|
-fn crc32_bytes(data : Bytes, start : Int, end : Int) -> UInt {
+fn crc32_bytes(data : Bytes, start : Int32, end : Int32) -> UInt32 {
   let mut crc = (-1).reinterpret_as_uint()
   for i = start; i < end; i = i + 1 {
     let idx = ((crc ^ data[i].to_int().reinterpret_as_uint()) & 255U).reinterpret_as_int()
@@ -503,7 +507,7 @@ fn crc32_bytes(data : Bytes, start : Int, end : Int) -> UInt {
 }
 
 ///|
-fn crc32_array(data : Array[Byte], start : Int, end : Int) -> UInt {
+fn crc32_array(data : Array[Byte], start : Int32, end : Int32) -> UInt32 {
   let mut crc = (-1).reinterpret_as_uint()
   for i = start; i < end; i = i + 1 {
     let idx = ((crc ^ data[i].to_int().reinterpret_as_uint()) & 255U).reinterpret_as_int()
@@ -514,7 +518,7 @@ fn crc32_array(data : Array[Byte], start : Int, end : Int) -> UInt {
 
 ///|
 /// Blit (slice copy) helper for Bytes.
-fn Bytes::blit(self : Bytes, start : Int, end : Int) -> Bytes {
+fn Bytes::blit(self : Bytes, start : Int32, end : Int32) -> Bytes {
   let len = end - start
   Bytes::from_array(FixedArray::makei(len, fn(i) { self[start + i] }))
 }

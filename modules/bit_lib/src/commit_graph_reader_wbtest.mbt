@@ -127,7 +127,7 @@ fn TestCommitEntry::new(
   parents : Array[@bit.ObjectId],
   timestamp : Int64,
 ) -> TestCommitEntry {
-  { oid, tree, parents, timestamp }
+  { oid, tree, parents, timestamp, }
 }
 
 ///|
@@ -147,7 +147,7 @@ fn build_test_commit_graph(entries : Array[TestCommitEntry]) -> Bytes {
     }
     0
   })
-  let pos_map : Map[String, Int] = Map([])
+  let pos_map : Map[String, Int32] = Map([])
   for i = 0; i < num; i = i + 1 {
     pos_map[entries[i].oid.to_hex()] = i
   }
@@ -220,7 +220,7 @@ fn build_test_commit_graph(entries : Array[TestCommitEntry]) -> Bytes {
 }
 
 ///|
-fn tcg_write_u32(buf : Array[Byte], value : Int) -> Unit {
+fn tcg_write_u32(buf : Array[Byte], value : Int32) -> Unit {
   buf.push(((value >> 24) & 0xff).to_byte())
   buf.push(((value >> 16) & 0xff).to_byte())
   buf.push(((value >> 8) & 0xff).to_byte())

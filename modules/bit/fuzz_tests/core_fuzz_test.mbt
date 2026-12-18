@@ -1,5 +1,5 @@
 ///|
-fn build_bytes(rng : Lcg, len : Int) -> Bytes {
+fn build_bytes(rng : Lcg, len : Int32) -> Bytes {
   Bytes::makei(len, fn(_i) { rng.next_byte() })
 }
 

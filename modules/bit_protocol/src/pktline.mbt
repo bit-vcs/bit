@@ -1,7 +1,7 @@
 ///| Git pkt-line protocol implementation
 
 ///|
-fn int_to_hex_char(i : Int) -> Char {
+fn int_to_hex_char(i : Int32) -> Char {
   if i < 10 {
     (i + '0'.to_int()).unsafe_to_char()
   } else {
@@ -124,7 +124,7 @@ pub fn pktline_decode(data : Bytes) -> Array[(Bytes, Bool)] raise @bit.GitError 
 
 ///|
 /// Parse hex string to int (simplified, no error handling needed)
-fn parse_pkt_hex_int(s : String) -> Int {
+fn parse_pkt_hex_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     result = result << 4
@@ -134,7 +134,7 @@ fn parse_pkt_hex_int(s : String) -> Int {
 }
 
 ///|
-fn pkt_hex_char_to_int(c : Char) -> Int {
+fn pkt_hex_char_to_int(c : Char) -> Int32 {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {

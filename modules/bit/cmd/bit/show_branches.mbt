@@ -15,17 +15,13 @@ async fn handle_show_branches(args : Array[String]) -> Unit raise Error {
       "-a" | "--all" => show_all = true
       "-r" | "--remotes" => show_remotes = true
       "--more" if i + 1 < args.length() => {
-        max_count = @string.parse_int(args[i + 1]) catch {
-          _ => 10
-        }
+        max_count = @string.parse_int(args[i + 1]) catch { _ => 10 }
         i += 2
         continue
       }
       _ if arg.has_prefix("--more=") => {
         let val = String::unsafe_substring(arg, start=7, end=arg.length())
-        max_count = @string.parse_int(val) catch {
-          _ => 10
-        }
+        max_count = @string.parse_int(val) catch { _ => 10 }
       }
       _ if !arg.has_prefix("-") => specific_branches.push(arg)
       _ if arg.has_prefix("-") => warn_unimplemented_arg("show-branch", arg)
@@ -49,7 +45,7 @@ async fn handle_show_branches(args : Array[String]) -> Unit raise Error {
   let branch_chars = "!*+-o=#@%&"
   for idx, branch in branches_to_show {
     let marker = if idx < branch_chars.length() {
-      Int::unsafe_to_char(branch_chars[idx].to_int()).to_string()
+      Int32::unsafe_to_char(branch_chars[idx].to_int()).to_string()
     } else {
       "!"
     }
@@ -82,7 +78,7 @@ async fn handle_show_branches(args : Array[String]) -> Unit raise Error {
       for i = 0; i < branches_to_show.length(); i = i + 1 {
         if i == branch_idx {
           let ch = if i < branch_chars.length() {
-            Int::unsafe_to_char(branch_chars[i].to_int()).to_string()
+            Int32::unsafe_to_char(branch_chars[i].to_int()).to_string()
           } else {
             "+"
           }
@@ -98,7 +94,7 @@ async fn handle_show_branches(args : Array[String]) -> Unit raise Error {
           )
           if reachable {
             let ch = if i < branch_chars.length() {
-              Int::unsafe_to_char(branch_chars[i].to_int()).to_string()
+              Int32::unsafe_to_char(branch_chars[i].to_int()).to_string()
             } else {
               "+"
             }
@@ -138,7 +134,7 @@ fn show_branch_collect_commits(
   db : @bitlib.ObjectDb,
   fs : &@bitcore.RepoFileSystem,
   start : @bitcore.ObjectId,
-  max_count : Int,
+  max_count : Int32,
   skip : Map[String, Bool],
 ) -> Array[(@bitcore.ObjectId, String)] {
   let result : Array[(@bitcore.ObjectId, String)] = []
@@ -174,7 +170,7 @@ fn show_branch_is_reachable(
   fs : &@bitcore.RepoFileSystem,
   target : @bitcore.ObjectId,
   from : @bitcore.ObjectId,
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Bool {
   let target_hex = target.to_hex()
   let mut current = from

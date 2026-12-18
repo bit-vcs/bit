@@ -50,9 +50,7 @@ async fn handle_mailsplit(args : Array[String]) -> Unit raise Error {
     for path in positional {
       let data = @fs.read_file_to_bytes(path) catch {
         err => {
-          eprint_line(
-            "fatal: cannot open \{path}: \{@debug.render(Repr(err))}",
-          )
+          eprint_line("fatal: cannot open \{path}: \{@debug.render(Repr(err))}")
           @sys.exit(1)
           return
         }
@@ -97,9 +95,7 @@ async fn handle_mailsplit(args : Array[String]) -> Unit raise Error {
     let content = msg.to_string()
     @fs.write_string_to_file(path, content) catch {
       err => {
-        eprint_line(
-          "fatal: cannot write \{path}: \{@debug.render(Repr(err))}",
-        )
+        eprint_line("fatal: cannot write \{path}: \{@debug.render(Repr(err))}")
         @sys.exit(1)
         return
       }
@@ -123,7 +119,7 @@ fn mailsplit_split_lines(input : String) -> Array[String] {
 }
 
 ///|
-fn mailsplit_format_number(n : Int, width : Int) -> String {
+fn mailsplit_format_number(n : Int32, width : Int32) -> String {
   let s = n.to_string()
   let pad = width - s.length()
   if pad <= 0 {

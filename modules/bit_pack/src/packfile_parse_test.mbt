@@ -29,7 +29,9 @@ test "packfile parse: commit packfile order" {
     "+0000",
     "Test commit\n",
   )
-  let (_, packfile) = @bit_pack.create_commit_packfile(blob_content, "hello.txt", commit)
+  let (_, packfile) = @bit_pack.create_commit_packfile(
+    blob_content, "hello.txt", commit,
+  )
   let objects = @bit_pack.parse_packfile(packfile)
   assert_true(objects.length() == 3)
   assert_true(objects[0].obj_type == @bit.ObjectType::Blob)

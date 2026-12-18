@@ -85,7 +85,7 @@ fn parse_hub_conflict_policy(
 ///|
 fn parse_hub_sync_runtime_options(
   args : Array[String],
-  default_remote_url? : String? = None,
+  default_remote_url~ : String? = None,
 ) -> HubSyncRuntimeOptions raise @bitcore.GitError {
   let mut remote_url = default_remote_url
   let mut auth_token : String? = None
@@ -208,7 +208,7 @@ struct HubSyncCloneAnnounceOptions {
 ///|
 fn parse_hub_sync_clone_announce_options(
   args : Array[String],
-  default_remote_url? : String? = None,
+  default_remote_url~ : String? = None,
 ) -> HubSyncCloneAnnounceOptions raise @bitcore.GitError {
   let runtime_args : Array[String] = []
   let mut clone_url : String? = None
@@ -280,7 +280,7 @@ fn parse_hub_sync_clone_announce_options(
     }
     None => None
   }
-  { runtime, clone_url: normalized_clone_url, repo: normalized_repo }
+  { runtime, clone_url: normalized_clone_url, repo: normalized_repo, }
 }
 
 ///|
@@ -292,7 +292,7 @@ struct HubSyncClonePeersOptions {
 ///|
 fn parse_hub_sync_clone_peers_options(
   args : Array[String],
-  default_remote_url? : String? = None,
+  default_remote_url~ : String? = None,
 ) -> HubSyncClonePeersOptions raise @bitcore.GitError {
   let runtime_args : Array[String] = []
   let mut include_self = false
@@ -307,7 +307,7 @@ fn parse_hub_sync_clone_peers_options(
     runtime_args,
     default_remote_url~,
   )
-  { runtime, include_self }
+  { runtime, include_self, }
 }
 
 ///|
@@ -320,7 +320,7 @@ struct HubSyncIssueUrlOptions {
 ///|
 fn parse_hub_sync_issue_url_options(
   args : Array[String],
-  default_remote_url? : String? = None,
+  default_remote_url~ : String? = None,
 ) -> HubSyncIssueUrlOptions raise @bitcore.GitError {
   let mut remote_url = default_remote_url
   let mut room : String? = None
@@ -392,7 +392,7 @@ fn parse_hub_sync_issue_url_options(
     }
     None => None
   }
-  { remote_url, room: normalized_room, room_token: normalized_room_token }
+  { remote_url, room: normalized_room, room_token: normalized_room_token, }
 }
 
 ///|
@@ -732,7 +732,7 @@ async fn run_hub_notify_hook(
   git_dir : String,
   topic : String,
   record : @hub.HubRecord,
-) -> Int {
+) -> Int32 {
   let root = os_parent_path(git_dir)
   // Distinguish "hook absent" from "hook errored" — callers treat -1
   // as the absence sentinel. We pre-check the legacy file path and

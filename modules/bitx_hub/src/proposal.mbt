@@ -10,9 +10,9 @@ pub fn Hub::propose_pr(
   source_branch : String,
   target_branch : String,
   author : String,
-  source_repo? : String? = None,
-  source_ref? : String? = None,
-  closes_issues? : Array[String] = [],
+  source_repo~ : String? = None,
+  source_ref~ : String? = None,
+  closes_issues~ : Array[String] = [],
 ) -> PullRequest raise @bit.GitError {
   let timestamp = clock.now()
   let source_commit = refs.resolve(source_branch) catch {
@@ -84,9 +84,9 @@ pub fn Hub::broadcast_feature(
   branch_name : String,
   tip_commit : String,
   author : String,
-  summary? : String = "",
-  closes_issues? : Array[String] = [],
-  session_url? : String? = None,
+  summary~ : String = "",
+  closes_issues~ : Array[String] = [],
+  session_url~ : String? = None,
 ) -> Unit raise @bit.GitError {
   let timestamp = clock.now()
   let node_id = self.store.node_id()
@@ -147,8 +147,8 @@ pub fn Hub::publish_node_heartbeat(
   refs : &@lib.RefStore,
   clock : &@lib.Clock,
   node_id : String,
-  commit_count? : Int = 0,
-  main_tip? : String = "",
+  commit_count~ : Int32 = 0,
+  main_tip~ : String = "",
 ) -> Unit raise @bit.GitError {
   let timestamp = clock.now()
   let key = "hub/node/heartbeat/" + node_id
@@ -177,7 +177,7 @@ pub fn Hub::publish_node_heartbeat(
 /// Node metadata extracted from heartbeat records
 pub struct NodeHeartbeat {
   node_id : String
-  commit_count : Int
+  commit_count : Int32
   main_tip : String
   timestamp : Int64
   clock : Map[String, Int64]

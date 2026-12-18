@@ -4,7 +4,7 @@
 /// Simulated network for testing gossip sync
 struct TestNetwork {
   nodes : Array[TestNode]
-  message_queue : Array[(Int, Int, @bitx_kv.GossipMessage)] // (from, to, msg)
+  message_queue : Array[(Int32, Int32, @bitx_kv.GossipMessage)] // (from, to, msg)
   mut tick : Int64
 }
 
@@ -14,7 +14,7 @@ struct TestNode {
 }
 
 ///|
-fn TestNetwork::new(node_count : Int) -> TestNetwork {
+fn TestNetwork::new(node_count : Int32) -> TestNetwork {
   let nodes : Array[TestNode] = []
   for i = 0; i < node_count; i = i + 1 {
     let fs = @bit.TestFs::new()
@@ -23,24 +23,24 @@ fn TestNetwork::new(node_count : Int) -> TestNetwork {
     }
     let node_id = @bitx_kv.NodeId::new("node-" + i.to_string())
     let bitfs = @fs.Fs::empty("/repo/.git")
-    let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs }
+    let tree : TestWorkingTree = { fs: bitfs, backing_fs: fs, write_fs: fs, }
     let store : TestObjectStore = {
       backing_fs: fs,
       write_fs: fs,
       git_dir: "/repo/.git",
     }
     let kv = @bitx_kv.Kv::new(node_id, tree, store, @bit.ObjectId::zero())
-    nodes.push({ db: kv })
+    nodes.push({ db: kv, })
   }
-  { nodes, message_queue: [], tick: 0L }
+  { nodes, message_queue: [], tick: 0L, }
 }
 
 ///|
 /// Send gossip from one node to another
 fn TestNetwork::send(
   self : TestNetwork,
-  from : Int,
-  to : Int,
+  from : Int32,
+  to : Int32,
   msg : @bitx_kv.GossipMessage,
 ) -> Unit {
   self.message_queue.push((from, to, msg))
@@ -64,7 +64,7 @@ fn TestNetwork::process_one(self : TestNetwork) -> Bool {
 
 ///|
 /// Process all pending messages
-fn TestNetwork::process_all(self : TestNetwork) -> Int {
+fn TestNetwork::process_all(self : TestNetwork) -> Int32 {
   let mut count = 0
   while self.process_one() {
     count += 1
@@ -77,7 +77,7 @@ fn TestNetwork::process_all(self : TestNetwork) -> Int {
 
 ///|
 /// Broadcast announce from a node to all others
-fn TestNetwork::broadcast_announce(self : TestNetwork, from : Int) -> Unit {
+fn TestNetwork::broadcast_announce(self : TestNetwork, from : Int32) -> Unit {
   let node = self.nodes[from]
   let state = node.db.get_gossip_state(self.tick)
   let msg = @bitx_kv.GossipMessage::Announce(state)
@@ -96,7 +96,7 @@ fn TestNetwork::advance_time(self : TestNetwork, delta : Int64) -> Unit {
 
 ///|
 /// Get a specific node
-fn TestNetwork::node(self : TestNetwork, idx : Int) -> TestNode {
+fn TestNetwork::node(self : TestNetwork, idx : Int32) -> TestNode {
   self.nodes[idx]
 }
 
@@ -182,7 +182,7 @@ test "sync: random operations simulation" {
   let net = TestNetwork::new(4)
   let mut seed = 12345L
   // Simple pseudo-random number generator
-  fn next_random() -> Int {
+  fn next_random() -> Int32 {
     seed = (seed * 1103515245L + 12345L) % 2147483648L
     (seed % 1000L).to_int()
   }

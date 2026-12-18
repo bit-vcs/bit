@@ -9,7 +9,8 @@ test "sha256_raw empty" {
 
 ///|
 test "sha256_raw abc" {
-  let got = @bit_hash.sha256_raw(Bytes::from_array([b'a', b'b', b'c'])) |> raw_to_hex
+  let got = @bit_hash.sha256_raw(Bytes::from_array([b'a', b'b', b'c']))
+    |> raw_to_hex
   inspect(
     got,
     content="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",

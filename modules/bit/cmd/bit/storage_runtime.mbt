@@ -131,7 +131,7 @@ fn storage_runtime_parse_init_args(
     }
     i += 1
   }
-  { quiet, default_branch, ref_format, object_format }
+  { quiet, default_branch, ref_format, object_format, }
 }
 
 ///|
@@ -157,7 +157,7 @@ fn storage_runtime_parse_add_args(
   if !add_all && paths.length() == 0 {
     raise @bitcore.GitError::InvalidObject("add requires pathspec")
   }
-  { add_all, paths }
+  { add_all, paths, }
 }
 
 ///|
@@ -222,7 +222,7 @@ fn storage_runtime_parse_commit_args(
       "storage runtime commit requires -m/--message",
     )
   }
-  { message: msg, all_modified, allow_empty, quiet, encoding: "" }
+  { message: msg, all_modified, allow_empty, quiet, encoding: "", }
 }
 
 ///|
@@ -246,7 +246,7 @@ fn storage_runtime_parse_status_args(
       _ => storage_runtime_fail_unsupported_mode("status", "pathspec")
     }
   }
-  { porcelain, short, show_branch }
+  { porcelain, short, show_branch, }
 }
 
 ///|
@@ -288,7 +288,7 @@ fn storage_runtime_parse_log_args(
     }
     i += 1
   }
-  { oneline, max_count }
+  { oneline, max_count, }
 }
 
 ///|
@@ -409,7 +409,7 @@ fn storage_runtime_parse_write_tree_args(
     }
     storage_runtime_fail_unsupported_mode("write-tree", "path arguments")
   }
-  { prefix, missing_ok }
+  { prefix, missing_ok, }
 }
 
 ///|

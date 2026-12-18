@@ -128,7 +128,7 @@ fn restore_commit_date_for_storage_runtime_wbtest(
 }
 
 ///|
-fn storage_runtime_wbtest_init_command(quiet? : Bool = true) -> StorageCommand {
+fn storage_runtime_wbtest_init_command(quiet~ : Bool = true) -> StorageCommand {
   StorageCommand::Init({
     quiet,
     default_branch: "main",
@@ -140,17 +140,17 @@ fn storage_runtime_wbtest_init_command(quiet? : Bool = true) -> StorageCommand {
 ///|
 fn storage_runtime_wbtest_add_command(
   paths : Array[String],
-  add_all? : Bool = false,
+  add_all~ : Bool = false,
 ) -> StorageCommand {
-  StorageCommand::Add({ add_all, paths })
+  StorageCommand::Add({ add_all, paths, })
 }
 
 ///|
 fn storage_runtime_wbtest_commit_command(
   message : String,
-  all_modified? : Bool = false,
-  allow_empty? : Bool = false,
-  quiet? : Bool = true,
+  all_modified~ : Bool = false,
+  allow_empty~ : Bool = false,
+  quiet~ : Bool = true,
 ) -> StorageCommand {
   StorageCommand::Commit({
     message,
@@ -163,27 +163,27 @@ fn storage_runtime_wbtest_commit_command(
 
 ///|
 fn storage_runtime_wbtest_status_command(
-  porcelain? : Bool = false,
-  short? : Bool = false,
-  show_branch? : Bool = false,
+  porcelain~ : Bool = false,
+  short~ : Bool = false,
+  show_branch~ : Bool = false,
 ) -> StorageCommand {
-  StorageCommand::Status({ porcelain, short, show_branch })
+  StorageCommand::Status({ porcelain, short, show_branch, })
 }
 
 ///|
 fn storage_runtime_wbtest_log_command(
-  oneline? : Bool = false,
-  max_count? : Int = 10,
+  oneline~ : Bool = false,
+  max_count~ : Int32 = 10,
 ) -> StorageCommand {
-  StorageCommand::Log({ oneline, max_count })
+  StorageCommand::Log({ oneline, max_count, })
 }
 
 ///|
 fn storage_runtime_wbtest_hash_object_command(
   paths : Array[String],
-  write_object? : Bool = false,
-  stdin_mode? : Bool = false,
-  obj_type? : @bit.ObjectType = @bit.ObjectType::Blob,
+  write_object~ : Bool = false,
+  stdin_mode~ : Bool = false,
+  obj_type~ : @bit.ObjectType = @bit.ObjectType::Blob,
 ) -> StorageCommand {
   StorageCommand::HashObject({
     write_object,
@@ -200,9 +200,9 @@ fn storage_runtime_wbtest_hash_object_command(
 
 ///|
 fn storage_runtime_wbtest_write_tree_command(
-  prefix? : String? = None,
+  prefix~ : String? = None,
 ) -> StorageCommand {
-  StorageCommand::WriteTree({ prefix, missing_ok: false })
+  StorageCommand::WriteTree({ prefix, missing_ok: false, })
 }
 
 ///|
@@ -212,7 +212,7 @@ fn storage_runtime_wbtest_update_ref_command(
   new_value : String?,
   old_value : String?,
 ) -> StorageCommand {
-  StorageCommand::UpdateRef({ delete_mode, refname, new_value, old_value })
+  StorageCommand::UpdateRef({ delete_mode, refname, new_value, old_value, })
 }
 
 ///|

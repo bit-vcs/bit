@@ -20,9 +20,17 @@ test "reset: hard to previous commit" {
   fs.write_string("/repo/a.txt", "two\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L,
+    ),
   )
-  let target = @bit_lib.reset(fs, fs, "/repo", first.to_hex(), @bit_lib.ResetMode::Hard)
+  let target = @bit_lib.reset(
+    fs,
+    fs,
+    "/repo",
+    first.to_hex(),
+    @bit_lib.ResetMode::Hard,
+  )
   assert_true(target == first)
   let content = fs.read_string("/repo/a.txt")
   assert_true(content == "one\n")
@@ -44,9 +52,13 @@ test "reset: soft keeps worktree" {
   fs.write_string("/repo/a.txt", "two\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L,
+    ),
   )
-  ignore(@bit_lib.reset(fs, fs, "/repo", first.to_hex(), @bit_lib.ResetMode::Soft))
+  ignore(
+    @bit_lib.reset(fs, fs, "/repo", first.to_hex(), @bit_lib.ResetMode::Soft),
+  )
   let content = fs.read_string("/repo/a.txt")
   assert_true(content == "two\n")
 }
@@ -62,9 +74,13 @@ test "reset: mixed keeps worktree" {
   fs.write_string("/repo/a.txt", "two\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L,
+    ),
   )
-  ignore(@bit_lib.reset(fs, fs, "/repo", first.to_hex(), @bit_lib.ResetMode::Mixed))
+  ignore(
+    @bit_lib.reset(fs, fs, "/repo", first.to_hex(), @bit_lib.ResetMode::Mixed),
+  )
   let content = fs.read_string("/repo/a.txt")
   assert_true(content == "two\n")
 }
@@ -75,7 +91,9 @@ test "reset: hard preserves initialized submodule worktree state" {
   fs.write_string("/repo/a.txt", "one\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000100L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000100L,
+    ),
   )
 
   @bit_lib.init_repo_with_options(fs, "/repo/vendor/sub", {
@@ -101,7 +119,9 @@ test "reset: hard preserves initialized submodule worktree state" {
   )
   @bit_lib.add_paths(fs, fs, "/repo", [".gitmodules"])
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
-  entries.push(@bit_lib.IndexEntry::new("vendor/sub", submodule_first, 0o160000, 0))
+  entries.push(
+    @bit_lib.IndexEntry::new("vendor/sub", submodule_first, 0o160000, 0),
+  )
   @bit_lib.write_index_entries(fs, "/repo/.git", entries)
   let with_submodule = @bit_lib.commit(
     fs, fs, "/repo", "with-submodule\n", "Test <t@example.com>", 1700000102L,
@@ -114,7 +134,15 @@ test "reset: hard preserves initialized submodule worktree state" {
   )
   let head_before_reset = fs.read_string("/repo/.git/modules/example/HEAD")
 
-  ignore(@bit_lib.reset(fs, fs, "/repo", with_submodule.to_hex(), @bit_lib.ResetMode::Hard))
+  ignore(
+    @bit_lib.reset(
+      fs,
+      fs,
+      "/repo",
+      with_submodule.to_hex(),
+      @bit_lib.ResetMode::Hard,
+    ),
+  )
 
   @test.assert_eq(
     fs.read_string("/repo/.git/modules/example/HEAD"),
@@ -147,7 +175,13 @@ test "reset: hard replaces directory path with file from target commit" {
   ignore(@bit_lib.checkout(fs, fs, "/repo", dir_commit.to_hex()))
   assert_true(fs.is_dir("/repo/folder1/0/0"))
 
-  let target = @bit_lib.reset(fs, fs, "/repo", file_commit.to_hex(), @bit_lib.ResetMode::Hard)
+  let target = @bit_lib.reset(
+    fs,
+    fs,
+    "/repo",
+    file_commit.to_hex(),
+    @bit_lib.ResetMode::Hard,
+  )
   assert_true(target == file_commit)
   assert_true(fs.is_file("/repo/folder1/0/0"))
   @test.assert_eq(fs.read_string("/repo/folder1/0/0"), "file\n")

@@ -812,7 +812,7 @@ fn serve_lfs_wbtest_sha256_hex(data : Bytes) -> String {
 fn serve_lfs_wbtest_request(
   req_method_value : String,
   path : String,
-  body? : Bytes = b"",
+  body~ : Bytes = b"",
 ) -> ServePollRequest {
   {
     request_id: "lfs-wbtest",

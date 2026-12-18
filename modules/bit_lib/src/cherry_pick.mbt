@@ -30,10 +30,10 @@ pub fn cherry_pick(
   commit_id : @bit.ObjectId,
   author : String,
   timestamp : Int64,
-  allow_empty? : Bool = false,
-  no_commit? : Bool = false,
-  message_suffix? : String = "",
-  signoff_committer? : String = "",
+  allow_empty~ : Bool = false,
+  no_commit~ : Bool = false,
+  message_suffix~ : String = "",
+  signoff_committer~ : String = "",
 ) -> CherryPickResult raise @bit.GitError {
   let git_marker = join_path(root, ".git")
   let git_dir = if rfs.is_file(git_marker) {
@@ -122,21 +122,17 @@ pub fn cherry_pick(
     )
     let conflicts = tw.conflicts.copy()
     conflicts.sort()
-    return { status: CherryPickStatus::Conflict, commit_id: None, conflicts }
+    return { status: CherryPickStatus::Conflict, commit_id: None, conflicts, }
   }
-  merge_write_changed_paths(
-    db,
-    fs,
-    rfs,
-    root,
-    git_dir,
-    ours,
-    tw.merged,
-  )
+  merge_write_changed_paths(db, fs, rfs, root, git_dir, ours, tw.merged)
   let entries = tree_files_to_index(db, rfs, tw.merged)
   merge_write_index_keeping_skip(fs, rfs, root, git_dir, entries)
   if no_commit {
-    return { status: CherryPickStatus::Success, commit_id: None, conflicts: [] }
+    return {
+      status: CherryPickStatus::Success,
+      commit_id: None,
+      conflicts: [],
+    }
   }
   let tree_id = write_tree_from_index(fs, rfs, git_dir, entries)
   let head_tree = match head {
@@ -154,7 +150,7 @@ pub fn cherry_pick(
       commit_id.to_hex() + "\n",
     )
     fs.write_string(join_path(git_dir, "MERGE_MSG"), message)
-    return { status: CherryPickStatus::Empty, commit_id: None, conflicts: [] }
+    return { status: CherryPickStatus::Empty, commit_id: None, conflicts: [], }
   }
   let parents = match head {
     Some(h) => [h]
@@ -176,7 +172,7 @@ pub fn cherry_pick(
   let (new_id, new_data) = @bit.create_commit(new_commit)
   write_object_bytes(fs, object_git_dir, new_id, new_data)
   update_head_ref(fs, rfs, git_dir, new_id)
-  { status: CherryPickStatus::Success, commit_id: Some(new_id), conflicts: [] }
+  { status: CherryPickStatus::Success, commit_id: Some(new_id), conflicts: [], }
 }
 
 ///|
@@ -322,8 +318,14 @@ fn sequencer_check_local_changes(
     match (ours.get(path), on_disk) {
       (Some(o), Some((id, _))) =>
         if o.id != id ||
-          (o.mode != disk_mode &&
-          (disk_mode == 0o100644 || disk_mode == 0o100755 || disk_mode == 0o120000)) {
+          (
+            o.mode != disk_mode &&
+            (
+              disk_mode == 0o100644 ||
+              disk_mode == 0o100755 ||
+              disk_mode == 0o120000
+            )
+          ) {
           dirty.push(path)
         }
       // A missing file loses nothing when rewritten or deleted (git).
@@ -373,9 +375,9 @@ pub fn revert(
   commit_id : @bit.ObjectId,
   author : String,
   timestamp : Int64,
-  mainline? : Int? = None,
-  no_commit? : Bool = false,
-  allow_empty? : Bool = false,
+  mainline~ : Int32? = None,
+  no_commit~ : Bool = false,
+  allow_empty~ : Bool = false,
 ) -> CherryPickResult raise @bit.GitError {
   let git_marker = join_path(root, ".git")
   let git_dir = if rfs.is_file(git_marker) {
@@ -410,7 +412,9 @@ pub fn revert(
   }
   let head = resolve_head_commit(rfs, git_dir)
   guard head is Some(head_id) else {
-    raise @bit.GitError::InvalidObject("cannot revert a commit onto an unborn branch")
+    raise @bit.GitError::InvalidObject(
+      "cannot revert a commit onto an unborn branch",
+    )
   }
   let base_files = collect_tree_files(db, rfs, commit.tree)
   let ours = collect_tree_files_from_commit(db, rfs, head_id)
@@ -426,7 +430,8 @@ pub fn revert(
   let title = if subject.has_prefix("Revert \"") &&
     subject.has_suffix("\"") &&
     subject.length() > 9 {
-    "Reapply " + String::unsafe_substring(subject, start=7, end=subject.length())
+    "Reapply " +
+    String::unsafe_substring(subject, start=7, end=subject.length())
   } else {
     "Revert \"\{subject}\""
   }
@@ -458,7 +463,10 @@ pub fn revert(
       overwrite=already_present,
     )
     if !no_commit {
-      fs.write_string(join_path(git_dir, "REVERT_HEAD"), commit_id.to_hex() + "\n")
+      fs.write_string(
+        join_path(git_dir, "REVERT_HEAD"),
+        commit_id.to_hex() + "\n",
+      )
     }
     fs.write_string(
       join_path(git_dir, "MERGE_MSG"),
@@ -466,28 +474,24 @@ pub fn revert(
     )
     let conflicts = tw.conflicts.copy()
     conflicts.sort()
-    return { status: CherryPickStatus::Conflict, commit_id: None, conflicts }
+    return { status: CherryPickStatus::Conflict, commit_id: None, conflicts, }
   }
-  merge_write_changed_paths(
-    db,
-    fs,
-    rfs,
-    root,
-    git_dir,
-    ours,
-    tw.merged,
-  )
+  merge_write_changed_paths(db, fs, rfs, root, git_dir, ours, tw.merged)
   let entries = tree_files_to_index(db, rfs, tw.merged)
   merge_write_index_keeping_skip(fs, rfs, root, git_dir, entries)
   if no_commit {
-    return { status: CherryPickStatus::Success, commit_id: None, conflicts: [] }
+    return {
+      status: CherryPickStatus::Success,
+      commit_id: None,
+      conflicts: [],
+    }
   }
   let tree_id = write_tree_from_index(fs, rfs, git_dir, entries)
   let head_tree = rebase_parse_commit_full(db, rfs, head_id).tree
   if !allow_empty && head_tree == tree_id {
     // Unlike cherry-pick, git leaves no REVERT_HEAD for an empty revert.
     fs.write_string(join_path(git_dir, "MERGE_MSG"), message)
-    return { status: CherryPickStatus::Empty, commit_id: None, conflicts: [] }
+    return { status: CherryPickStatus::Empty, commit_id: None, conflicts: [], }
   }
   let new_commit = @bit.Commit::new(
     tree_id,
@@ -503,5 +507,5 @@ pub fn revert(
   let (new_id, new_data) = @bit.create_commit(new_commit)
   write_object_bytes(fs, object_git_dir, new_id, new_data)
   update_head_ref(fs, rfs, git_dir, new_id)
-  { status: CherryPickStatus::Success, commit_id: Some(new_id), conflicts: [] }
+  { status: CherryPickStatus::Success, commit_id: Some(new_id), conflicts: [], }
 }

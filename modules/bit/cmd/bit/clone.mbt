@@ -238,7 +238,9 @@ async fn handle_clone(args : Array[String]) -> Unit raise Error {
     if arg == "--ref-format" && i + 1 < args.length() {
       let value = args[i + 1]
       if value != "files" && value != "reftable" {
-        @stdio.stderr.write(@utf8.encode("fatal: unknown ref storage format '\{value}'\n"))
+        @stdio.stderr.write(
+          @utf8.encode("fatal: unknown ref storage format '\{value}'\n"),
+        )
         @sys.exit(128)
       }
       ref_format = value
@@ -248,7 +250,9 @@ async fn handle_clone(args : Array[String]) -> Unit raise Error {
     if arg.has_prefix("--ref-format=") {
       let value = String::unsafe_substring(arg, start=13, end=arg.length())
       if value != "files" && value != "reftable" {
-        @stdio.stderr.write(@utf8.encode("fatal: unknown ref storage format '\{value}'\n"))
+        @stdio.stderr.write(
+          @utf8.encode("fatal: unknown ref storage format '\{value}'\n"),
+        )
         @sys.exit(128)
       }
       ref_format = value
@@ -822,7 +826,9 @@ async fn handle_clone(args : Array[String]) -> Unit raise Error {
                     ()
                   }
                 }
-                setup_clone_branch_tracking(fs, clone_git_dir, name, remote_name)
+                setup_clone_branch_tracking(
+                  fs, clone_git_dir, name, remote_name,
+                )
                 let checked_id = run_checkout_with_sensitive_hooks(
                   fs, fs, clone_root, name,
                 )
@@ -862,7 +868,9 @@ async fn handle_clone(args : Array[String]) -> Unit raise Error {
         if clone_has_missing_parent_history(fs, clone_git_dir, head_id) {
           cleanup_failed_clone(fs, clone_root, separate_git_dir)
           @stdio.stderr.write(
-            @utf8.encode("fatal: source repository is shallow, reject to clone.\n"),
+            @utf8.encode(
+              "fatal: source repository is shallow, reject to clone.\n",
+            ),
           )
           @sys.exit(1)
         }
@@ -1000,7 +1008,7 @@ fn initialize_empty_transport_clone(
   remote_name : String,
   ref_format : String,
   refs : Array[(@bitcore.ObjectId, String)],
-  template_dir? : String? = None,
+  template_dir~ : String? = None,
 ) -> Bool raise Error {
   let bootstrap_head_path = if bare {
     clone_root + "/.git/HEAD"
@@ -1283,7 +1291,9 @@ async fn resolve_clone_transport_filter(
   if clone_remote_supports_filter(caps, version) {
     return requested
   }
-  @stdio.stderr.write(@utf8.encode("warning: filtering not recognized by server, ignoring\n"))
+  @stdio.stderr.write(
+    @utf8.encode("warning: filtering not recognized by server, ignoring\n"),
+  )
   @protocol.FilterSpec::NoFilter
 }
 
@@ -1459,7 +1469,7 @@ fn parse_bundle_uri_lines_for_clone(lines : Array[String]) -> Array[String] {
   let names_in_order : Array[String] = []
   let seen_name : Map[String, Bool] = Map([])
   let uri_by_name : Map[String, String] = Map([])
-  let token_by_name : Map[String, Int] = Map([])
+  let token_by_name : Map[String, Int32] = Map([])
   let mut heuristic = ""
   for raw_line in lines {
     let line = trim_string(raw_line)
@@ -1920,7 +1930,9 @@ async fn warn_case_insensitive_collisions_from_commit(
   let paths = files.keys().to_array()
   let collided_paths = collect_case_collision_paths(paths)
   if collided_paths.length() > 0 {
-    @stdio.stderr.write(@utf8.encode("warning: the following paths have collided:\n"))
+    @stdio.stderr.write(
+      @utf8.encode("warning: the following paths have collided:\n"),
+    )
     for path in collided_paths {
       @stdio.stderr.write(@utf8.encode("  " + path + "\n"))
     }

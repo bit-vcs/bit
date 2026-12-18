@@ -135,9 +135,7 @@ async fn http_fetch_loose_object(
   let path = dir + "/" + suffix
   @fs.write_bytes_to_file(path, data) catch {
     err => {
-      eprint_line(
-        "error: cannot write \{path}: \{@debug.render(Repr(err))}",
-      )
+      eprint_line("error: cannot write \{path}: \{@debug.render(Repr(err))}")
       @sys.exit(1)
       return
     }

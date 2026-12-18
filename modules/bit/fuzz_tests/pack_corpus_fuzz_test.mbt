@@ -10,7 +10,7 @@
 /// a valid pack must `raise` (or succeed), never crash.
 
 ///|
-fn make_test_blobs(count : Int) -> Array[@bit.PackObject] {
+fn make_test_blobs(count : Int32) -> Array[@bit.PackObject] {
   let objects : Array[@bit.PackObject] = []
   for i in 0..<count {
     // Build a blob whose content varies with i so delta-compression
@@ -49,7 +49,7 @@ fn build_corpus_pack_ofs_delta() -> Bytes {
 
 ///|
 /// In-place single-byte mutation: replace byte at `offset` with `value`.
-fn mutate_byte_at(pack : Bytes, offset : Int, value : Byte) -> Bytes {
+fn mutate_byte_at(pack : Bytes, offset : Int32, value : Byte) -> Bytes {
   Bytes::makei(pack.length(), fn(i) {
     if i == offset {
       value
@@ -61,7 +61,7 @@ fn mutate_byte_at(pack : Bytes, offset : Int, value : Byte) -> Bytes {
 
 ///|
 /// Insert a single byte at `offset`. Shifts everything after by 1.
-fn mutate_insert_byte(pack : Bytes, offset : Int, value : Byte) -> Bytes {
+fn mutate_insert_byte(pack : Bytes, offset : Int32, value : Byte) -> Bytes {
   Bytes::makei(pack.length() + 1, fn(i) {
     if i < offset {
       pack[i]
@@ -75,7 +75,7 @@ fn mutate_insert_byte(pack : Bytes, offset : Int, value : Byte) -> Bytes {
 
 ///|
 /// Delete a single byte at `offset`.
-fn mutate_delete_byte(pack : Bytes, offset : Int) -> Bytes {
+fn mutate_delete_byte(pack : Bytes, offset : Int32) -> Bytes {
   if pack.length() == 0 {
     return pack
   }
@@ -90,7 +90,7 @@ fn mutate_delete_byte(pack : Bytes, offset : Int) -> Bytes {
 
 ///|
 /// Truncate the pack to `new_len` bytes.
-fn mutate_truncate(pack : Bytes, new_len : Int) -> Bytes {
+fn mutate_truncate(pack : Bytes, new_len : Int32) -> Bytes {
   let n = if new_len < 0 {
     0
   } else if new_len > pack.length() {
@@ -194,7 +194,7 @@ test "fuzz: packfile truncation across valid corpus" {
 /// huge arrays. Verify the parser refuses gracefully.
 test "fuzz: packfile object-count field with extreme values" {
   let pack = build_corpus_pack_small()
-  let test_counts : Array[Int] = [0, 1, 100, 1_000_000, 0x7fff_ffff]
+  let test_counts : Array[Int32] = [0, 1, 100, 1_000_000, 0x7fff_ffff]
   for n in test_counts {
     let b0 = ((n >> 24) & 0xff).to_byte()
     let b1 = ((n >> 16) & 0xff).to_byte()
@@ -222,7 +222,7 @@ test "fuzz: packfile object-count field with extreme values" {
 /// extremes and zero.
 test "fuzz: packfile version field with extreme values" {
   let pack = build_corpus_pack_small()
-  let test_versions : Array[Int] = [0, 1, 2, 3, 4, 99, 0x7fff_ffff]
+  let test_versions : Array[Int32] = [0, 1, 2, 3, 4, 99, 0x7fff_ffff]
   for v in test_versions {
     let b0 = ((v >> 24) & 0xff).to_byte()
     let b1 = ((v >> 16) & 0xff).to_byte()

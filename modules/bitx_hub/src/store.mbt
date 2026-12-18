@@ -108,7 +108,7 @@ pub fn sync_link_key(local_id : String, provider : String) -> String {
 
 ///|
 pub struct HubRecord {
-  version : Int
+  version : Int32
   key : String
   kind : String
   clock : Map[String, Int64]
@@ -120,10 +120,11 @@ pub struct HubRecord {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecordTriggerClass {
   Full
   NotifyOnly
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend RecordTriggerClass with Eq::{not_equal, equal}
@@ -173,12 +174,12 @@ pub fn HubRecord::new(
   payload : String,
   node : String,
   timestamp : Int64,
-  clock? : Map[String, Int64] = Map([]),
-  deleted? : Bool = false,
-  version? : Int = 1,
-  signature? : String? = None,
+  clock~ : Map[String, Int64] = Map([]),
+  deleted~ : Bool = false,
+  version~ : Int32 = 1,
+  signature~ : String? = None,
 ) -> HubRecord {
-  { version, key, kind, clock, timestamp, node, deleted, signature, payload }
+  { version, key, kind, clock, timestamp, node, deleted, signature, payload, }
 }
 
 ///|
@@ -334,12 +335,12 @@ fn clock_to_string(clock : Map[String, Int64]) -> String {
 pub fn compare_vector_clocks(
   a : Map[String, Int64],
   b : Map[String, Int64],
-) -> Int {
+) -> Int32 {
   compare_clock(a, b)
 }
 
 ///|
-fn compare_clock(a : Map[String, Int64], b : Map[String, Int64]) -> Int {
+fn compare_clock(a : Map[String, Int64], b : Map[String, Int64]) -> Int32 {
   let mut a_gt = false
   let mut b_gt = false
   // Walk a's entries; b-only entries are handled by the second pass.
@@ -510,9 +511,9 @@ pub struct HubStore {
 pub fn HubStore::load(
   objects : &@lib.ObjectStore,
   refs : &@lib.RefStore,
-  node_id? : String = "local",
-  signing_key? : String? = None,
-  require_signed? : Bool = false,
+  node_id~ : String = "local",
+  signing_key~ : String? = None,
+  require_signed~ : Bool = false,
 ) -> HubStore raise @bit.GitError {
   let node = node_id
   let key = signing_key
@@ -706,7 +707,7 @@ pub fn HubStore::list_records(
   self : HubStore,
   objects : &@lib.ObjectStore,
   prefix : String,
-  include_deleted? : Bool = false,
+  include_deleted~ : Bool = false,
 ) -> Array[HubRecord] {
   let result : Array[HubRecord] = []
   let include_deleted_val = include_deleted

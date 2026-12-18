@@ -3,7 +3,7 @@
 ///
 /// Needed by AWS SigV4 request signing, which derives its signing key through
 /// a chain of four HMACs.
-const HMAC_SHA256_BLOCK : Int = 64
+const HMAC_SHA256_BLOCK : Int32 = 64
 
 ///|
 /// Normalize a key to exactly one SHA-256 block: hash it when it is longer

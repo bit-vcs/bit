@@ -43,7 +43,7 @@ fn make_test_object_store(
   git_dir : String,
 ) -> TestHubObjectStore raise @bit.GitError {
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  { db, rfs: fs, fs, git_dir }
+  { db, rfs: fs, fs, git_dir, }
 }
 
 ///|

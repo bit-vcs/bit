@@ -545,7 +545,7 @@ async fn ls_files_collect_killed_paths(
   root : String,
   entries : Array[@bitlib.IndexEntry],
 ) -> Array[String] raise Error {
-  let tracked_modes : Map[String, Int] = Map([])
+  let tracked_modes : Map[String, Int32] = Map([])
   let tracked_paths : Array[String] = []
   for entry in entries {
     tracked_modes[entry.path] = entry.mode
@@ -739,11 +739,12 @@ fn ls_files_relativize_absolute_filter(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SubmoduleInfo {
   name : String
   path : String
   url : String
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend SubmoduleInfo with Eq::{not_equal, equal}
@@ -801,8 +802,8 @@ fn ls_files_collect_cached_entries(
   root : String,
   git_dir : String,
   prefix : String,
-  recurse_submodules? : Bool = false,
-  show_sparse? : Bool = false,
+  recurse_submodules~ : Bool = false,
+  show_sparse~ : Bool = false,
 ) -> Array[LsFilesTrackedEntry] raise Error {
   if recurse_submodules {
     ls_files_validate_repo_config(fs, git_dir)
@@ -814,25 +815,25 @@ fn ls_files_collect_cached_entries(
     @bitlib.expand_sparse_index_entries(fs, git_dir, raw_entries)
   }
   if !recurse_submodules {
-    return entries.map(fn(entry) { { path: prefix + entry.path } })
+    return entries.map(fn(entry) { { path: prefix + entry.path, } })
   }
   let submodules = parse_gitmodules(fs, root)
   let out : Array[LsFilesTrackedEntry] = []
   for entry in entries {
     if entry.mode != 0o160000 {
-      out.push({ path: prefix + entry.path })
+      out.push({ path: prefix + entry.path, })
       continue
     }
     match ls_files_find_submodule_by_path(submodules, entry.path) {
       Some(submodule) => {
         if !ls_files_submodule_is_active(fs, git_dir, submodule.name) {
-          out.push({ path: prefix + entry.path })
+          out.push({ path: prefix + entry.path, })
           continue
         }
         let sub_root = root + "/" + submodule.path
         let sub_git_marker = sub_root + "/.git"
         if !fs.is_dir(sub_git_marker) && !fs.is_file(sub_git_marker) {
-          out.push({ path: prefix + entry.path })
+          out.push({ path: prefix + entry.path, })
           continue
         }
         let sub_git_dir = @bitlib.resolve_gitdir(fs, sub_git_marker)
@@ -848,7 +849,7 @@ fn ls_files_collect_cached_entries(
           out.push(sub_entry)
         }
       }
-      None => out.push({ path: prefix + entry.path })
+      None => out.push({ path: prefix + entry.path, })
     }
   }
   out
@@ -989,7 +990,7 @@ fn validate_submodule_entry(name : String, path : String, url : String) -> Bool 
     }
     // .git (case-insensitive ASCII)
     if comp.length() == 4 && comp.unsafe_get(0).to_int() == 0x2E { // '.'
-      let lower = fn(c : Int) -> Int {
+      let lower = fn(c : Int32) -> Int32 {
         if c >= 0x41 && c <= 0x5A {
           c + 32
         } else {
@@ -1045,7 +1046,11 @@ fn parse_gitmodules(
       if current_name.length() > 0 &&
         current_path.length() > 0 &&
         validate_submodule_entry(current_name, current_path, current_url) {
-        result.push({ name: current_name, path: current_path, url: current_url })
+        result.push({
+          name: current_name,
+          path: current_path,
+          url: current_url,
+        })
       }
       current_name = String::unsafe_substring(
         line,
@@ -1077,7 +1082,7 @@ fn parse_gitmodules(
   if current_name.length() > 0 &&
     current_path.length() > 0 &&
     validate_submodule_entry(current_name, current_path, current_url) {
-    result.push({ name: current_name, path: current_path, url: current_url })
+    result.push({ name: current_name, path: current_path, url: current_url, })
   }
   result
 }
@@ -1305,7 +1310,7 @@ fn ls_files_has_matching_file(
 }
 
 ///|
-fn ls_files_compare_paths(left : String, right : String) -> Int {
+fn ls_files_compare_paths(left : String, right : String) -> Int32 {
   let left_chars = left.to_array()
   let right_chars = right.to_array()
   let common = if left_chars.length() < right_chars.length() {
@@ -1467,8 +1472,8 @@ fn ls_files_collect_other_paths(
   git_dir : String,
   tracked : Map[String, Bool],
   entry_map : Map[String, @bitlib.IndexEntry],
-  show_ignored? : Bool = false,
-  exclude_standard? : Bool = false,
+  show_ignored~ : Bool = false,
+  exclude_standard~ : Bool = false,
   exclude_patterns : Array[String],
   exclude_from_files : Array[String],
   exclude_per_directory : String?,
@@ -1766,7 +1771,7 @@ fn ls_files_collect_candidate_dirs(
 }
 
 ///|
-fn format_mode(mode : Int) -> String {
+fn format_mode(mode : Int32) -> String {
   // Convert mode to octal string (6 digits)
   let mut n = mode
   let digits : Array[String] = []

@@ -44,11 +44,15 @@ test "shallow: diff collection with missing parent" {
   }
   // Create a commit chain
   fs.write_file("/repo/v1.txt", b"v1")
-  let commit1 = @bit_lib.commit(fs, fs, "/repo", "v1", "test <test@test.com>", 1000L) catch {
+  let commit1 = @bit_lib.commit(
+    fs, fs, "/repo", "v1", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   fs.write_file("/repo/v2.txt", b"v2")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "v2", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "v2", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   // Simulate shallow clone by removing parent commit's tree references
@@ -101,12 +105,16 @@ test "sparse: diff collection with partial tree" {
   fs.mkdir_p("/repo/excluded")
   fs.write_file("/repo/included/file.txt", b"included")
   fs.write_file("/repo/excluded/file.txt", b"excluded")
-  let commit1 = @bit_lib.commit(fs, fs, "/repo", "Full", "test <test@test.com>", 1000L) catch {
+  let commit1 = @bit_lib.commit(
+    fs, fs, "/repo", "Full", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   // Modify included file only
   fs.write_file("/repo/included/file.txt", b"included modified")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "Modify", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "Modify", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
@@ -143,7 +151,9 @@ test "sparse: collect objects respects cone pattern" {
   fs.write_file("/repo/packages/core/index.mbt", b"core")
   fs.write_file("/repo/packages/utils/index.mbt", b"utils")
   fs.write_file("/repo/root.txt", b"root")
-  let base = @bit_lib.commit(fs, fs, "/repo", "Base", "test <test@test.com>", 1000L) catch {
+  let base = @bit_lib.commit(
+    fs, fs, "/repo", "Base", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   // Modify only packages/core (simulating cone checkout of packages/core)
@@ -193,13 +203,17 @@ test "sparse: multiple sparse patterns" {
   fs.write_file("/repo/src/main.mbt", b"src")
   fs.write_file("/repo/tests/test.mbt", b"tests")
   fs.write_file("/repo/docs/readme.md", b"docs")
-  let commit1 = @bit_lib.commit(fs, fs, "/repo", "Full", "test <test@test.com>", 1000L) catch {
+  let commit1 = @bit_lib.commit(
+    fs, fs, "/repo", "Full", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   // Modify src and tests (simulating sparse checkout of src/ and tests/)
   fs.write_file("/repo/src/main.mbt", b"src modified")
   fs.write_file("/repo/tests/test.mbt", b"tests modified")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "Modify", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "Modify", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
@@ -369,7 +383,9 @@ test "subdir_shallow: clone subdirectory with depth=1" {
   fs.mkdir_p("/repo/docs")
   fs.write_file("/repo/src/lib/main.mbt", b"main")
   fs.write_file("/repo/docs/readme.md", b"docs")
-  let _upstream = @bit_lib.commit(fs, fs, "/repo", "Upstream", "up <up@test.com>", 1000L) catch {
+  let _upstream = @bit_lib.commit(
+    fs, fs, "/repo", "Upstream", "up <up@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   // Create "shallow" subdir clone
@@ -389,7 +405,7 @@ test "subdir_shallow: clone subdirectory with depth=1" {
     _ => return ()
   }
   // Should include commit, tree (root), tree (lib), blob
-  let types : Map[String, Int] = Map([])
+  let types : Map[String, Int32] = Map([])
   for obj in objects {
     let key = obj.obj_type.to_string()
     types[key] = types.get(key).unwrap_or(0) + 1

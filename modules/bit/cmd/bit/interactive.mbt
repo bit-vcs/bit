@@ -21,8 +21,8 @@ fn add_interactive_delegate_argv(args : Array[String]) -> Array[String] {
 async fn run_add_interactive_process(
   program : String,
   argv : Array[String],
-  process_runner? : (async (String, Array[String]) -> Int noraise)? = None,
-) -> Int {
+  process_runner~ : (async (String, Array[String]) -> Int32 noraise)? = None,
+) -> Int32 {
   match process_runner {
     Some(run) => run(program, argv)
     None =>
@@ -40,8 +40,8 @@ async fn run_add_interactive_process(
 ///|
 async fn default_add_interactive_runner(
   args : Array[String],
-  process_runner? : (async (String, Array[String]) -> Int noraise)? = None,
-) -> Int {
+  process_runner~ : (async (String, Array[String]) -> Int32 noraise)? = None,
+) -> Int32 {
   run_add_interactive_process(
     resolve_real_git_for_dispatch(),
     add_interactive_delegate_argv(args),
@@ -52,7 +52,7 @@ async fn default_add_interactive_runner(
 ///|
 async fn run_add_interactive(
   args : Array[String],
-  runner? : (async (Array[String]) -> Int noraise)? = None,
+  runner~ : (async (Array[String]) -> Int32 noraise)? = None,
 ) -> Unit raise Error {
   if runner is None && git_fallback_disabled() {
     exit_no_git_fallback("git add --interactive")
@@ -105,7 +105,7 @@ fn resolve_commit_editor() -> String? {
 }
 
 ///|
-async fn run_editor_on_path(editor_cmd : String, path : String) -> Int {
+async fn run_editor_on_path(editor_cmd : String, path : String) -> Int32 {
   let command = editor_cmd.trim().to_owned()
   if command.length() == 0 {
     return 1
@@ -200,9 +200,9 @@ async fn default_commit_message_editor(path : String) -> Bool raise Error {
 async fn read_commit_message_from_editor(
   fs : OsFs,
   root : String,
-  initial_message? : String? = None,
-  allow_empty_message? : Bool = false,
-  editor? : (async (String) -> Bool raise Error)? = None,
+  initial_message~ : String? = None,
+  allow_empty_message~ : Bool = false,
+  editor~ : (async (String) -> Bool raise Error)? = None,
 ) -> String? raise Error {
   let git_dir = resolve_git_dir(fs, root)
   let path = git_dir + "/COMMIT_EDITMSG"
@@ -225,7 +225,7 @@ async fn read_commit_message_from_editor(
 ///|
 async fn edit_rebase_todo(
   todo_path : String,
-  editor? : (async (String) -> Bool noraise)? = None,
+  editor~ : (async (String) -> Bool noraise)? = None,
 ) -> Bool raise Error {
   match editor {
     Some(edit) => edit(todo_path)

@@ -176,7 +176,7 @@ fn load_hub_merge_policy(
 }
 
 ///|
-fn parse_positive_list_limit(value : String) -> Int raise @bitcore.GitError {
+fn parse_positive_list_limit(value : String) -> Int32 raise @bitcore.GitError {
   let parsed = @string.parse_int(value) catch {
     _ => raise @bitcore.GitError::InvalidObject("Invalid limit: \{value}")
   }
@@ -353,9 +353,9 @@ fn format_pr_summary(pr : @hub.PullRequest) -> String {
 ///|
 fn format_issue_summary(
   issue : @hub.Issue,
-  child_count? : Int = 0,
-  show_parent? : Bool = false,
-  indent? : String = "",
+  child_count~ : Int32 = 0,
+  show_parent~ : Bool = false,
+  indent~ : String = "",
 ) -> String {
   let id = issue.id()
   let title = issue.title()

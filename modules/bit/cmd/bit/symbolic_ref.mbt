@@ -152,7 +152,7 @@ fn symbolic_ref_resolve_ref_path(
 ///   refs/remotes/<x>/HEAD -> <x>, refs/heads/<x> -> <x>, refs/tags/<x> -> <x>,
 ///   refs/remotes/<x> -> <x>, refs/<x> -> <x>.
 fn symbolic_ref_shorten(target : String) -> String {
-  fn strip(prefix_len : Int) -> String {
+  fn strip(prefix_len : Int32) -> String {
     String::unsafe_substring(target, start=prefix_len, end=target.length())
   }
 

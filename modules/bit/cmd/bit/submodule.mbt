@@ -8,7 +8,7 @@ struct SubmoduleDispatch {
 ///|
 struct SubmoduleAddArgs {
   branch : String?
-  depth : Int?
+  depth : Int32?
   name : String?
   quiet : Bool
   progress : Bool
@@ -18,7 +18,7 @@ struct SubmoduleAddArgs {
 }
 
 ///|
-fn parse_submodule_add_depth(value : String) -> Int raise Error {
+fn parse_submodule_add_depth(value : String) -> Int32 raise Error {
   let depth = @string.parse_int(value) catch {
     _ =>
       raise @bitcore.GitError::InvalidObject(
@@ -42,30 +42,30 @@ fn parse_submodule_dispatch(args : Array[String]) -> SubmoduleDispatch {
     match arg {
       "--quiet" | "--cached" => leading_status_args.push(arg)
       "--recursive" | "--" | "--end-of-options" =>
-        return { subcmd: "", args: [], usage_error: true }
+        return { subcmd: "", args: [], usage_error: true, }
       "status" => {
         let out = leading_status_args.copy()
         for j in (i + 1)..<args.length() {
           out.push(args[j])
         }
-        return { subcmd: "status", args: out, usage_error: false }
+        return { subcmd: "status", args: out, usage_error: false, }
       }
       _ if arg.has_prefix("-") =>
-        return { subcmd: arg, args: [], usage_error: false }
+        return { subcmd: arg, args: [], usage_error: false, }
       _ => {
         let out = leading_status_args.copy()
         for j in (i + 1)..<args.length() {
           out.push(args[j])
         }
-        return { subcmd: arg, args: out, usage_error: false }
+        return { subcmd: arg, args: out, usage_error: false, }
       }
     }
     i += 1
   }
   if leading_status_args.length() > 0 {
-    return { subcmd: "status", args: leading_status_args, usage_error: false }
+    return { subcmd: "status", args: leading_status_args, usage_error: false, }
   }
-  { subcmd: "", args: [], usage_error: false }
+  { subcmd: "", args: [], usage_error: false, }
 }
 
 ///|
@@ -150,7 +150,9 @@ async fn handle_submodule(args : Array[String]) -> Unit raise Error {
     "absorbgitdirs" => handle_submodule_absorbgitdirs(fs, root, git_dir, rest)
     "summary" => handle_submodule_summary(fs, root, git_dir, rest)
     _ => {
-      @stdio.stderr.write(@utf8.encode("error: unknown submodule command: \{subcmd}"))
+      @stdio.stderr.write(
+        @utf8.encode("error: unknown submodule command: \{subcmd}"),
+      )
       @sys.exit(1)
     }
   }
@@ -471,7 +473,7 @@ fn parse_submodule_add_args(
   args : Array[String],
 ) -> SubmoduleAddArgs raise Error {
   let mut branch : String? = None
-  let mut depth : Int? = None
+  let mut depth : Int32? = None
   let mut name : String? = None
   let mut quiet = false
   let mut progress = false
@@ -534,7 +536,7 @@ fn parse_submodule_add_args(
     }
     i += 1
   }
-  { branch, depth, name, quiet, progress, force, url, path }
+  { branch, depth, name, quiet, progress, force, url, path, }
 }
 
 ///|
@@ -1331,7 +1333,11 @@ fn parse_submodule_config(
     let line = trim_string(line_view.to_owned())
     if line.has_prefix("[submodule \"") && line.has_suffix("\"]") {
       if current_name.length() > 0 && current_path.length() > 0 {
-        result.push({ name: current_name, path: current_path, url: current_url })
+        result.push({
+          name: current_name,
+          path: current_path,
+          url: current_url,
+        })
       }
       current_name = String::unsafe_substring(
         line,
@@ -1361,7 +1367,7 @@ fn parse_submodule_config(
     }
   }
   if current_name.length() > 0 && current_path.length() > 0 {
-    result.push({ name: current_name, path: current_path, url: current_url })
+    result.push({ name: current_name, path: current_path, url: current_url, })
   }
   result
 }
@@ -1386,7 +1392,7 @@ fn submodule_status_infos(
         break
       }
     }
-    merged.push({ name: sub.name, path, url })
+    merged.push({ name: sub.name, path, url, })
   }
   merged
 }
@@ -2151,7 +2157,7 @@ async fn handle_submodule_init(
   root : String,
   git_dir : String,
   args : Array[String],
-  quiet? : Bool = false,
+  quiet~ : Bool = false,
 ) -> Unit raise Error {
   let mut quiet = quiet
   let raw_paths : Array[String] = []
@@ -2544,7 +2550,7 @@ fn submodule_collect_shallow_commit_objects(
   db : @bitlib.ObjectDb,
   fs : &@bitcore.RepoFileSystem,
   commit_id : @bitcore.ObjectId,
-  depth : Int,
+  depth : Int32,
   seen_commits : Map[String, Bool],
   seen_objects : Map[String, Bool],
   out : Array[@bitcore.PackObject],
@@ -2647,9 +2653,9 @@ async fn fetch_submodule_local_repo_shallow(
   remote_name : String,
   remote_url : String,
   target_id : @bitcore.ObjectId,
-  depth : Int,
-  branch? : String? = None,
-  quiet? : Bool = false,
+  depth : Int32,
+  branch~ : String? = None,
+  quiet~ : Bool = false,
 ) -> Unit raise Error {
   guard @bitlib.detect_git_dir(fs, src_path) is Some((src_git_dir, _)) else {
     raise @bitcore.GitError::InvalidObject("Not a git repository: \{src_path}")
@@ -2738,9 +2744,9 @@ async fn fetch_submodule_objects(
   modules_dir : String,
   url : String,
   target_id : @bitcore.ObjectId,
-  branch? : String? = None,
-  depth? : Int? = None,
-  quiet? : Bool = false,
+  branch~ : String? = None,
+  depth~ : Int32? = None,
+  quiet~ : Bool = false,
 ) -> Unit raise Error {
   submodule_ensure_transport_allowed(fs, root, url)
   let rfs : &@bitcore.RepoFileSystem = fs
@@ -2855,7 +2861,7 @@ async fn submodule_run_post_checkout_hook(
   work_tree : String,
   git_dir : String,
   commit_id : @bitcore.ObjectId,
-) -> Int {
+) -> Int32 {
   let fs = OsFs::new()
   let hook_path = git_dir + "/hooks/post-checkout"
   if !fs.is_file(hook_path) {
@@ -3000,7 +3006,9 @@ async fn handle_submodule_deinit(
               sub.path,
             ) {
             @stdio.stderr.write(
-              @utf8.encode("error: '\{sub.path}' has local modifications (use --force)"),
+              @utf8.encode(
+                "error: '\{sub.path}' has local modifications (use --force)",
+              ),
             )
             @sys.exit(1)
             return
@@ -3558,12 +3566,12 @@ async fn handle_submodule_foreach(
       "toplevel": root,
     }
     let code = @process.run(
-      "sh",
-      ["-c", cmd],
-      extra_env=env,
-      inherit_env=true,
-      cwd=sub_path,
-    ).exit_code
+        "sh",
+        ["-c", cmd],
+        extra_env=env,
+        inherit_env=true,
+        cwd=sub_path,
+      ).exit_code
     if code != 0 {
       raise @bitcore.GitError::InvalidObject(
         "Stopping at '\{sub.path}'; script returned non-zero status.",

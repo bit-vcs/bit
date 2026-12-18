@@ -8,7 +8,7 @@ pub struct TestFs {
 
 ///|
 pub fn TestFs::new() -> TestFs {
-  let fs : TestFs = { files: Map([]), dirs: Map([]) }
+  let fs : TestFs = { files: Map([]), dirs: Map([]), }
   fs.dirs.set("/", true)
   fs
 }

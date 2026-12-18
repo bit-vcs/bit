@@ -95,7 +95,7 @@ pub fn init_module_sparse(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   subdir_path : String,
-  cone? : Bool = false,
+  cone~ : Bool = false,
 ) -> Unit raise SubdirError {
   let normalized_path = normalize_subdir_path(subdir_path)
   let module_name = path_to_module_name(normalized_path)

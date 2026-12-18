@@ -479,8 +479,8 @@ fn checkout_restore_paths_from_spec_mode(
   git_dir : String,
   spec : String,
   paths : Array[String],
-  update_worktree? : Bool = true,
-  update_index? : Bool = true,
+  update_worktree~ : Bool = true,
+  update_index~ : Bool = true,
 ) -> Unit raise Error {
   let target = resolve_checkout_target(rfs, git_dir, spec)
   let resolved = @bitrepo.rev_parse(rfs, git_dir, target)
@@ -599,7 +599,7 @@ async fn checkout_with_promisor_retry(
   fs : OsFs,
   root : String,
   spec : String,
-  detach? : Bool = false,
+  detach~ : Bool = false,
 ) -> @bitcore.ObjectId raise Error {
   let git_dir = resolve_git_dir(fs, root)
   let mut checkout_spec = spec
@@ -932,7 +932,7 @@ async fn checkout_restore_index_paths(
   fs : OsFs,
   root : String,
   paths : Array[String],
-  check_unmerged? : Bool = true,
+  check_unmerged~ : Bool = true,
 ) -> Unit raise Error {
   // git refuses (exit 1, nothing written) when a pathspec matches an
   // unmerged entry.
@@ -941,7 +941,9 @@ async fn checkout_restore_index_paths(
     if unmerged.length() > 0 {
       let hit : Array[String] = []
       for u, _ in unmerged {
-        if paths.iter().any(p => {
+        if paths
+          .iter()
+          .any(p => {
             let q = if p.has_suffix("/") {
               p.unsafe_substring(start=0, end=p.length() - 1)
             } else {

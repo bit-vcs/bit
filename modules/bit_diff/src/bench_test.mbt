@@ -9,8 +9,8 @@ let bench_diff_root : String = "/bench_diff"
 
 ///|
 fn setup_diff_repo(
-  file_count : Int,
-  changed_pct : Int,
+  file_count : Int32,
+  changed_pct : Int32,
 ) -> (@bit.TestFs, @bit.ObjectId, @bit.ObjectId) raise @bit.GitError {
   let fs = @bit.TestFs::new()
   ignore(@bitlib.init_repo(fs, bench_diff_root)) catch {

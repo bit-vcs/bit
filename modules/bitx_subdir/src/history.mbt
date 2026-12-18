@@ -11,7 +11,7 @@
 pub fn SubdirRepo::log(
   self : SubdirRepo,
   rfs : &@bit.RepoFileSystem,
-  max_count? : Int = 100,
+  max_count~ : Int32 = 100,
 ) -> Array[SubdirCommit] raise SubdirError {
   let start_commit = match self.current_commit {
     Some(id) => id
@@ -82,7 +82,7 @@ fn split_lines(text : String) -> Array[String] {
 
 ///|
 /// 文字列の先頭 n 文字をスキップ
-fn skip_prefix(s : String, n : Int) -> String {
+fn skip_prefix(s : String, n : Int32) -> String {
   let chars = s.to_array()
   if n >= chars.length() {
     return ""
@@ -138,7 +138,7 @@ fn filter_subdir_history(
   git_dir : String,
   start_commit : @bit.ObjectId,
   subdir_path : String,
-  max_count : Int,
+  max_count : Int32,
 ) -> Array[SubdirCommit] raise SubdirError {
   let db = @lib.ObjectDb::load(rfs, git_dir) catch {
     _ => raise IoError("failed to load object db")

@@ -13,7 +13,7 @@ fn cherry_pick_is_positional_arg(arg : String) -> Bool {
 /// -<n> <commit>` to mean "the last n commits (first-parent history) ending
 /// at <commit>". Returns None for anything else, including the bare `-`
 /// (handled separately as a positional arg).
-fn cherry_pick_parse_count_arg(arg : String) -> Int? {
+fn cherry_pick_parse_count_arg(arg : String) -> Int32? {
   if !arg.has_prefix("-") || arg.length() < 2 {
     return None
   }
@@ -38,7 +38,7 @@ fn cherry_pick_collect_last_n_commits(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
   target : @bitcore.ObjectId,
-  n : Int,
+  n : Int32,
 ) -> Array[@bitcore.ObjectId] raise Error {
   let db = @bitlib.ObjectDb::load(rfs, git_dir)
   let commits : Array[@bitcore.ObjectId] = []
@@ -113,7 +113,7 @@ async fn handle_cherry_pick(args : Array[String]) -> Unit raise Error {
   let mut signoff = false
   let mut add_cherry_pick_note = false
   let unsupported_args : Array[String] = []
-  let mut pick_count : Int? = None
+  let mut pick_count : Int32? = None
   // Parse arguments
   let mut commit_spec : String? = None
   for arg in args {
@@ -164,7 +164,9 @@ async fn handle_cherry_pick(args : Array[String]) -> Unit raise Error {
   let subdir_info = get_subdir_info(fs, git_dir)
   if unsupported_args.length() > 0 {
     for arg in unsupported_args {
-      @stdio.stderr.write(@utf8.encode("error: cherry-pick: unsupported option '\{arg}'\n"))
+      @stdio.stderr.write(
+        @utf8.encode("error: cherry-pick: unsupported option '\{arg}'\n"),
+      )
     }
     eprint_sparse_not_updated_warning()
     @sys.exit(1)
@@ -191,9 +193,7 @@ async fn handle_cherry_pick(args : Array[String]) -> Unit raise Error {
         ) {
         Some(id) => id
         None => {
-          print_line(
-            "Commit \{spec} does not change \{subdir_path}, skipping.",
-          )
+          print_line("Commit \{spec} does not change \{subdir_path}, skipping.")
           return
         }
       }
@@ -309,4 +309,3 @@ async fn handle_cherry_pick(args : Array[String]) -> Unit raise Error {
     }
   }
 }
-

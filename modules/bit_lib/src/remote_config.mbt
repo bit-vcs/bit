@@ -261,7 +261,7 @@ pub fn parse_remote_config(
           (Some("branch"), Some(name)) => {
             let bc = branches
               .get(name)
-              .unwrap_or({ name, remote: None, merges: [], rebase: None })
+              .unwrap_or({ name, remote: None, merges: [], rebase: None, })
             match key {
               "remote" => bc.remote = Some(value)
               "merge" => {
@@ -423,7 +423,7 @@ pub fn apply_config_overrides(
       Some((name, key)) => {
         let bc = branches
           .get(name)
-          .unwrap_or({ name, remote: None, merges: [], rebase: None })
+          .unwrap_or({ name, remote: None, merges: [], rebase: None, })
         match key {
           "remote" =>
             bc.remote = if value.length() == 0 { None } else { Some(value) }
@@ -591,7 +591,7 @@ pub fn parse_fetch_refspecs(specs : Array[String]) -> Array[FetchRefspec] {
       s = String::unsafe_substring(s, start=1, end=s.length())
     }
     let (src, dst) = parse_refspec_pair(s)
-    out.push({ negative, src, dst })
+    out.push({ negative, src, dst, })
   }
   out
 }
@@ -607,7 +607,7 @@ pub fn parse_push_refspecs(specs : Array[String]) -> Array[PushRefspec] {
       s = String::unsafe_substring(s, start=1, end=s.length())
     }
     let (src, dst) = parse_refspec_pair(s)
-    out.push({ force, src, dst })
+    out.push({ force, src, dst, })
   }
   out
 }

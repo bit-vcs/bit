@@ -88,7 +88,7 @@ let merge_wbtest_shim_lock : @async.Semaphore = @async.Semaphore(
 async fn merge_wbtest_collect_shim_git(
   cwd : String,
   args : Array[String],
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   merge_wbtest_shim_lock.acquire()
   defer merge_wbtest_shim_lock.release()
   let repo_root = wbtest_resolve_repo_root()
@@ -125,7 +125,11 @@ async fn merge_wbtest_collect_shim_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout_text = @utf8.decode(stdout) catch { _ => "" }
   let stderr_text = @utf8.decode(stderr) catch { _ => "" }
   (code, stdout_text, stderr_text)

@@ -67,7 +67,7 @@ pub fn Fs::rollback(self : Fs) -> Unit {
 pub fn Fs::list_snapshots(
   self : Fs,
   backing_fs : &@bit.RepoFileSystem,
-  max_count? : Int = 100,
+  max_count~ : Int32 = 100,
 ) -> Array[Snapshot] raise @bit.GitError {
   let result : Array[Snapshot] = []
   let mut current = self.base_commit

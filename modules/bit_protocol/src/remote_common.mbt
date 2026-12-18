@@ -64,7 +64,7 @@ pub fn PushRequest::new(
   refname : String,
   packfile : Bytes,
 ) -> PushRequest {
-  { old_id, new_id, refname, packfile }
+  { old_id, new_id, refname, packfile, }
 }
 
 ///|
@@ -93,9 +93,7 @@ pub fn build_receive_pack_body(req : PushRequest) -> Bytes {
 
 ///|
 /// Parse receive-pack response
-pub fn parse_receive_pack_response(
-  data : Bytes,
-) -> String raise @bit.GitError {
+pub fn parse_receive_pack_response(data : Bytes) -> String raise @bit.GitError {
   let decoded = pktline_decode(data)
   let mut unpack_ok = false
   let mut ref_ok = false
@@ -173,7 +171,7 @@ pub fn parse_receive_pack_response(
 
 ///|
 /// Parse side-band data
-pub fn parse_sideband(data : Bytes) -> (Int, Bytes) {
+pub fn parse_sideband(data : Bytes) -> (Int32, Bytes) {
   if data.length() == 0 {
     return (0, Bytes::from_array([]))
   }
@@ -287,7 +285,7 @@ pub fn extract_capabilities(data : Bytes) -> Array[String] {
 }
 
 ///|
-fn remote_substring_from(s : String, start : Int) -> String {
+fn remote_substring_from(s : String, start : Int32) -> String {
   let chars = s.to_array()
   if start >= chars.length() {
     return ""

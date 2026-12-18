@@ -14,7 +14,7 @@ async fn handle_tag(args : Array[String]) -> Unit raise Error {
   let mut ignore_case = false
   let mut create_reflog = false
   let mut edit_message = false
-  let mut annotation_lines : Int? = None
+  let mut annotation_lines : Int32? = None
   let delete_tags : Array[String] = []
   let mut message : String? = None
   let mut message_file : String? = None
@@ -660,7 +660,7 @@ fn tag_string_is_digits(value : String) -> Bool {
 }
 
 ///|
-fn tag_parse_annotation_lines(value : String) -> Int? {
+fn tag_parse_annotation_lines(value : String) -> Int32? {
   if value.length() == 0 {
     return None
   }
@@ -785,7 +785,7 @@ fn tag_resolve_column_mode(
 }
 
 ///|
-fn tag_term_columns() -> Int {
+fn tag_term_columns() -> Int32 {
   match @env.get_env_var("COLUMNS") {
     Some(raw) => {
       let parsed = @string.parse_int(raw) catch { _ => 80 }
@@ -801,12 +801,12 @@ fn tag_term_columns() -> Int {
 
 ///|
 fn tag_column_linear_index(
-  rows : Int,
-  cols : Int,
-  x : Int,
-  y : Int,
-  row_major? : Bool = true,
-) -> Int {
+  rows : Int32,
+  cols : Int32,
+  x : Int32,
+  y : Int32,
+  row_major~ : Bool = true,
+) -> Int32 {
   if row_major {
     y * cols + x
   } else {
@@ -816,11 +816,11 @@ fn tag_column_linear_index(
 
 ///|
 fn tag_column_widths(
-  lengths : Array[Int],
-  rows : Int,
-  cols : Int,
-  row_major? : Bool = true,
-) -> Array[Int] {
+  lengths : Array[Int32],
+  rows : Int32,
+  cols : Int32,
+  row_major~ : Bool = true,
+) -> Array[Int32] {
   let widths = Array::make(cols, 0)
   for x in 0..<cols {
     let mut width = 0
@@ -838,8 +838,8 @@ fn tag_column_widths(
 ///|
 fn tag_format_columns(
   items : Array[String],
-  term_columns : Int,
-  dense? : Bool = false,
+  term_columns : Int32,
+  dense~ : Bool = false,
 ) -> Array[String] {
   tag_format_columns_with_layout(items, term_columns, dense~, row_major=true)
 }
@@ -847,16 +847,16 @@ fn tag_format_columns(
 ///|
 fn tag_format_columns_with_layout(
   items : Array[String],
-  term_columns : Int,
-  dense? : Bool = false,
-  row_major? : Bool = true,
+  term_columns : Int32,
+  dense~ : Bool = false,
+  row_major~ : Bool = true,
 ) -> Array[String] {
   let lines : Array[String] = []
   if items.length() == 0 {
     return lines
   }
   let padding = 2
-  let lengths : Array[Int] = []
+  let lengths : Array[Int32] = []
   let mut max_width = 0
   for item in items {
     let width = item.length()
@@ -998,7 +998,7 @@ fn tag_apply_trailers_for_edit(
 fn tag_parse_contains_style_option(
   arg : String,
   next_arg : String?,
-) -> (String, String, Int)? {
+) -> (String, String, Int32)? {
   match arg {
     "--contains" | "--with" =>
       match next_arg {
@@ -1062,7 +1062,7 @@ async fn tag_print_with_annotation(
   fs : OsFs,
   git_dir : String,
   name : String,
-  lines : Int,
+  lines : Int32,
 ) -> Unit raise Error {
   if lines <= 0 {
     print_line(name)
@@ -1096,7 +1096,7 @@ fn tag_read_annotation_lines(
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,
   name : String,
-  max_lines : Int,
+  max_lines : Int32,
 ) -> Array[String] raise Error {
   let id = @bitlib.resolve_ref(fs, git_dir, "refs/tags/" + name)
   guard id is Some(tag_id) else { return [] }
@@ -1122,7 +1122,7 @@ fn tag_read_annotation_lines(
 }
 
 ///|
-fn tag_extract_message_lines(text : String, max_lines : Int) -> Array[String] {
+fn tag_extract_message_lines(text : String, max_lines : Int32) -> Array[String] {
   let split = match text.find("\n\n") {
     Some(idx) =>
       String::unsafe_substring(text, start=idx + 2, end=text.length())
@@ -1142,7 +1142,7 @@ fn tag_extract_message_lines(text : String, max_lines : Int) -> Array[String] {
 }
 
 ///|
-fn tag_default_compare(a : String, b : String, ignore_case : Bool) -> Int {
+fn tag_default_compare(a : String, b : String, ignore_case : Bool) -> Int32 {
   if ignore_case {
     tag_lexicographic_compare(a.to_lower(), b.to_lower())
   } else {
@@ -1151,7 +1151,7 @@ fn tag_default_compare(a : String, b : String, ignore_case : Bool) -> Int {
 }
 
 ///|
-fn tag_lexicographic_compare(a : String, b : String) -> Int {
+fn tag_lexicographic_compare(a : String, b : String) -> Int32 {
   let len = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<len {
     let ca = a[i].to_int()
@@ -1843,7 +1843,7 @@ fn tag_compare_ref_items(
   field : String,
   ignore_case : Bool,
   version_suffixes : Array[String],
-) -> Int {
+) -> Int32 {
   let normalized = tag_normalize_sort_field(field)
   match normalized {
     "refname" | "refname:short" | "version:refname" | "v:refname" =>
@@ -1905,8 +1905,8 @@ fn tag_sort_compare(
   b : String,
   field : String,
   ignore_case : Bool,
-  version_suffixes? : Array[String] = [],
-) -> Int {
+  version_suffixes~ : Array[String] = [],
+) -> Int32 {
   match field {
     "refname" | "refname:short" => tag_default_compare(a, b, ignore_case)
     _ if field.has_prefix("version:refname") || field == "v:refname" =>
@@ -1920,7 +1920,7 @@ fn tag_sort_compare(
 }
 
 ///|
-fn tag_version_compare(a : String, b : String) -> Int {
+fn tag_version_compare(a : String, b : String) -> Int32 {
   tag_version_compare_with_suffixes(a, b, [])
 }
 
@@ -1999,12 +1999,12 @@ fn tag_versionsort_suffixes(
 }
 
 ///|
-fn tag_version_is_digit(code : Int) -> Bool {
+fn tag_version_is_digit(code : Int32) -> Bool {
   code >= '0'.to_int() && code <= '9'.to_int()
 }
 
 ///|
-fn tag_version_char_kind(code : Int) -> Int {
+fn tag_version_char_kind(code : Int32) -> Int32 {
   if code == '0'.to_int() {
     2
   } else if tag_version_is_digit(code) {
@@ -2015,7 +2015,7 @@ fn tag_version_char_kind(code : Int) -> Int {
 }
 
 ///|
-fn tag_version_char_at(chars : Array[Char], idx : Int) -> Int {
+fn tag_version_char_at(chars : Array[Char], idx : Int32) -> Int32 {
   if idx < chars.length() {
     chars[idx].to_int()
   } else {
@@ -2027,7 +2027,7 @@ fn tag_version_char_at(chars : Array[Char], idx : Int) -> Int {
 fn tag_versionsort_starts_with_at(
   name : String,
   suffix : String,
-  start : Int,
+  start : Int32,
 ) -> Bool {
   if start < 0 || start + suffix.length() > name.length() {
     return false
@@ -2039,8 +2039,8 @@ fn tag_versionsort_starts_with_at(
 fn tag_versionsort_best_match(
   name : String,
   suffixes : Array[String],
-  off : Int,
-) -> Int? {
+  off : Int32,
+) -> Int32? {
   let mut conf_pos = -1
   let mut match_start = off
   let mut match_len = -1
@@ -2071,9 +2071,9 @@ fn tag_versionsort_best_match(
 fn tag_versionsort_swap_suffixes(
   s1 : String,
   s2 : String,
-  off : Int,
+  off : Int32,
   suffixes : Array[String],
-) -> Int? {
+) -> Int32? {
   let match1 = tag_versionsort_best_match(s1, suffixes, off)
   let match2 = tag_versionsort_best_match(s2, suffixes, off)
   match (match1, match2) {
@@ -2094,7 +2094,7 @@ fn tag_version_compare_with_suffixes(
   a : String,
   b : String,
   suffixes : Array[String],
-) -> Int {
+) -> Int32 {
   if a == b {
     return 0
   }

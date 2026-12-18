@@ -17,11 +17,20 @@ test "checkout: switch back to main" {
   let first = @bit_lib.commit(
     fs, fs, "/repo", "first\n", "Test <t@example.com>", 1700000000L,
   )
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   fs.write_string("/repo/a.txt", "two\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <t@example.com>", 1700000001L,
+    ),
   )
   let target = @bit_lib.checkout(fs, fs, "/repo", "main")
   assert_true(target == first)
@@ -109,7 +118,9 @@ test "checkout: restores gitlink worktree from modules dir" {
   )
   @bit_lib.add_paths(fs, fs, "/repo", [".gitmodules"])
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
-  entries.push(@bit_lib.IndexEntry::new("vendor/sub", submodule_commit, 0o160000, 0))
+  entries.push(
+    @bit_lib.IndexEntry::new("vendor/sub", submodule_commit, 0o160000, 0),
+  )
   @bit_lib.write_index_entries(fs, "/repo/.git", entries)
   let with_submodule = @bit_lib.commit(
     fs, fs, "/repo", "with-submodule\n", "Test <t@example.com>", 1700000302L,
@@ -132,7 +143,9 @@ test "checkout: restores gitlink worktree from modules dir" {
     fs.read_string("/repo/.git/modules/example/HEAD"),
     submodule_commit.to_hex() + "\n",
   )
-  let submodule_entries = @bit_lib.read_index_entries(fs, "/repo/.git/modules/example")
+  let submodule_entries = @bit_lib.read_index_entries(
+    fs, "/repo/.git/modules/example",
+  )
   assert_eq(submodule_entries.length(), 1)
   assert_eq(submodule_entries[0].path, "a")
 }

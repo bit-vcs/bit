@@ -52,8 +52,8 @@ fn config_preprocess_lines(raw_lines : Array[String]) -> Array[String] {
 /// Join continuation lines while keeping their original starting line number.
 pub fn config_preprocess_lines_with_line_numbers(
   raw_lines : Array[String],
-) -> Array[(String, Int)] {
-  let result : Array[(String, Int)] = []
+) -> Array[(String, Int32)] {
+  let result : Array[(String, Int32)] = []
   let mut i = 0
   while i < raw_lines.length() {
     let mut line = raw_lines[i]
@@ -329,7 +329,7 @@ pub fn parse_config_key(key : String) -> (String, String?, String)? {
 pub fn find_config_key_line_from_content(
   content : String,
   key : String,
-) -> Int? {
+) -> Int32? {
   let target = parse_config_key(key)
   guard target is Some((sec, sub, name)) else { return None }
   let sec_l = sec.to_lower()
@@ -851,9 +851,9 @@ fn config_regex_matches(text : String, pattern : String) -> Bool {
 ///|
 fn config_regex_match_here(
   tc : Array[Char],
-  ti : Int,
+  ti : Int32,
   pc : Array[Char],
-  pi : Int,
+  pi : Int32,
 ) -> Bool {
   if pi >= pc.length() {
     return true
@@ -898,11 +898,11 @@ fn config_regex_match_here(
 ///|
 fn config_regex_match_star(
   tc : Array[Char],
-  ti : Int,
+  ti : Int32,
   pc : Array[Char],
-  atom_pi : Int,
-  _atom_end : Int,
-  rest_pi : Int,
+  atom_pi : Int32,
+  _atom_end : Int32,
+  rest_pi : Int32,
 ) -> Bool {
   let mut max_ti = ti
   while max_ti < tc.length() &&
@@ -920,7 +920,7 @@ fn config_regex_match_star(
 }
 
 ///|
-fn config_regex_atom_end(pc : Array[Char], pi : Int) -> Int {
+fn config_regex_atom_end(pc : Array[Char], pi : Int32) -> Int32 {
   if pc[pi] == '\\' && pi + 1 < pc.length() {
     pi + 2
   } else if pc[pi] == '[' {
@@ -945,7 +945,11 @@ fn config_regex_atom_end(pc : Array[Char], pi : Int) -> Int {
 }
 
 ///|
-fn config_regex_atom_matches_char(pc : Array[Char], pi : Int, c : Char) -> Bool {
+fn config_regex_atom_matches_char(
+  pc : Array[Char],
+  pi : Int32,
+  c : Char,
+) -> Bool {
   if pc[pi] == '.' {
     true
   } else if pc[pi] == '\\' && pi + 1 < pc.length() {
@@ -960,7 +964,7 @@ fn config_regex_atom_matches_char(pc : Array[Char], pi : Int, c : Char) -> Bool 
 ///|
 fn config_regex_char_class_matches(
   pc : Array[Char],
-  pi : Int,
+  pi : Int32,
   c : Char,
 ) -> Bool {
   let mut i = pi + 1

@@ -10,7 +10,7 @@
 let bench_config_root : String = "/bench_config"
 
 ///|
-fn bench_setup_config_repo(num_remotes : Int) -> @bit.TestFs {
+fn bench_setup_config_repo(num_remotes : Int32) -> @bit.TestFs {
   let fs = @bit.TestFs::new()
   let git_dir = bench_config_root + "/.git"
   fs.mkdir_p(git_dir)
@@ -106,7 +106,9 @@ test "bench read_config_value_from_content 4 keys on 100-remote config" (
     let v2 = @bit_lib.read_config_value_from_content(
       content, "extensions", "compatobjectformat",
     )
-    let v3 = @bit_lib.read_config_value_from_content(content, "extensions", "refstorage")
+    let v3 = @bit_lib.read_config_value_from_content(
+      content, "extensions", "refstorage",
+    )
     let v4 = @bit_lib.read_config_value_from_content(
       content, "core", "repositoryformatversion",
     )

@@ -176,7 +176,7 @@ fn load_hub_merge_policy(
 }
 
 ///|
-fn parse_positive_list_limit(value : String) -> Int raise @bitcore.GitError {
+fn parse_positive_list_limit(value : String) -> Int32 raise @bitcore.GitError {
   let parsed = @string.parse_int(value) catch {
     _ => raise @bitcore.GitError::InvalidObject("Invalid limit: \{value}")
   }

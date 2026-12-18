@@ -7,10 +7,10 @@ extern "C" fn hub_libgit2_repo_path(path : Bytes) -> Bytes = "hub_libgit2_repo_p
 extern "C" fn hub_libgit2_head_name(path : Bytes) -> Bytes = "hub_libgit2_head_name"
 
 ///|
-extern "C" fn hub_libgit2_init() -> Int = "hub_libgit2_init"
+extern "C" fn hub_libgit2_init() -> Int32 = "hub_libgit2_init"
 
 ///|
-extern "C" fn hub_libgit2_is_loaded() -> Int = "hub_libgit2_is_loaded"
+extern "C" fn hub_libgit2_is_loaded() -> Int32 = "hub_libgit2_is_loaded"
 
 ///|
 fn hub_libgit2_decode_nonempty(bytes : Bytes) -> String? {

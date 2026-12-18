@@ -289,8 +289,8 @@ fn signing_payload_verify_time_arg(payload : Bytes) -> String? {
 ///|
 fn signing_bytes_starts_with(
   data : Bytes,
-  start : Int,
-  end_ : Int,
+  start : Int32,
+  end_ : Int32,
   prefix : String,
 ) -> Bool {
   let prefix_bytes = @utf8.encode(prefix)
@@ -308,8 +308,8 @@ fn signing_bytes_starts_with(
 ///|
 fn signing_bytes_equals(
   data : Bytes,
-  start : Int,
-  end_ : Int,
+  start : Int32,
+  end_ : Int32,
   text : String,
 ) -> Bool {
   let text_bytes = @utf8.encode(text)
@@ -320,8 +320,8 @@ fn signing_bytes_equals(
 }
 
 ///|
-fn signing_collect_line_ranges(data : Bytes) -> Array[(Int, Int, Bool)] {
-  let lines : Array[(Int, Int, Bool)] = []
+fn signing_collect_line_ranges(data : Bytes) -> Array[(Int32, Int32, Bool)] {
+  let lines : Array[(Int32, Int32, Bool)] = []
   if data.length() == 0 {
     return lines
   }
@@ -345,7 +345,7 @@ fn signing_collect_line_ranges(data : Bytes) -> Array[(Int, Int, Bool)] {
 fn signing_copy_line_range(
   data : Bytes,
   out : Array[Byte],
-  line : (Int, Int, Bool),
+  line : (Int32, Int32, Bool),
 ) -> Unit {
   for b in data[line.0:line.1] {
     out.push(b)
@@ -504,7 +504,7 @@ async fn signing_collect_output_text(
   root : String,
   program : String,
   args : Array[String],
-) -> (Int, String, String) raise @bitcore.GitError {
+) -> (Int32, String, String) raise @bitcore.GitError {
   let proc_result = @process.run(
     program,
     args,
@@ -518,7 +518,11 @@ async fn signing_collect_output_text(
         "failed to run signing program '\{program}': \{err}",
       )
   }
-  let (code, stdout_data, stderr_data) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout_data, stderr_data) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout = @utf8.decode(stdout_data) catch {
     _ => decode_bytes(stdout_data)
   }
@@ -534,7 +538,7 @@ async fn signing_collect_output_text_with_payload(
   program : String,
   args : Array[String],
   payload : Bytes,
-) -> (Int, String, String) raise @bitcore.GitError {
+) -> (Int32, String, String) raise @bitcore.GitError {
   let (stdin_input, stdin_writer) = @process.write_to_process() catch {
     err =>
       raise @bitcore.GitError::InvalidObject(
@@ -563,7 +567,11 @@ async fn signing_collect_output_text_with_payload(
         "failed to run signing program '\{program}': \{err}",
       )
   }
-  let (code, stdout_data, stderr_data) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout_data, stderr_data) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout = @utf8.decode(stdout_data) catch {
     _ => decode_bytes(stdout_data)
   }
@@ -978,7 +986,11 @@ async fn signing_run_stdout_signer(
         "failed to run signing program '\{program}': \{err}",
       )
   }
-  let (code, stdout_data, stderr_data) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout_data, stderr_data) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     let stderr = (@utf8.decode(stderr_data) catch { _ => "" }).trim().to_owned()
     if stderr.length() > 0 {
@@ -1040,7 +1052,11 @@ async fn signing_run_ssh_signer(
       )
     }
   }
-  let (code, _stdout_data, stderr_data) = (result.exit_code, result.stdout_binary(), result.stderr_binary())
+  let (code, _stdout_data, stderr_data) = (
+    result.exit_code,
+    result.stdout_binary(),
+    result.stderr_binary(),
+  )
   if code != 0 {
     let stderr = (@utf8.decode(stderr_data) catch { _ => "" }).trim().to_owned()
     signing_try_remove_file(fs, temp_path)

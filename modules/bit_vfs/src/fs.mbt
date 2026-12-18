@@ -7,7 +7,7 @@ pub fn Fs::from_commit(
   backing_fs : &@bit.RepoFileSystem,
   git_dir : String,
   commit_id : @bit.ObjectId,
-  config? : FsConfig = FsConfig::default(),
+  config~ : FsConfig = FsConfig::default(),
 ) -> Fs raise @bit.GitError {
   let db = if config.lazy_load {
     @lib.ObjectDb::load_lazy(backing_fs, git_dir)
@@ -42,7 +42,7 @@ pub fn Fs::from_commit(
 pub fn Fs::from_tree(
   git_dir : String,
   tree_id : @bit.ObjectId,
-  config? : FsConfig = FsConfig::default(),
+  config~ : FsConfig = FsConfig::default(),
 ) -> Fs {
   {
     git_dir,
@@ -65,7 +65,7 @@ pub fn Fs::from_branch(
   backing_fs : &@bit.RepoFileSystem,
   git_dir : String,
   branch : String,
-  config? : FsConfig = FsConfig::default(),
+  config~ : FsConfig = FsConfig::default(),
 ) -> Fs raise @bit.GitError {
   let commit_id = @lib.resolve_ref(backing_fs, git_dir, "refs/heads/" + branch)
   match commit_id {
@@ -82,7 +82,7 @@ pub fn Fs::from_branch(
 /// Uses config.lazy_load to determine loading strategy (default: lazy).
 pub fn Fs::empty(
   git_dir : String,
-  config? : FsConfig = FsConfig::default(),
+  config~ : FsConfig = FsConfig::default(),
 ) -> Fs {
   {
     git_dir,

@@ -15,7 +15,7 @@
 ///|
 /// Get current gossip state
 pub fn Kv::get_gossip_state(self : Kv, timestamp : Int64) -> GossipState {
-  { node_id: self.node_id, head: self.head, clock: self.clock, timestamp }
+  { node_id: self.node_id, head: self.head, clock: self.clock, timestamp, }
 }
 
 ///|
@@ -40,9 +40,9 @@ pub fn Kv::get_peers(self : Kv) -> Array[PeerInfo] {
 /// Select random peers for gossip (anti-entropy)
 pub fn Kv::select_gossip_peers(
   self : Kv,
-  count : Int,
+  count : Int32,
   seed : Int64,
-  timestamp? : Int64 = seed,
+  timestamp~ : Int64 = seed,
 ) -> Array[PeerInfo] {
   self.sync_engine.select_peers(count, seed, timestamp)
 }
@@ -75,7 +75,7 @@ pub fn Kv::record_peer_sync_result(
 /// The exchange callback sends one message to a peer and returns an optional response.
 pub fn Kv::sync_round(
   self : Kv,
-  count : Int,
+  count : Int32,
   seed : Int64,
   timestamp : Int64,
   exchange : (PeerInfo, GossipMessage) -> Result[GossipMessage?, String],
@@ -200,7 +200,7 @@ fn Kv::handle_want_objects(
   for id in ids {
     let obj = store.get(id) catch { _ => continue }
     guard obj is Some(o) else { continue }
-    objects.push({ id, obj_type: o.obj_type, data: o.data })
+    objects.push({ id, obj_type: o.obj_type, data: o.data, })
   }
   if objects.length() > 0 {
     objects |> HaveObjects |> Some
@@ -270,7 +270,7 @@ fn Kv::find_missing_objects(
       let id = @bit.ObjectId::from_hex(entry.0) catch { _ => continue }
       let obj = store.get(id) catch { _ => continue }
       guard obj is Some(o) else { continue }
-      result.push({ id, obj_type: o.obj_type, data: o.data })
+      result.push({ id, obj_type: o.obj_type, data: o.data, })
     }
   }
   result
@@ -313,7 +313,7 @@ fn collect_reachable_objects(
 ///|
 /// Apply pending objects from sync
 /// Returns number of objects applied
-pub fn Kv::apply_pending_objects(self : Kv) -> Int raise @bit.GitError {
+pub fn Kv::apply_pending_objects(self : Kv) -> Int32 raise @bit.GitError {
   let mut count = 0
   let store : &@lib.ObjectStore = self.store
   for entry in self.pending_objects {
@@ -333,6 +333,6 @@ pub fn Kv::has_pending_objects(self : Kv) -> Bool {
 
 ///|
 /// Get count of pending objects
-pub fn Kv::pending_object_count(self : Kv) -> Int {
+pub fn Kv::pending_object_count(self : Kv) -> Int32 {
   self.pending_objects.length()
 }

@@ -305,7 +305,11 @@ async fn handle_init(args : Array[String]) -> Unit raise Error {
         stdout=Collect,
         stderr=Collect,
       )
-      let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+      let (code, stdout, _) = (
+        proc_result.exit_code,
+        proc_result.stdout_binary(),
+        proc_result.stderr_binary(),
+      )
       if code == 0 {
         let target = (@utf8.decode(stdout) catch { _ => "" }).trim().to_owned()
         if target != "" {
@@ -317,8 +321,8 @@ async fn handle_init(args : Array[String]) -> Unit raise Error {
           if fs.is_dir(abs_target) {
             // Move the actual directory to the separate git dir
             let _ = @process.run("mv", [abs_target, sep_dir], inherit_env=true).exit_code catch {
-              _ => 1
-            }
+                _ => 1
+              }
           }
         }
       }
@@ -668,13 +672,13 @@ async fn handle_init(args : Array[String]) -> Unit raise Error {
         // Remove destination if it exists (library may have created partial dirs)
         if fs.is_dir(sep_dir) {
           let _ = @process.run("rm", ["-rf", sep_dir], inherit_env=true).exit_code catch {
-            _ => 1
-          }
+              _ => 1
+            }
         }
         // Move common dir to separate-git-dir
         let _ = @process.run("mv", [actual_git_dir, sep_dir], inherit_env=true).exit_code catch {
-          _ => 1
-        }
+            _ => 1
+          }
         // Create gitdir file at old common dir location (e.g., mainwt/.git)
         old_common_dir = Some(actual_git_dir)
         fs.write_string(actual_git_dir, "gitdir: " + sep_dir + "\n")
@@ -841,7 +845,7 @@ async fn apply_init_shared_permissions(
 }
 
 ///|
-fn init_shared_file_mode(shared_mode : String?) -> Int? {
+fn init_shared_file_mode(shared_mode : String?) -> Int32? {
   match shared_mode {
     Some(value) => {
       let normalized = value.to_lower()
@@ -868,7 +872,7 @@ fn init_shared_file_mode(shared_mode : String?) -> Int? {
 }
 
 ///|
-fn init_shared_dir_mode(file_mode : Int) -> Int {
+fn init_shared_dir_mode(file_mode : Int32) -> Int32 {
   let mut dir_mode = file_mode | 0o2000
   if (file_mode & 0o600) != 0 {
     dir_mode = dir_mode | 0o100
@@ -883,7 +887,7 @@ fn init_shared_dir_mode(file_mode : Int) -> Int {
 }
 
 ///|
-fn init_parse_octal_mode(raw : String) -> Int? {
+fn init_parse_octal_mode(raw : String) -> Int32? {
   if raw == "" {
     return None
   }
@@ -901,8 +905,8 @@ fn init_parse_octal_mode(raw : String) -> Int? {
 async fn init_apply_shared_permissions_recursive(
   fs : OsFs,
   path : String,
-  file_mode : Int,
-  dir_mode : Int,
+  file_mode : Int32,
+  dir_mode : Int32,
 ) -> Unit raise Error {
   if fs.is_dir(path) {
     @asyncfs.chmod(path[:], dir_mode)

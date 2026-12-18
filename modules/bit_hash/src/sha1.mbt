@@ -1,26 +1,26 @@
 ///| SHA-1 core implementation (hash package)
 
 ///|
-let sha1_h0 : Int = 0x67452301
+let sha1_h0 : Int32 = 0x67452301
 
 ///|
-let sha1_h1 : Int = 0xefcdab89
+let sha1_h1 : Int32 = 0xefcdab89
 
 ///|
-let sha1_h2 : Int = 0x98badcfe
+let sha1_h2 : Int32 = 0x98badcfe
 
 ///|
-let sha1_h3 : Int = 0x10325476
+let sha1_h3 : Int32 = 0x10325476
 
 ///|
-let sha1_h4 : Int = 0xc3d2e1f0
+let sha1_h4 : Int32 = 0xc3d2e1f0
 
 ///|
 pub struct Sha1State {
-  h : FixedArray[Int]
+  h : FixedArray[Int32]
   block : FixedArray[Byte]
-  w : FixedArray[Int]
-  mut block_len : Int
+  w : FixedArray[Int32]
+  mut block_len : Int32
   mut total_len : Int64
 }
 
@@ -55,8 +55,8 @@ pub fn Sha1State::update(self : Sha1State, data : Bytes) -> Unit {
 pub fn Sha1State::update_slice(
   self : Sha1State,
   data : Bytes,
-  offset : Int,
-  len : Int,
+  offset : Int32,
+  len : Int32,
 ) -> Unit {
   let mut pos = offset
   let end = offset + len
@@ -129,7 +129,7 @@ pub fn Sha1State::finish_raw(self : Sha1State) -> FixedArray[Byte] {
 }
 
 ///|
-pub fn sha1_prefix_raw(data : Bytes, len : Int) -> FixedArray[Byte] {
+pub fn sha1_prefix_raw(data : Bytes, len : Int32) -> FixedArray[Byte] {
   let msg_len = if len < 0 {
     0
   } else if len > data.length() {
@@ -143,7 +143,10 @@ pub fn sha1_prefix_raw(data : Bytes, len : Int) -> FixedArray[Byte] {
 }
 
 ///|
-pub fn sha1_array_prefix_raw(data : Array[Byte], len : Int) -> FixedArray[Byte] {
+pub fn sha1_array_prefix_raw(
+  data : Array[Byte],
+  len : Int32,
+) -> FixedArray[Byte] {
   let msg_len = if len < 0 {
     0
   } else if len > data.length() {

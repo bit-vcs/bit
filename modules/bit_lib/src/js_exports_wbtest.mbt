@@ -24,7 +24,7 @@ fn js_exports_expect_err_contains(
 }
 
 ///|
-fn js_exports_parse_loose_header(raw : Bytes) -> (String, Int) {
+fn js_exports_parse_loose_header(raw : Bytes) -> (String, Int32) {
   let type_buf = StringBuilder()
   let mut i = 0
   while i < raw.length() && raw[i] != b' ' {
@@ -103,7 +103,7 @@ async fn js_exports_verify_ssh_signature(
 
 ///|
 extern "js" fn js_exports_verify_git_commit_impl(
-  host_id : Int,
+  host_id : Int32,
   repo_root : String,
   commit_id : String,
   principal : String,
@@ -178,7 +178,7 @@ extern "js" fn js_exports_verify_git_commit_impl(
 
 ///|
 async fn js_exports_verify_git_commit(
-  host_id : Int,
+  host_id : Int32,
   repo_root : String,
   commit_id : String,
   principal : String,
@@ -201,7 +201,7 @@ extern "js" fn js_exports_register_clone_fixture_transport(
   adv_hex : String,
   lsrefs_hex : String,
   fetch_hex : String,
-) -> Int =
+) -> Int32 =
   #| (advHex, lsrefsHex, fetchHex) => {
   #|   const state = globalThis.__bitGitJsTransportState ??= { nextTransportId: 1, transports: new Map() };
   #|   const decodeHex = (hex) => {
@@ -242,7 +242,7 @@ extern "js" fn js_exports_register_clone_fixture_transport(
 
 ///|
 extern "js" fn js_exports_transport_calls(
-  transport_id : Int,
+  transport_id : Int32,
 ) -> FixedArray[String] =
   #| (transportId) => {
   #|   const state = globalThis.__bitGitJsTransportState ??= { nextTransportId: 1, transports: new Map() };
@@ -251,7 +251,7 @@ extern "js" fn js_exports_transport_calls(
   #| }
 
 ///|
-extern "js" fn js_exports_drop_transport(transport_id : Int) -> Unit =
+extern "js" fn js_exports_drop_transport(transport_id : Int32) -> Unit =
   #| (transportId) => {
   #|   const state = globalThis.__bitGitJsTransportState ??= { nextTransportId: 1, transports: new Map() };
   #|   state.transports.delete(transportId);

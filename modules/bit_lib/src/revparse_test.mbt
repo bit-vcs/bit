@@ -30,7 +30,9 @@ test "log: oneline" {
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "first\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "first\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   let lines = @bit_lib.log_head_oneline(fs, "/repo/.git", max_count=10)
   assert_true(lines.length() == 1)
@@ -91,12 +93,16 @@ test "rev-parse: HEAD^^ and HEAD~2 are equivalent" {
   fs.write_string("/repo/a.txt", "second\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <test@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <test@example.com>", 1700000001L,
+    ),
   )
   fs.write_string("/repo/a.txt", "third\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "third\n", "Test <test@example.com>", 1700000002L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "third\n", "Test <test@example.com>", 1700000002L,
+    ),
   )
   // HEAD^^ should be first commit
   let caret_caret = @bit_lib.rev_parse(fs, "/repo/.git", "HEAD^^")
@@ -172,7 +178,9 @@ test "rev-parse: HEAD~1 equals HEAD^" {
   fs.write_string("/repo/a.txt", "second\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <test@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <test@example.com>", 1700000001L,
+    ),
   )
   let caret = @bit_lib.rev_parse(fs, "/repo/.git", "HEAD^")
   let tilde_1 = @bit_lib.rev_parse(fs, "/repo/.git", "HEAD~1")
@@ -201,7 +209,9 @@ test "rev-parse: :/message finds commit from HEAD history" {
   fs.write_string("/repo/a.txt", "first\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   fs.write_string("/repo/a.txt", "second\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
@@ -230,7 +240,9 @@ test "rev-parse: :/message searches commits reachable from all refs" {
   fs.write_string("/repo/a.txt", "three\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "three\n", "Test <test@example.com>", 1700000002L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "three\n", "Test <test@example.com>", 1700000002L,
+    ),
   )
   let parsed = @bit_lib.rev_parse(fs, "/repo/.git", ":/two")
   assert_eq(parsed.unwrap().to_hex(), target.to_hex())
@@ -247,7 +259,9 @@ test "rev-parse: base^{/message} finds reachable commit" {
   fs.write_string("/repo/a.txt", "second\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "second\n", "Test <test@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "second\n", "Test <test@example.com>", 1700000001L,
+    ),
   )
   let parsed = @bit_lib.rev_parse(fs, "/repo/.git", "HEAD^{/first target}")
   assert_eq(parsed.unwrap().to_hex(), first.to_hex())
@@ -288,7 +302,9 @@ async test "status porcelain + diff" {
   let st2 = @bit_lib.status_porcelain(fs, "/repo")
   assert_true(st2.contains("A  a.txt"))
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "first\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "first\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   fs.write_string("/repo/a.txt", "changed\n")
   let diffs = @bit_lib.diff_worktree(fs, "/repo")

@@ -12,9 +12,7 @@ test "worktree_admin: resolve_git_dir keeps an absolute Windows gitdir" {
 test "worktree_admin: resolve_commondir keeps an absolute Windows commondir" {
   let fs = @bit.TestFs::new()
   fs.mkdir_p("C:/repo/.git/worktrees/linked")
-  fs.write_string(
-    "C:/repo/.git/worktrees/linked/commondir", "D:/shared/.git\n",
-  )
+  fs.write_string("C:/repo/.git/worktrees/linked/commondir", "D:/shared/.git\n")
   assert_eq(
     resolve_commondir(fs, "C:/repo/.git/worktrees/linked"),
     "D:/shared/.git",

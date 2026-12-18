@@ -21,7 +21,7 @@ pub fn Hub::add_note(
   body : String,
   author : String,
   timestamp : Int64,
-  ns? : String = "commits",
+  ns~ : String = "commits",
 ) -> Note raise @bit.GitError {
   ignore(self)
   let note = Note::new(commit_id, body, author, timestamp, ns~)
@@ -41,7 +41,7 @@ pub fn Hub::add_note_plain(
   clock : &@lib.Clock,
   commit_id : @bit.ObjectId,
   body : String,
-  ns? : String = "commits",
+  ns~ : String = "commits",
 ) -> Unit raise @bit.GitError {
   ignore(self)
   let body_bytes = @utf8.encode(body)
@@ -56,7 +56,7 @@ pub fn Hub::get_note(
   objects : &@lib.ObjectStore,
   refs : &@lib.RefStore,
   commit_id : @bit.ObjectId,
-  ns? : String = "commits",
+  ns~ : String = "commits",
 ) -> Note? raise @bit.GitError {
   ignore(self)
   let text = read_note_blob(objects, refs, commit_id, ns)
@@ -79,7 +79,7 @@ pub fn Hub::list_notes(
   self : Hub,
   objects : &@lib.ObjectStore,
   refs : &@lib.RefStore,
-  ns? : String = "commits",
+  ns~ : String = "commits",
 ) -> Array[Note] raise @bit.GitError {
   ignore(self)
   let result : Array[Note] = []
@@ -129,14 +129,14 @@ pub fn Hub::remove_note(
   refs : &@lib.RefStore,
   clock : &@lib.Clock,
   commit_id : @bit.ObjectId,
-  ns? : String = "commits",
+  ns~ : String = "commits",
 ) -> Unit raise @bit.GitError {
   ignore(self)
   remove_notes_tree_entry(objects, refs, commit_id, ns, clock)
 }
 
 ///|
-fn short_hex_note(hex : String, n : Int) -> String {
+fn short_hex_note(hex : String, n : Int32) -> String {
   if hex.length() <= n {
     hex
   } else {

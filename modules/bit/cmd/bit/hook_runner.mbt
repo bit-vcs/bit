@@ -22,10 +22,10 @@ fn read_hook_config(
   let mut parallel = false
   let config_path = git_dir + "/config"
   if !rfs.is_file(config_path) {
-    return { commands, parallel }
+    return { commands, parallel, }
   }
   let raw = rfs.read_file(config_path) catch {
-    _ => return { commands, parallel }
+    _ => return { commands, parallel, }
   }
   let content = decode_bytes(raw)
   let blocks = @bitlib.parse_config_blocks(content)
@@ -48,7 +48,7 @@ fn read_hook_config(
       }
     }
   }
-  { commands, parallel }
+  { commands, parallel, }
 }
 
 ///|
@@ -67,7 +67,7 @@ async fn run_hook_command_streaming(
   command : String,
   args : Array[String],
   cwd : String,
-) -> Int {
+) -> Int32 {
   @process.run(command, args, inherit_env=true, cwd~).exit_code catch {
     _ => 1
   }
@@ -82,7 +82,7 @@ async fn run_hook_command_buffered(
   command : String,
   args : Array[String],
   cwd : String,
-) -> (Int, Bytes) {
+) -> (Int32, Bytes) {
   let proc_result = @process.run(
     command,
     args,
@@ -125,8 +125,8 @@ async fn run_hook(
   git_dir : String,
   hook_name : String,
   cwd : String,
-  args? : Array[String] = [],
-) -> Int {
+  args~ : Array[String] = [],
+) -> Int32 {
   let cfg = read_hook_config(rfs, git_dir, hook_name)
   if cfg.commands.length() == 0 {
     let hooks_dir = resolve_hooks_dir(rfs, root, git_dir)
@@ -148,7 +148,7 @@ async fn run_hook(
   // Parallel: spawn every command in a task group with captured
   // output, then replay each child's bytes in declaration order so
   // the user still sees a deterministic stream.
-  let codes : Array[Int] = Array::make(cfg.commands.length(), 0)
+  let codes : Array[Int32] = Array::make(cfg.commands.length(), 0)
   let outputs : Array[Bytes] = Array::make(cfg.commands.length(), b"")
   @async.with_task_group(group => {
     for i, command in cfg.commands {

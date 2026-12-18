@@ -48,7 +48,7 @@ async fn handle_fast_import(args : Array[String]) -> Unit raise Error {
   let git_dir = resolve_git_dir(rfs, root)
   let db = @bitlib.ObjectDb::load(fs, git_dir)
   // State
-  let marks : Map[Int, @bitcore.ObjectId] = Map([])
+  let marks : Map[Int32, @bitcore.ObjectId] = Map([])
   let branch_heads : Map[String, @bitcore.ObjectId] = Map([])
   // Load import marks if specified
   if import_marks_file is Some(path) {
@@ -181,7 +181,7 @@ async fn handle_fast_import(args : Array[String]) -> Unit raise Error {
     let abs_path = if path.has_prefix("/") { path } else { root + "/" + path }
     let buf = StringBuilder()
     // Sort marks by number for deterministic output
-    let mark_keys : Array[Int] = []
+    let mark_keys : Array[Int32] = []
     for k, _ in marks {
       mark_keys.push(k)
     }
@@ -216,7 +216,7 @@ async fn handle_fast_import(args : Array[String]) -> Unit raise Error {
 ///|
 fn fast_import_load_marks(
   content : String,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
 ) -> Unit {
   let parsed = @fast_import.fast_import_parse_marks(content)
   for pair in parsed {
@@ -234,7 +234,7 @@ fn fast_import_load_marks(
 /// for binary data sections.
 struct FastImportParser {
   lines : Array[String] // pre-split lines
-  mut line_idx : Int
+  mut line_idx : Int32
 }
 
 ///|
@@ -243,7 +243,7 @@ fn FastImportParser::new(text : String) -> FastImportParser {
   for lv in text.split("\n") {
     lines.push(lv.to_owned())
   }
-  { lines, line_idx: 0 }
+  { lines, line_idx: 0, }
 }
 
 ///|
@@ -290,7 +290,7 @@ fn FastImportParser::read_data(self : FastImportParser) -> Bytes {
 /// Resolve a dataref: either `:N` (mark) or 40-char hex SHA
 fn fast_import_resolve_dataref(
   ref_str : String,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
 ) -> @bitcore.ObjectId {
   let (mark_num, hex) = @fast_import.fast_import_parse_dataref(ref_str)
   if mark_num > 0 {
@@ -308,7 +308,7 @@ fn fast_import_resolve_dataref(
 /// Resolve a committish: mark, hex, or ref name
 fn fast_import_resolve_committish(
   ref_str : String,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
   branch_heads : Map[String, @bitcore.ObjectId],
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,
@@ -357,7 +357,7 @@ fn fast_import_trim(s : String) -> String {
 /// Parse a blob command
 async fn fast_import_parse_blob(
   parser : FastImportParser,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
   fs : &@bitcore.FileSystem,
   git_dir : String,
 ) -> Unit {
@@ -399,7 +399,7 @@ fn fast_import_parse_ident(line : String) -> (String, Int64, String) {
 /// Parse a commit command
 async fn fast_import_parse_commit(
   parser : FastImportParser,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
   branch_heads : Map[String, @bitcore.ObjectId],
   fs : &@bitcore.FileSystem,
   rfs : &@bitcore.RepoFileSystem,
@@ -586,7 +586,7 @@ async fn fast_import_parse_commit(
 /// Parse inline data or resolve dataref for M command
 async fn fast_import_parse_filemodify(
   line : String,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
   fs : &@bitcore.FileSystem,
   git_dir : String,
   tree_state : Map[String, (String, @bitcore.ObjectId)],
@@ -775,7 +775,7 @@ async fn fast_import_build_tree(
 /// Parse a tag command
 async fn fast_import_parse_tag(
   parser : FastImportParser,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
   branch_heads : Map[String, @bitcore.ObjectId],
   fs : &@bitcore.FileSystem,
   rfs : &@bitcore.RepoFileSystem,
@@ -861,7 +861,7 @@ async fn fast_import_parse_tag(
 /// Parse a reset command
 async fn fast_import_parse_reset(
   parser : FastImportParser,
-  marks : Map[Int, @bitcore.ObjectId],
+  marks : Map[Int32, @bitcore.ObjectId],
   branch_heads : Map[String, @bitcore.ObjectId],
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,

@@ -5,7 +5,7 @@
 pub fn native_promisor_db(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  lazy_load? : Bool = true,
+  lazy_load~ : Bool = true,
 ) -> @bitlib.PromisorDb raise @bit.GitError {
   @bitlib.PromisorDb::new(
     fs,

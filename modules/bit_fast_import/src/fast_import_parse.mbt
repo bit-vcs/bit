@@ -3,7 +3,7 @@
 ///|
 pub(all) struct FastImportDataResult {
   content : Bytes
-  next_line : Int
+  next_line : Int32
 }
 
 ///|
@@ -12,14 +12,14 @@ pub(all) struct FastImportDataResult {
 /// Returns the parsed content bytes and the index of the next line to process.
 pub fn fast_import_parse_data(
   lines : Array[String],
-  start : Int,
+  start : Int32,
 ) -> FastImportDataResult {
   if start >= lines.length() {
-    return { content: Bytes::new(0), next_line: start }
+    return { content: Bytes::new(0), next_line: start, }
   }
   let line = lines[start]
   if !line.has_prefix("data ") {
-    return { content: Bytes::new(0), next_line: start + 1 }
+    return { content: Bytes::new(0), next_line: start + 1, }
   }
   let rest = String::unsafe_substring(line, start=5, end=line.length())
   if rest.has_prefix("<<") {
@@ -41,12 +41,12 @@ pub fn fast_import_parse_data(
       }
       idx += 1
     }
-    { content: fast_import_bytes_from_array(buf), next_line: idx }
+    { content: fast_import_bytes_from_array(buf), next_line: idx, }
   } else {
     // Exact byte count form
     let count = @string.parse_int(rest) catch { _ => 0 }
     if count == 0 {
-      return { content: Bytes::new(0), next_line: start + 1 }
+      return { content: Bytes::new(0), next_line: start + 1, }
     }
     let buf : Array[Byte] = []
     let mut remaining = count
@@ -84,13 +84,13 @@ pub fn fast_import_parse_data(
     if idx < lines.length() && lines[idx].length() == 0 {
       idx += 1
     }
-    { content: fast_import_bytes_from_array(buf), next_line: idx }
+    { content: fast_import_bytes_from_array(buf), next_line: idx, }
   }
 }
 
 ///|
 /// Count UTF-8 encoded byte length of a string.
-pub fn fast_import_parse_string_byte_count(s : String) -> Int {
+pub fn fast_import_parse_string_byte_count(s : String) -> Int32 {
   @utf8.encode(s).length()
 }
 
@@ -136,24 +136,25 @@ pub fn fast_import_parse_ident(line : String) -> FastImportIdent? {
       let ts_str = String::unsafe_substring(rest, start=0, end=sp)
       let tz = String::unsafe_substring(rest, start=sp + 1, end=rest.length())
       let ts = @string.parse_int64(ts_str) catch { _ => 0L }
-      Some({ ident, timestamp: ts, tz })
+      Some({ ident, timestamp: ts, tz, })
     }
     None => {
       let ts = @string.parse_int64(rest) catch { _ => 0L }
-      Some({ ident, timestamp: ts, tz: "+0000" })
+      Some({ ident, timestamp: ts, tz: "+0000", })
     }
   }
 }
 
 ///|
 /// File operation types parsed from fast-import M/D/deleteall/R/C lines.
+#derive(Eq, Debug)
 pub(all) enum FastImportFileOp {
   Modify(mode~ : String, dataref~ : String, path~ : String)
   Delete(path~ : String)
   DeleteAll
   Rename(old_path~ : String, new_path~ : String)
   Copy(old_path~ : String, new_path~ : String)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FastImportFileOp with Eq::{not_equal, equal}
@@ -284,7 +285,7 @@ pub fn fast_import_parse_file_op(line : String) -> FastImportFileOp? {
 ///|
 /// Resolve a dataref string: ":N" returns the mark number, hex returns hex.
 /// Returns (mark_number, hex_string) — one will be meaningful depending on format.
-pub fn fast_import_parse_dataref(ref_str : String) -> (Int, String) {
+pub fn fast_import_parse_dataref(ref_str : String) -> (Int32, String) {
   if ref_str.has_prefix(":") {
     let mark_str = String::unsafe_substring(
       ref_str,
@@ -300,8 +301,8 @@ pub fn fast_import_parse_dataref(ref_str : String) -> (Int, String) {
 
 ///|
 /// Parse a marks file content into an array of (mark_number, hex_oid) pairs.
-pub fn fast_import_parse_marks(content : String) -> Array[(Int, String)] {
-  let result : Array[(Int, String)] = []
+pub fn fast_import_parse_marks(content : String) -> Array[(Int32, String)] {
+  let result : Array[(Int32, String)] = []
   for line_view in content.split("\n") {
     let line = line_view.to_owned()
     if line.length() == 0 {

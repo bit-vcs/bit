@@ -29,7 +29,9 @@ async fn handle_clean(args : Array[String]) -> Unit raise Error {
   // git clean requires -f unless -n is specified
   if !force && !dry_run {
     @stdio.stderr.write(
-      @utf8.encode("fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean"),
+      @utf8.encode(
+        "fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean",
+      ),
     )
     @sys.exit(1)
   }
@@ -92,9 +94,7 @@ async fn handle_clean(args : Array[String]) -> Unit raise Error {
       let abs_dir = root + "/" + dir
       if fs.is_dir(abs_dir) {
         let rfs : &@bitcore.RepoFileSystem = fs
-        let entries = rfs.readdir(abs_dir) catch {
-          _ => continue
-        }
+        let entries = rfs.readdir(abs_dir) catch { _ => continue }
         if entries.length() == 0 {
           let wfs : &@bitcore.FileSystem = fs
           wfs.remove_dir(abs_dir) catch {

@@ -1,10 +1,11 @@
 ///| Hash algorithm enum for SHA-1 / SHA-256 dual support
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum HashAlgorithm {
   Sha1
   Sha256
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend HashAlgorithm with Eq::{not_equal, equal}
@@ -13,7 +14,7 @@ pub extend HashAlgorithm with Eq::{not_equal, equal}
 pub extend HashAlgorithm with Debug::{to_repr}
 
 ///|
-pub fn HashAlgorithm::hash_size(self : HashAlgorithm) -> Int {
+pub fn HashAlgorithm::hash_size(self : HashAlgorithm) -> Int32 {
   match self {
     Sha1 => 20
     Sha256 => 32
@@ -21,7 +22,7 @@ pub fn HashAlgorithm::hash_size(self : HashAlgorithm) -> Int {
 }
 
 ///|
-pub fn HashAlgorithm::hex_size(self : HashAlgorithm) -> Int {
+pub fn HashAlgorithm::hex_size(self : HashAlgorithm) -> Int32 {
   match self {
     Sha1 => 40
     Sha256 => 64

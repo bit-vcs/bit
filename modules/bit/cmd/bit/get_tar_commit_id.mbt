@@ -72,7 +72,7 @@ fn tar_extract_pax_comment(data : Bytes) -> String? {
 }
 
 ///|
-fn tar_parse_octal(data : Bytes, offset : Int, len : Int) -> Int {
+fn tar_parse_octal(data : Bytes, offset : Int32, len : Int32) -> Int32 {
   let mut result = 0
   for i in 0..<len {
     let b = data[offset + i]
@@ -87,7 +87,7 @@ fn tar_parse_octal(data : Bytes, offset : Int, len : Int) -> Int {
 }
 
 ///|
-fn tar_find_pax_comment(data : Bytes, start : Int, end : Int) -> String? {
+fn tar_find_pax_comment(data : Bytes, start : Int32, end : Int32) -> String? {
   // PAX data format: "<length> <key>=<value>\n" per entry
   // We look for "comment=<hex-oid>"
   // Extract substring manually

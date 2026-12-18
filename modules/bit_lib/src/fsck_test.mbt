@@ -162,12 +162,9 @@ test "fsck_connectivity_check treats a shallow boundary as grafted" {
   assert_true(plain.missing.contains(absent_parent_hex))
 
   // Declaring the boundary makes the same repository read as clean.
-  let grafted = @bit_lib.fsck_connectivity_check(
-    db,
-    fs,
-    [commit_id],
-    shallow=[commit_id],
-  )
+  let grafted = @bit_lib.fsck_connectivity_check(db, fs, [commit_id], shallow=[
+    commit_id,
+  ])
   assert_eq(grafted.errors, 0)
   assert_true(!grafted.missing.contains(absent_parent_hex))
   assert_true(grafted.reachable.contains(tree_id.to_hex()))

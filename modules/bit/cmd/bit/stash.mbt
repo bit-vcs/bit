@@ -58,8 +58,8 @@ async fn handle_stash(args : Array[String]) -> Unit raise Error {
         let mut reject_rest = false
         let selector = async fn(
           hunk : @bitlib.StashPatchHunk,
-          index : Int,
-          total : Int,
+          index : Int32,
+          total : Int32,
         ) -> Bool {
           if accept_rest {
             return true
@@ -199,7 +199,7 @@ async fn handle_stash(args : Array[String]) -> Unit raise Error {
 }
 
 ///|
-fn parse_stash_index(args : Array[String]) -> Int {
+fn parse_stash_index(args : Array[String]) -> Int32 {
   for arg in args {
     if arg.has_prefix("stash@{") && arg.has_suffix("}") {
       let num_str = String::unsafe_substring(arg, start=7, end=arg.length() - 1)
@@ -215,8 +215,8 @@ fn parse_stash_index(args : Array[String]) -> Int {
 ///|
 async fn stash_prompt_patch_hunk(
   hunk : @bitlib.StashPatchHunk,
-  index : Int,
-  total : Int,
+  index : Int32,
+  total : Int32,
 ) -> String {
   for line in hunk.display_lines {
     print_line(line)
@@ -279,7 +279,7 @@ async fn stash_read_patch_answer() -> String {
 fn stash_load_commit(
   fs : OsFs,
   git_dir : String,
-  index : Int,
+  index : Int32,
 ) -> (@bitcore.CommitInfo, @bitlib.ObjectDb) raise Error {
   let entries = @bitlib.stash_list(fs, git_dir)
   if index >= entries.length() {
@@ -424,7 +424,7 @@ fn stash_read_blob(
 }
 
 ///|
-fn stash_mode_str(mode : Int) -> String {
+fn stash_mode_str(mode : Int32) -> String {
   @bitlib.stash_mode_str(mode)
 }
 

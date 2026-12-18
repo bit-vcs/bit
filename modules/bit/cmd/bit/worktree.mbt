@@ -331,7 +331,7 @@ fn worktree_guess_remote_branch(
   for remote_name in @bitlib.list_remotes(fs, git_dir) {
     let refname = "refs/remotes/" + remote_name + "/" + branch
     if @bitlib.resolve_ref(fs, git_dir, refname) is Some(_) {
-      matches.push({ remote_name, refname })
+      matches.push({ remote_name, refname, })
     }
   }
   if matches.length() == 1 {

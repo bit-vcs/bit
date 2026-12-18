@@ -108,7 +108,7 @@ impl @bitlib.Clock for OsClock with fn now(self) {
 }
 
 ///|
-extern "C" fn hub_stdin_is_tty_native() -> Int = "hub_stdin_is_tty_native"
+extern "C" fn hub_stdin_is_tty_native() -> Int32 = "hub_stdin_is_tty_native"
 
 ///|
 struct HubOriginSyncPlan {
@@ -342,8 +342,8 @@ async fn print_hub_init_sync_prompt(
 ///|
 async fn ensure_hub_initialized(
   git_dir : String,
-  command_name? : String = "hub",
-  explicit? : Bool = false,
+  command_name~ : String = "hub",
+  explicit~ : Bool = false,
 ) -> Unit raise Error {
   let fs = OsFs::new()
   let had_metadata = hub_metadata_is_initialized(fs, git_dir)
@@ -422,9 +422,9 @@ fn resolve_hub_git_dir(root : String) -> String {
 fn make_hub_stores(
   git_dir : String,
 ) -> (&@bitlib.ObjectStore, &@bitlib.RefStore, &@bitlib.Clock) {
-  let objects : OsObjectStore = { git_dir, cached_db: None }
+  let objects : OsObjectStore = { git_dir, cached_db: None, }
   let refs : OsRefStore = { git_dir, }
-  let clock : OsClock = { time: get_commit_timestamp() }
+  let clock : OsClock = { time: get_commit_timestamp(), }
   (objects, refs, clock)
 }
 

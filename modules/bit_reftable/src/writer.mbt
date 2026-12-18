@@ -3,14 +3,14 @@
 
 ///|
 /// Write big-endian u16 to output.
-fn push_be_u16(out : Array[Byte], value : Int) -> Unit {
+fn push_be_u16(out : Array[Byte], value : Int32) -> Unit {
   out.push(((value >> 8) & 0xff).to_byte())
   out.push((value & 0xff).to_byte())
 }
 
 ///|
 /// Write big-endian u24 (3 bytes) to output.
-fn push_be_u24(out : Array[Byte], value : Int) -> Unit {
+fn push_be_u24(out : Array[Byte], value : Int32) -> Unit {
   out.push(((value >> 16) & 0xff).to_byte())
   out.push(((value >> 8) & 0xff).to_byte())
   out.push((value & 0xff).to_byte())
@@ -18,7 +18,7 @@ fn push_be_u24(out : Array[Byte], value : Int) -> Unit {
 
 ///|
 /// Write big-endian u32 to output.
-fn push_be_u32(out : Array[Byte], value : UInt) -> Unit {
+fn push_be_u32(out : Array[Byte], value : UInt32) -> Unit {
   out.push(((value >> 24) & 0xffU).reinterpret_as_int().to_byte())
   out.push(((value >> 16) & 0xffU).reinterpret_as_int().to_byte())
   out.push(((value >> 8) & 0xffU).reinterpret_as_int().to_byte())
@@ -53,7 +53,7 @@ fn encode_ref_record(
   }
   let suffix_len = rec.refname.length() - prefix_len
   // value_type for the lower 3 bits
-  let value_type : Int = match rec.value {
+  let value_type : Int32 = match rec.value {
     Deletion => 0
     Val1(_) => 1
     Val2(_, _) => 2
@@ -102,7 +102,7 @@ fn encode_ref_record(
 /// Write a reftable header to output.
 fn write_header(
   out : Array[Byte],
-  block_size : Int,
+  block_size : Int32,
   min_update_index : UInt64,
   max_update_index : UInt64,
 ) -> Unit {
@@ -124,7 +124,7 @@ fn write_header(
 /// Write a reftable footer to output.
 fn write_footer(
   out : Array[Byte],
-  block_size : Int,
+  block_size : Int32,
   min_update_index : UInt64,
   max_update_index : UInt64,
 ) -> Unit {
@@ -152,7 +152,7 @@ fn write_footer(
 /// Returns the file contents as Bytes.
 pub fn write_reftable(
   records : Array[RefRecord],
-  block_size : Int,
+  block_size : Int32,
   min_update_index : UInt64,
   max_update_index : UInt64,
 ) -> Bytes {
@@ -167,7 +167,7 @@ pub fn write_reftable(
   if records.length() > 0 {
     // Build ref blocks
     let mut block_records : Array[Byte] = []
-    let mut restart_offsets : Array[Int] = []
+    let mut restart_offsets : Array[Int32] = []
     let mut prev_key = ""
     let mut record_count = 0
     let block_header_size = 4
@@ -235,8 +235,8 @@ pub fn write_reftable(
 fn flush_ref_block(
   out : Array[Byte],
   records : Array[Byte],
-  restart_offsets : Array[Int],
-  block_size : Int,
+  restart_offsets : Array[Int32],
+  block_size : Int32,
 ) -> Unit {
   // Calculate total block content size
   let content_size = 4 + records.length() + restart_offsets.length() * 3 + 2

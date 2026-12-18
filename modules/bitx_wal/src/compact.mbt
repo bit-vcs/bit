@@ -91,7 +91,8 @@ pub async fn[S : @objstore.ObjectStore] Wal::compact(
     } else {
       @objstore.PutCondition::IfMatch(self.etag)
     }
-    match self.store.put(self.image_key(), encode_image(next_image), condition) {
+    match
+      self.store.put(self.image_key(), encode_image(next_image), condition) {
       Applied(new_etag) => {
         self.image = next_image
         self.etag = new_etag

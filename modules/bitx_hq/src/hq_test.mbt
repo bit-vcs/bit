@@ -53,7 +53,9 @@ test "RepoPath::parse: user/repo/path subdir" {
 
 ///|
 test "RepoPath::parse: github.com/user/repo/path subdir" {
-  let result = @bitx_hq.parse_repo_url("github.com/mizchi/monorepo/packages/core")
+  let result = @bitx_hq.parse_repo_url(
+    "github.com/mizchi/monorepo/packages/core",
+  )
   let _expected =
     #|Some({host: None, user: "mizchi", repo: "monorepo", subdir: Some("packages/core")})
   debug_inspect(
@@ -275,7 +277,11 @@ test "RepoPath::local_path: other host includes host" {
 ///|
 test "RepoPath::needs_sparse" {
   let repo1 = @bitx_hq.RepoPath::new("mizchi", "git")
-  let repo2 = @bitx_hq.RepoPath::new("mizchi", "monorepo", subdir=Some("packages/core"))
+  let repo2 = @bitx_hq.RepoPath::new(
+    "mizchi",
+    "monorepo",
+    subdir=Some("packages/core"),
+  )
   debug_inspect(repo1.needs_sparse(), content="false")
   debug_inspect(repo2.needs_sparse(), content="true")
 }
@@ -361,7 +367,9 @@ test "contract_home: with matching home" {
 test "build_clone_command: simple" {
   let repo = @bitx_hq.RepoPath::new("mizchi", "git")
   let options = @bitx_hq.HqGetOptions::default()
-  let cmd = @bitx_hq.build_clone_command(repo, "/home/user/bhq/mizchi/git", options)
+  let cmd = @bitx_hq.build_clone_command(
+    repo, "/home/user/bhq/mizchi/git", options,
+  )
   let _expected = "git clone https://github.com/mizchi/git.git /home/user/bhq/mizchi/git"
   debug_inspect(
     cmd,
@@ -375,7 +383,9 @@ test "build_clone_command: simple" {
 test "build_clone_command: shallow" {
   let repo = @bitx_hq.RepoPath::new("mizchi", "git")
   let options = @bitx_hq.HqGetOptions::new(shallow=true)
-  let cmd = @bitx_hq.build_clone_command(repo, "/home/user/bhq/mizchi/git", options)
+  let cmd = @bitx_hq.build_clone_command(
+    repo, "/home/user/bhq/mizchi/git", options,
+  )
   let _expected = "git clone --depth=1 https://github.com/mizchi/git.git /home/user/bhq/mizchi/git"
   debug_inspect(
     cmd,
@@ -389,7 +399,9 @@ test "build_clone_command: shallow" {
 test "build_clone_command: explicit depth" {
   let repo = @bitx_hq.RepoPath::new("mizchi", "git")
   let options = @bitx_hq.HqGetOptions::new(depth=3)
-  let cmd = @bitx_hq.build_clone_command(repo, "/home/user/bhq/mizchi/git", options)
+  let cmd = @bitx_hq.build_clone_command(
+    repo, "/home/user/bhq/mizchi/git", options,
+  )
   let _expected = "git clone --depth=3 https://github.com/mizchi/git.git /home/user/bhq/mizchi/git"
   debug_inspect(
     cmd,
@@ -401,9 +413,15 @@ test "build_clone_command: explicit depth" {
 
 ///|
 test "build_clone_command: sparse checkout" {
-  let repo = @bitx_hq.RepoPath::new("mizchi", "monorepo", subdir=Some("packages/core"))
+  let repo = @bitx_hq.RepoPath::new(
+    "mizchi",
+    "monorepo",
+    subdir=Some("packages/core"),
+  )
   let options = @bitx_hq.HqGetOptions::default()
-  let cmd = @bitx_hq.build_clone_command(repo, "/home/user/bhq/mizchi/monorepo", options)
+  let cmd = @bitx_hq.build_clone_command(
+    repo, "/home/user/bhq/mizchi/monorepo", options,
+  )
   let _expected = "git clone --no-checkout https://github.com/mizchi/monorepo.git /home/user/bhq/mizchi/monorepo && cd /home/user/bhq/mizchi/monorepo && git sparse-checkout init --cone && git sparse-checkout set /packages/core/"
   debug_inspect(
     cmd,
@@ -415,9 +433,15 @@ test "build_clone_command: sparse checkout" {
 
 ///|
 test "build_clone_command: sparse checkout with depth" {
-  let repo = @bitx_hq.RepoPath::new("mizchi", "monorepo", subdir=Some("packages/core"))
+  let repo = @bitx_hq.RepoPath::new(
+    "mizchi",
+    "monorepo",
+    subdir=Some("packages/core"),
+  )
   let options = @bitx_hq.HqGetOptions::new(depth=2)
-  let cmd = @bitx_hq.build_clone_command(repo, "/home/user/bhq/mizchi/monorepo", options)
+  let cmd = @bitx_hq.build_clone_command(
+    repo, "/home/user/bhq/mizchi/monorepo", options,
+  )
   let _expected = "git clone --no-checkout --depth=2 https://github.com/mizchi/monorepo.git /home/user/bhq/mizchi/monorepo && cd /home/user/bhq/mizchi/monorepo && git sparse-checkout init --cone && git sparse-checkout set /packages/core/"
   debug_inspect(
     cmd,
@@ -432,7 +456,7 @@ test "hq_get: clone new repository" {
   let repo = @bitx_hq.RepoPath::new("mizchi", "git")
   let config = @bitx_hq.HqConfig::new("/tmp/bhq")
   let options = @bitx_hq.HqGetOptions::default()
-  fn exec(_cmd : String) -> (Int, String, String) {
+  fn exec(_cmd : String) -> (Int32, String, String) {
     (0, "", "")
   }
 
@@ -450,7 +474,7 @@ test "hq_get: clone new repository with explicit depth" {
   let config = @bitx_hq.HqConfig::new("/tmp/bhq")
   let options = @bitx_hq.HqGetOptions::new(depth=2)
   let commands : Array[String] = []
-  fn exec(cmd : String) -> (Int, String, String) {
+  fn exec(cmd : String) -> (Int32, String, String) {
     commands.push(cmd)
     (0, "", "")
   }
@@ -473,7 +497,7 @@ test "hq_get: skip existing without update" {
   let repo = @bitx_hq.RepoPath::new("mizchi", "git")
   let config = @bitx_hq.HqConfig::new("/tmp/bhq")
   let options = @bitx_hq.HqGetOptions::default()
-  fn exec(_cmd : String) -> (Int, String, String) {
+  fn exec(_cmd : String) -> (Int32, String, String) {
     (0, "", "")
   }
 
@@ -491,7 +515,7 @@ test "hq_get: unshallow existing repository before update" {
   let config = @bitx_hq.HqConfig::new("/tmp/bhq")
   let options = @bitx_hq.HqGetOptions::new(update=true, unshallow=true)
   let commands : Array[String] = []
-  fn exec(cmd : String) -> (Int, String, String) {
+  fn exec(cmd : String) -> (Int32, String, String) {
     commands.push(cmd)
     (0, "", "")
   }
@@ -515,7 +539,7 @@ test "hq_get: update existing with -u" {
   let repo = @bitx_hq.RepoPath::new("mizchi", "git")
   let config = @bitx_hq.HqConfig::new("/tmp/bhq")
   let options = @bitx_hq.HqGetOptions::new(update=true)
-  fn exec(_cmd : String) -> (Int, String, String) {
+  fn exec(_cmd : String) -> (Int32, String, String) {
     (0, "", "")
   }
 

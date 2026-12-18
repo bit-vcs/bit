@@ -15,7 +15,7 @@ enum CatFileObjectFilter {
 ///|
 struct CatFileBatchAllObjectDiskRecord {
   id : @bitcore.ObjectId
-  disk_size : Int
+  disk_size : Int32
 }
 
 ///|
@@ -1228,7 +1228,7 @@ fn cat_file_collect_batch_all_object_disk_records(
     for hex, path in db.loose_paths {
       let id = @bitcore.ObjectId::from_hex(hex) catch { _ => continue }
       let size = fs.read_file(path).length() catch { _ => continue }
-      out.push(CatFileBatchAllObjectDiskRecord::{ id, disk_size: size })
+      out.push(CatFileBatchAllObjectDiskRecord::{ id, disk_size: size, })
     }
     for pack in db.packs {
       cat_file_append_pack_disk_records(fs, pack, out)
@@ -1269,7 +1269,7 @@ fn cat_file_append_pack_disk_records(
     )
     guard size is Some(entry_size) else { continue }
     let id = pack.id_at(i)
-    out.push(CatFileBatchAllObjectDiskRecord::{ id, disk_size: entry_size })
+    out.push(CatFileBatchAllObjectDiskRecord::{ id, disk_size: entry_size, })
   }
 }
 
@@ -1278,7 +1278,7 @@ fn cat_file_compute_pack_entry_disk_size(
   offsets : Array[Int64],
   offset : Int64,
   pack_end : Int64,
-) -> Int? {
+) -> Int32? {
   let mut next_offset : Int64? = None
   for candidate in offsets {
     if candidate > offset {
@@ -1367,8 +1367,8 @@ fn cat_file_format_batch_check_line(
   rest : String,
   object_mode : String?,
   object_name_override : String?,
-  object_size_override : Int?,
-  object_size_disk_override : Int?,
+  object_size_override : Int32?,
+  object_size_disk_override : Int32?,
   delta_base_hex : String?,
 ) -> String {
   let mut out = match format {
@@ -1582,7 +1582,7 @@ fn cat_file_resolve_delta_base_hex(
   fs : OsFs,
   git_dir : String,
   id : @bitcore.ObjectId,
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> String? {
   for db in dbs {
     let base = db.find_delta_base(fs, id) catch { _ => None }
@@ -1605,7 +1605,7 @@ fn cat_file_resolve_object_disk_size(
   dbs : Array[@bitlib.ObjectDb],
   fs : OsFs,
   id : @bitcore.ObjectId,
-) -> Int? {
+) -> Int32? {
   for db in dbs {
     let disk_size = db.find_object_disk_size(fs, id) catch { _ => None }
     if disk_size is Some(size) {
@@ -1627,7 +1627,7 @@ fn cat_file_follow_symlink_status_record(
 }
 
 ///|
-fn cat_file_zero_oid(length : Int) -> String {
+fn cat_file_zero_oid(length : Int32) -> String {
   let mut out = ""
   let mut i = 0
   while i < length {
@@ -2003,7 +2003,7 @@ fn cat_file_convert_object_data_for_display(
   fs : OsFs,
   git_dir : String,
   obj : @bitcore.PackObject,
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> Bytes {
   let storage_oid_len = @bitlib.repo_hash_algorithm(fs, git_dir).hash_size() * 2
   if target_oid_len == storage_oid_len {
@@ -2040,7 +2040,7 @@ fn cat_file_convert_tree_data_for_display(
   fs : OsFs,
   git_dir : String,
   data : Bytes,
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> Bytes {
   let entries = @bitcore.parse_tree(data) catch { _ => return data }
   let out : Array[Byte] = []
@@ -2075,7 +2075,7 @@ fn cat_file_rewrite_text_object_ids_for_display(
   fs : OsFs,
   git_dir : String,
   data : Bytes,
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> Bytes {
   let out : Array[Byte] = []
   let mut line : Array[Byte] = []
@@ -2119,7 +2119,7 @@ fn cat_file_rewrite_header_oid_line_bytes(
   fs : OsFs,
   git_dir : String,
   line : Array[Byte],
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> Array[Byte] {
   let line_str = decode_bytes(
     Bytes::from_array(FixedArray::makei(line.length(), fn(i) { line[i] })),
@@ -2142,7 +2142,7 @@ fn cat_file_rewrite_header_oid_line(
   fs : OsFs,
   git_dir : String,
   line : String,
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> String? {
   let prefixes = ["tree ", "parent ", "object "]
   for prefix in prefixes {
@@ -2181,7 +2181,7 @@ fn cat_file_map_oid_hex_to_length(
   fs : OsFs,
   git_dir : String,
   oid_hex : String,
-  target_oid_len : Int,
+  target_oid_len : Int32,
 ) -> String {
   if target_oid_len <= 0 || oid_hex.length() == target_oid_len {
     return oid_hex
@@ -2193,7 +2193,7 @@ fn cat_file_map_oid_hex_to_length(
 }
 
 ///|
-fn cat_file_hex_nibble(c : Char) -> Int? {
+fn cat_file_hex_nibble(c : Char) -> Int32? {
   if c >= '0' && c <= '9' {
     return Some(c.to_int() - '0'.to_int())
   }
@@ -2279,7 +2279,7 @@ fn cat_file_normalize_spec_path(path : String) -> String {
 }
 
 ///|
-fn cat_file_find_path_separator_index(spec : String) -> Int? {
+fn cat_file_find_path_separator_index(spec : String) -> Int32? {
   let chars = spec.to_array()
   // :N:path (index stage entry, e.g. :2:b) — not a rev:path split
   if chars.length() >= 3 &&
@@ -2308,7 +2308,7 @@ fn cat_file_find_path_separator_index(spec : String) -> Int? {
 }
 
 ///|
-fn cat_file_mode_to_text(mode : Int) -> String {
+fn cat_file_mode_to_text(mode : Int32) -> String {
   if mode == 40960 {
     "120000"
   } else {
@@ -2343,7 +2343,7 @@ fn cat_file_find_index_entry(
 
 ///|
 /// Parse :N:path or :path index spec. Returns (stage, path).
-fn cat_file_parse_index_spec(spec : String) -> (Int, String) {
+fn cat_file_parse_index_spec(spec : String) -> (Int32, String) {
   // spec starts with ":" and length > 1 (caller guarantees)
   let rest = String::unsafe_substring(spec, start=1, end=spec.length())
   if rest.length() >= 2 && rest[0] >= '0' && rest[0] <= '3' && rest[1] == ':' {
@@ -2361,7 +2361,7 @@ fn cat_file_find_index_entry_with_stage(
   fs : OsFs,
   git_dir : String,
   path : String,
-  stage : Int,
+  stage : Int32,
 ) -> @bitlib.IndexEntry? {
   let normalized = cat_file_normalize_spec_path(path)
   if stage == 0 {
@@ -2434,8 +2434,8 @@ fn cat_file_split_repo_path_parts(path : String) -> Array[String] {
 ///|
 fn cat_file_copy_path_parts(
   parts : Array[String],
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Array[String] {
   let out : Array[String] = []
   let mut i = start
@@ -2521,7 +2521,7 @@ fn cat_file_expand_symlink_follow_path(
 ///|
 fn cat_file_render_outside_path(
   parts : Array[String],
-  start : Int,
+  start : Int32,
   keep_trailing_slash : Bool,
 ) -> String {
   let outside : Array[String] = []
@@ -2876,7 +2876,7 @@ fn cat_file_read_path_attrs(
       }
     }
   }
-  { eol_crlf, diff_driver }
+  { eol_crlf, diff_driver, }
 }
 
 ///|

@@ -3,7 +3,12 @@ test "roundtrip compress/decompress" {
   let data = Bytes::from_array(
     FixedArray::makei(10000, i => (i % 251 * 7 % 256).to_byte()),
   )
-  for c in [zlib_compress(data), zlib_compress_fast(data), zlib_compress_stored(data)] {
+  for
+    c in [
+      zlib_compress(data),
+      zlib_compress_fast(data),
+      zlib_compress_stored(data),
+    ] {
     assert_eq(zlib_decompress(c), data)
   }
   assert_true(zlib_compress_stored(data).length() >= data.length() + 6)
@@ -35,7 +40,9 @@ test "decompress_at rejects bad input" {
     FixedArray::from_array([..c[:c.length() - 1], c[c.length() - 1] ^ 1]),
   )
   assert_true(fails(() => ignore(zlib_decompress_at(corrupt, 0))))
-  assert_true(fails(() => ignore(zlib_decompress(zlib_compress(b"x"), max_size=0))))
+  assert_true(
+    fails(() => ignore(zlib_decompress(zlib_compress(b"x"), max_size=0))),
+  )
   assert_true(fails(() => ignore(zlib_decompress_at(b"\x00\x00", 0))))
 }
 
@@ -83,7 +90,13 @@ test "decompress_at walks many small streams back to back" {
       FixedArray::makei(i % 37 + 1, j => ((i + j) % 256).to_byte()),
     )
     parts.push(part)
-    buf.write_bytes(if i % 2 == 0 { zlib_compress(part) } else { zlib_compress_stored(part) })
+    buf.write_bytes(
+      if i % 2 == 0 {
+        zlib_compress(part)
+      } else {
+        zlib_compress_stored(part)
+      },
+    )
   }
   let joined = buf.to_bytes()
   let mut pos = 0
@@ -97,7 +110,9 @@ test "decompress_at walks many small streams back to back" {
 
 ///|
 test "max_size allows exactly the limit and rejects one byte more" {
-  let data = Bytes::from_array(FixedArray::makei(100000, i => (i % 7).to_byte()))
+  let data = Bytes::from_array(
+    FixedArray::makei(100000, i => (i % 7).to_byte()),
+  )
   let c = zlib_compress(data)
   assert_eq(zlib_decompress(c, max_size=100000), data)
   let err = try zlib_decompress(c, max_size=99999) catch {
@@ -110,7 +125,9 @@ test "max_size allows exactly the limit and rejects one byte more" {
 
 ///|
 test "truncated body reports Truncated" {
-  let data = Bytes::from_array(FixedArray::makei(5000, i => (i * 31 % 256).to_byte()))
+  let data = Bytes::from_array(
+    FixedArray::makei(5000, i => (i * 31 % 256).to_byte()),
+  )
   let c = zlib_compress(data)
   for cut in [1, 2, c.length() / 2, c.length() - 4, c.length() - 1] {
     let err = try zlib_decompress_at(c[:cut].to_owned(), 0) catch {

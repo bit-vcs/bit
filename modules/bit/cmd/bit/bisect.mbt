@@ -5,7 +5,7 @@ enum BisectNextResult {
   /// Found the first bad commit (hex of bad commit)
   Found(String)
   /// Checked out next candidate (hex, message, remaining count, steps)
-  Next(String, String, Int, Int)
+  Next(String, String, Int32, Int32)
   /// Waiting for more marks (status message)
   Waiting(String)
 }
@@ -127,7 +127,7 @@ async fn bisect_mark(
   git_dir : String,
   args : Array[String],
   mark_type : String,
-  auto_next? : Bool = true,
+  auto_next~ : Bool = true,
 ) -> Unit raise Error {
   let bisect_start_path = git_dir + "/BISECT_START"
   let bisect_log_path = git_dir + "/BISECT_LOG"
@@ -289,7 +289,7 @@ async fn bisect_run(
   root : String,
   git_dir : String,
   args : Array[String],
-  run_command~ : async (String, String) -> Int raise Error,
+  run_command~ : async (String, String) -> Int32 raise Error,
 ) -> Unit raise Error {
   if args.length() == 0 {
     raise @bitcore.GitError::InvalidObject(
@@ -384,8 +384,8 @@ async fn bisect_verify_good(
   root : String,
   git_dir : String,
   command : String,
-  run_command~ : async (String, String) -> Int raise Error,
-) -> Int raise Error {
+  run_command~ : async (String, String) -> Int32 raise Error,
+) -> Int32 raise Error {
   let bisect_refs_dir = git_dir + "/refs/bisect"
   // Find a good commit
   let bisect_entries = (rfs : &@bitcore.RepoFileSystem).readdir(bisect_refs_dir) catch {
@@ -424,7 +424,7 @@ async fn bisect_verify_good(
 async fn bisect_run_shell_command(
   cwd : String,
   command : String,
-) -> Int raise Error {
+) -> Int32 raise Error {
   @process.run(
     "sh",
     ["-c", command],

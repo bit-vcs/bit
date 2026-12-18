@@ -2,8 +2,8 @@
 
 ///|
 pub struct FsConfig {
-  max_cache_bytes : Int
-  max_cache_entries : Int
+  max_cache_bytes : Int32
+  max_cache_entries : Int32
   lazy_load : Bool // If true, defer object/pack loading until first access
   enable_promisor : Bool // If true, enable on-demand fetch from promisor remote
 }
@@ -64,7 +64,7 @@ pub(all) struct WorkingLayer {
 
 ///|
 pub fn WorkingLayer::new() -> WorkingLayer {
-  { files: Map([]), deleted: Map([]), dirs: Map([]), dirty: false }
+  { files: Map([]), deleted: Map([]), dirs: Map([]), dirty: false, }
 }
 
 ///|
@@ -95,7 +95,7 @@ pub(all) struct ObjectCache {
 }
 
 ///|
-pub fn ObjectCache::new(max_bytes : Int) -> ObjectCache {
+pub fn ObjectCache::new(max_bytes : Int32) -> ObjectCache {
   {
     blob_cache: LruCache::new(max_bytes, fn(b : Bytes) { b.length() }),
     trees: Map([]),
@@ -120,5 +120,5 @@ pub fn Snapshot::new(
   author : String,
   timestamp : Int64,
 ) -> Snapshot {
-  { commit_id, tree_id, message, author, timestamp }
+  { commit_id, tree_id, message, author, timestamp, }
 }

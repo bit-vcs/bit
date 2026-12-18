@@ -42,10 +42,10 @@ pub fn verify_detached_armored(
       }
     }
     if ok {
-      return { verified: true, error: None }
+      return { verified: true, error: None, }
     }
   }
-  { verified: false, error: last_error }
+  { verified: false, error: last_error, }
 }
 
 ///|
@@ -62,7 +62,10 @@ pub fn verify_ssh_detached(
 ) -> VerifyResult {
   let signers = @ssh.parse_allowed_signers(allowed_signers_text) catch {
     _ =>
-      return { verified: false, error: Some("failed to parse allowed signers") }
+      return {
+        verified: false,
+        error: Some("failed to parse allowed signers"),
+      }
   }
   let mut last_error : String? = None
   for signer in signers {
@@ -80,11 +83,11 @@ pub fn verify_ssh_detached(
         }
       }
       if ok {
-        return { verified: true, error: None }
+        return { verified: true, error: None, }
       }
     }
   }
-  { verified: false, error: last_error }
+  { verified: false, error: last_error, }
 }
 
 ///|

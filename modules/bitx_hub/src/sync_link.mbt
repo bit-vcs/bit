@@ -7,7 +7,7 @@ pub struct SyncLink {
   local_kind : String // "issue" or "pr"
   provider : String // "github"
   repo : String // "owner/repo"
-  remote_number : Int
+  remote_number : Int32
   remote_node_id : String
   last_pull_at : Int64
   last_push_at : Int64
@@ -20,11 +20,11 @@ pub fn SyncLink::new(
   local_kind : String,
   provider : String,
   repo : String,
-  remote_number? : Int = 0,
-  remote_node_id? : String = "",
-  last_pull_at? : Int64 = 0L,
-  last_push_at? : Int64 = 0L,
-  remote_updated_at? : Int64 = 0L,
+  remote_number~ : Int32 = 0,
+  remote_node_id~ : String = "",
+  last_pull_at~ : Int64 = 0L,
+  last_push_at~ : Int64 = 0L,
+  remote_updated_at~ : Int64 = 0L,
 ) -> SyncLink {
   {
     local_id,
@@ -60,7 +60,7 @@ pub fn SyncLink::repo(self : SyncLink) -> String {
 }
 
 ///|
-pub fn SyncLink::remote_number(self : SyncLink) -> Int {
+pub fn SyncLink::remote_number(self : SyncLink) -> Int32 {
   self.remote_number
 }
 

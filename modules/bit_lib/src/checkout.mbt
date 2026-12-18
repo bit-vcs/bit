@@ -7,7 +7,7 @@ pub fn restore_paths(
   rfs : &@bit.RepoFileSystem,
   root : String,
   paths : Array[String],
-  restored? : Map[String, TreeFileEntry] = Map([]),
+  restored~ : Map[String, TreeFileEntry] = Map([]),
 ) -> Unit raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -32,8 +32,11 @@ pub fn restore_paths(
       skip.remove(path)
     }
   }
-  if cleared.length() > 0 && read_unmerged_paths(rfs, actual_git_dir).length() == 0 {
-    write_index_entries_with_skip_worktree(fs, actual_git_dir, index_entries, skip)
+  if cleared.length() > 0 &&
+    read_unmerged_paths(rfs, actual_git_dir).length() == 0 {
+    write_index_entries_with_skip_worktree(
+      fs, actual_git_dir, index_entries, skip,
+    )
   }
   let autocrlf = read_autocrlf_setting(rfs, actual_git_dir)
   let core_eol = read_core_eol_setting(rfs, actual_git_dir)
@@ -48,9 +51,11 @@ pub fn restore_paths(
     for e in index_entries {
       // Skip-worktree (sparse) entries do not match a pathspec, as in git.
       if !skip.contains(e.path) &&
-        (safe_path == "" ||
-        e.path == safe_path ||
-        e.path.has_prefix(safe_path + "/")) {
+        (
+          safe_path == "" ||
+          e.path == safe_path ||
+          e.path.has_prefix(safe_path + "/")
+        ) {
         matched = true
         if !seen.contains(e.path) {
           seen[e.path] = true
@@ -107,7 +112,7 @@ pub fn restore_paths(
     if entry.mode == 0o120000 {
       tree_ops_apply_entry_mode(fs, abs_path, entry.mode, o.data)
     }
-    restored[entry.path] = { id: entry.id, mode: entry.mode }
+    restored[entry.path] = { id: entry.id, mode: entry.mode, }
   }
 }
 
@@ -125,10 +130,10 @@ pub fn checkout(
   rfs : &@bit.RepoFileSystem,
   root : String,
   spec : String,
-  detach? : Bool = false,
-  update_worktree? : Bool = true,
-  update_index? : Bool = true,
-  keep_local_changes? : Bool = false,
+  detach~ : Bool = false,
+  update_worktree~ : Bool = true,
+  update_index~ : Bool = true,
+  keep_local_changes~ : Bool = false,
   updated_paths? : Array[String],
 ) -> @bit.ObjectId raise @bit.GitError {
   let git_dir = join_path(root, ".git")
@@ -307,17 +312,17 @@ fn checkout_worktree_entry(
       match info.kind {
         @bitio.WorktreeKindMeta::Symlink =>
           @bitio.read_symlink_target_path(abs).map(fn(t) {
-            { id: @bit.hash_blob(@utf8.encode(t)), mode: 0o120000 }
+            { id: @bit.hash_blob(@utf8.encode(t)), mode: 0o120000, }
           })
         @bitio.WorktreeKindMeta::Regular => {
           let data = rfs.read_file(abs) catch { _ => return None }
-          Some({ id: @bit.hash_blob(data), mode: info.mode })
+          Some({ id: @bit.hash_blob(data), mode: info.mode, })
         }
       }
     None =>
       if rfs.is_file(abs) {
         let data = rfs.read_file(abs) catch { _ => return None }
-        Some({ id: @bit.hash_blob(data), mode: 0o100644 })
+        Some({ id: @bit.hash_blob(data), mode: 0o100644, })
       } else {
         None
       }
@@ -378,7 +383,9 @@ fn checkout_two_way(
   for path, _ in paths {
     let o = old_files.get(path)
     let n = new_files.get(path)
-    let i : TreeFileEntry? = index.get(path).map(fn(e) { { id: e.id, mode: e.mode } })
+    let i : TreeFileEntry? = index
+      .get(path)
+      .map(fn(e) { { id: e.id, mode: e.mode, } })
     // git refuses to delete an untracked file the old tree had (the
     // index no longer tracks it, so the switch would lose it).
     if i is None &&
@@ -397,7 +404,8 @@ fn checkout_two_way(
       dirty.push(path)
       continue
     }
-    if skip.contains(path) || (n is Some(e) && is_gitlink_mode_int(e.mode)) ||
+    if skip.contains(path) ||
+      (n is Some(e) && is_gitlink_mode_int(e.mode)) ||
       (o is Some(e) && is_gitlink_mode_int(e.mode)) {
       index_only.push(path)
       continue

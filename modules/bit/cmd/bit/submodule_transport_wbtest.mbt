@@ -15,11 +15,9 @@ async test "submodule transport: file is denied unless protocol.file.allow=alway
     "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0", "GIT_ALLOW_PROTOCOL",
   ]
   let saved = names.map(n => (n, @env.get_env_var(n)))
-  defer {
-    for pair in saved {
-      add_test_restore_env(pair.0, pair.1)
-    }
-  }
+  defer (for pair in saved {
+    add_test_restore_env(pair.0, pair.1)
+  })
   for n in names {
     @env.unset_env_var(n)
   }

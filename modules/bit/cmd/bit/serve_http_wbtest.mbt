@@ -57,10 +57,11 @@ test "serve --http: a repository resolves under the root" {
 test "serve --http: paths that could climb out of the root are rejected" {
   // The path arrives from an unauthenticated client, so a traversal here
   // would expose the whole filesystem.
-  for hostile in [
-    "/../../etc/passwd", "/acme/../../root", "//etc/passwd", "/..",
-    "/a/..%2f", "/a\\b", "",
-  ] {
+  for
+    hostile in [
+      "/../../etc/passwd", "/acme/../../root", "//etc/passwd", "/..", "/a/..%2f",
+      "/a\\b", "",
+    ] {
     @test.assert_eq(resolved("/srv/git", hostile), "<rejected>")
   }
 }

@@ -34,8 +34,8 @@ pub fn HashState::update(self : HashState, data : Bytes) -> Unit {
 pub fn HashState::update_slice(
   self : HashState,
   data : Bytes,
-  offset : Int,
-  len : Int,
+  offset : Int32,
+  len : Int32,
 ) -> Unit {
   match self {
     HS1(s) => s.update_slice(data, offset, len)
@@ -69,7 +69,11 @@ pub fn HashState::finish(self : HashState) -> ObjectId {
 
 ///|
 /// Hash data prefix (first `len` bytes), dispatching by hash_size.
-pub fn hash_prefix(data : Bytes, len : Int, hash_size? : Int = 20) -> ObjectId {
+pub fn hash_prefix(
+  data : Bytes,
+  len : Int32,
+  hash_size~ : Int32 = 20,
+) -> ObjectId {
   if hash_size == 32 {
     sha256_prefix(data, len)
   } else {
@@ -81,8 +85,8 @@ pub fn hash_prefix(data : Bytes, len : Int, hash_size? : Int = 20) -> ObjectId {
 /// Hash Array prefix (first `len` bytes), dispatching by hash_size.
 pub fn hash_array_prefix(
   data : Array[Byte],
-  len : Int,
-  hash_size? : Int = 20,
+  len : Int32,
+  hash_size~ : Int32 = 20,
 ) -> ObjectId {
   if hash_size == 32 {
     sha256_array_prefix(data, len)

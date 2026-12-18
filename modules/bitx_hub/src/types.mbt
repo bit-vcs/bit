@@ -2,11 +2,12 @@
 
 ///|
 /// State of a Pull Request
+#derive(Eq, Debug)
 pub(all) enum PrState {
   Open
   Merged
   Closed
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend PrState with Eq::{not_equal, equal}
@@ -16,10 +17,11 @@ pub extend PrState with Debug::{to_repr}
 
 ///|
 /// State of an Issue
+#derive(Eq, Debug)
 pub(all) enum IssueState {
   Open
   Closed
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend IssueState with Eq::{not_equal, equal}
@@ -29,11 +31,12 @@ pub extend IssueState with Debug::{to_repr}
 
 ///|
 /// Unified state of an Issue/PullRequest work item
+#derive(Eq, Debug)
 pub(all) enum WorkItemState {
   Open
   Merged
   Closed
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend WorkItemState with Eq::{not_equal, equal}
@@ -43,10 +46,11 @@ pub extend WorkItemState with Debug::{to_repr}
 
 ///|
 /// Work item kind
+#derive(Eq, Debug)
 pub(all) enum WorkItemKind {
   Issue
   PullRequest
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend WorkItemKind with Eq::{not_equal, equal}
@@ -190,10 +194,10 @@ pub fn PullRequest::new(
   updated_at : Int64,
   state : PrState,
   labels : Array[String],
-  closes_issues? : Array[String] = [],
-  merge_commit? : @bit.ObjectId? = None,
-  source_repo? : String? = None,
-  source_ref? : String? = None,
+  closes_issues~ : Array[String] = [],
+  merge_commit~ : @bit.ObjectId? = None,
+  source_repo~ : String? = None,
+  source_ref~ : String? = None,
 ) -> PullRequest {
   {
     id,
@@ -314,10 +318,10 @@ pub fn WorkItemPatch::new(
   source_commit : @bit.ObjectId,
   target_branch : String,
   target_commit : @bit.ObjectId,
-  closes_issues? : Array[String] = [],
-  merge_commit? : @bit.ObjectId? = None,
-  source_repo? : String? = None,
-  source_ref? : String? = None,
+  closes_issues~ : Array[String] = [],
+  merge_commit~ : @bit.ObjectId? = None,
+  source_repo~ : String? = None,
+  source_ref~ : String? = None,
 ) -> WorkItemPatch {
   {
     source_branch,
@@ -400,14 +404,14 @@ pub fn WorkItem::new(
   created_at : Int64,
   updated_at : Int64,
   state : WorkItemState,
-  labels? : Array[String] = [],
-  assignees? : Array[String] = [],
-  linked_prs? : Array[String] = [],
-  linked_issues? : Array[String] = [],
-  patch? : WorkItemPatch? = None,
-  parent_id? : String? = None,
-  blocked_by? : Array[String] = [],
-  blocking? : Array[String] = [],
+  labels~ : Array[String] = [],
+  assignees~ : Array[String] = [],
+  linked_prs~ : Array[String] = [],
+  linked_issues~ : Array[String] = [],
+  patch~ : WorkItemPatch? = None,
+  parent_id~ : String? = None,
+  blocked_by~ : Array[String] = [],
+  blocking~ : Array[String] = [],
 ) -> WorkItem {
   {
     id,
@@ -599,7 +603,7 @@ pub struct PrComment {
   created_at : Int64
   reply_to : String? // threading
   file_path : String? // file-level comment
-  line_number : Int? // line-level comment
+  line_number : Int32? // line-level comment
   commit_id : @bit.ObjectId?
 }
 
@@ -610,10 +614,10 @@ pub fn PrComment::new(
   author : String,
   body : String,
   created_at : Int64,
-  reply_to? : String? = None,
-  file_path? : String? = None,
-  line_number? : Int? = None,
-  commit_id? : @bit.ObjectId? = None,
+  reply_to~ : String? = None,
+  file_path~ : String? = None,
+  line_number~ : Int32? = None,
+  commit_id~ : @bit.ObjectId? = None,
 ) -> PrComment {
   {
     id,
@@ -664,7 +668,7 @@ pub fn PrComment::file_path(self : PrComment) -> String? {
 }
 
 ///|
-pub fn PrComment::line_number(self : PrComment) -> Int? {
+pub fn PrComment::line_number(self : PrComment) -> Int32? {
   self.line_number
 }
 
@@ -675,11 +679,12 @@ pub fn PrComment::commit_id(self : PrComment) -> @bit.ObjectId? {
 
 ///|
 /// Review verdict
+#derive(Eq, Debug)
 pub(all) enum ReviewVerdict {
   Approved
   RequestChanges
   Comment
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ReviewVerdict with Eq::{not_equal, equal}
@@ -726,7 +731,7 @@ pub fn PrReview::new(
   created_at : Int64,
   commit_id : @bit.ObjectId,
 ) -> PrReview {
-  { id, pr_id, author, verdict, body, created_at, commit_id }
+  { id, pr_id, author, verdict, body, created_at, commit_id, }
 }
 
 ///|
@@ -766,12 +771,13 @@ pub fn PrReview::commit_id(self : PrReview) -> @bit.ObjectId {
 
 ///|
 /// PR operation error
+#derive(Debug, Eq)
 pub(all) suberror PrError {
   NotFound(String)
   InvalidFormat(String)
   InvalidState(String)
   MergeConflict(Array[String])
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PrError with Debug::{to_repr}
@@ -807,13 +813,13 @@ pub fn Issue::new(
   created_at : Int64,
   updated_at : Int64,
   state : IssueState,
-  labels? : Array[String] = [],
-  assignees? : Array[String] = [],
-  linked_prs? : Array[String] = [],
-  linked_issues? : Array[String] = [],
-  parent_id? : String? = None,
-  blocked_by? : Array[String] = [],
-  blocking? : Array[String] = [],
+  labels~ : Array[String] = [],
+  assignees~ : Array[String] = [],
+  linked_prs~ : Array[String] = [],
+  linked_issues~ : Array[String] = [],
+  parent_id~ : String? = None,
+  blocked_by~ : Array[String] = [],
+  blocking~ : Array[String] = [],
 ) -> Issue {
   {
     id,
@@ -936,9 +942,9 @@ pub fn IssueComment::new(
   author : String,
   body : String,
   created_at : Int64,
-  reply_to? : String? = None,
+  reply_to~ : String? = None,
 ) -> IssueComment {
-  { id, issue_id, author, body, created_at, reply_to }
+  { id, issue_id, author, body, created_at, reply_to, }
 }
 
 ///|
@@ -987,9 +993,9 @@ pub fn Note::new(
   body : String,
   author : String,
   created_at : Int64,
-  ns? : String = "commits",
+  ns~ : String = "commits",
 ) -> Note {
-  { commit_id, body, author, created_at, ns }
+  { commit_id, body, author, created_at, ns, }
 }
 
 ///|

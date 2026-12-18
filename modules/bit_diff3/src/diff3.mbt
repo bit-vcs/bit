@@ -20,7 +20,7 @@ pub(all) struct ContentMergeOptions {
   ours_label : String
   base_label : String
   theirs_label : String
-  marker_size : Int
+  marker_size : Int32
   favor : MergeFavor
 }
 
@@ -38,36 +38,36 @@ pub fn ContentMergeOptions::default() -> ContentMergeOptions {
 
 ///|
 pub fn ContentMergeOptions::favor_ours() -> ContentMergeOptions {
-  { ..ContentMergeOptions::default(), favor: MergeFavor::FavorOurs }
+  { ..ContentMergeOptions::default(), favor: MergeFavor::FavorOurs, }
 }
 
 ///|
 pub fn ContentMergeOptions::favor_theirs() -> ContentMergeOptions {
-  { ..ContentMergeOptions::default(), favor: MergeFavor::FavorTheirs }
+  { ..ContentMergeOptions::default(), favor: MergeFavor::FavorTheirs, }
 }
 
 ///|
 pub fn ContentMergeOptions::favor_union() -> ContentMergeOptions {
-  { ..ContentMergeOptions::default(), favor: MergeFavor::FavorUnion }
+  { ..ContentMergeOptions::default(), favor: MergeFavor::FavorUnion, }
 }
 
 ///|
 pub fn ContentMergeOptions::new(
-  conflict_style? : ConflictStyle = ConflictStyle::Merge,
-  ours_label? : String = "HEAD",
-  base_label? : String = "parent",
-  theirs_label? : String = "incoming",
-  marker_size? : Int = 7,
-  favor? : MergeFavor = MergeFavor::NoFavor,
+  conflict_style~ : ConflictStyle = ConflictStyle::Merge,
+  ours_label~ : String = "HEAD",
+  base_label~ : String = "parent",
+  theirs_label~ : String = "incoming",
+  marker_size~ : Int32 = 7,
+  favor~ : MergeFavor = MergeFavor::NoFavor,
 ) -> ContentMergeOptions {
-  { conflict_style, ours_label, base_label, theirs_label, marker_size, favor }
+  { conflict_style, ours_label, base_label, theirs_label, marker_size, favor, }
 }
 
 ///|
 pub fn ContentMergeOptions::with_diff3(
   self : ContentMergeOptions,
 ) -> ContentMergeOptions {
-  { ..self, conflict_style: ConflictStyle::Diff3 }
+  { ..self, conflict_style: ConflictStyle::Diff3, }
 }
 
 ///|
@@ -77,37 +77,37 @@ pub fn ContentMergeOptions::with_labels(
   base~ : String,
   theirs~ : String,
 ) -> ContentMergeOptions {
-  { ..self, ours_label: ours, base_label: base, theirs_label: theirs }
+  { ..self, ours_label: ours, base_label: base, theirs_label: theirs, }
 }
 
 ///|
 pub fn ContentMergeOptions::with_marker_size(
   self : ContentMergeOptions,
-  size : Int,
+  size : Int32,
 ) -> ContentMergeOptions {
-  { ..self, marker_size: size }
+  { ..self, marker_size: size, }
 }
 
 ///|
 pub(all) struct ContentMergeResult {
   content : String
   has_conflicts : Bool
-  conflict_count : Int
+  conflict_count : Int32
 }
 
 ///|
 priv enum EditOp {
-  Keep(Int, Int)
-  Delete(Int)
-  Insert(Int)
+  Keep(Int32, Int32)
+  Delete(Int32)
+  Insert(Int32)
 }
 
 ///|
 priv struct ChangeRange {
-  base_start : Int
-  base_end : Int
-  new_start : Int
-  new_end : Int
+  base_start : Int32
+  base_end : Int32
+  new_start : Int32
+  new_end : Int32
 }
 
 ///|
@@ -116,7 +116,7 @@ priv enum Diff3Section {
   Conflict(
     ours~ : Array[String],
     base~ : Array[String],
-    theirs~ : Array[String]
+    theirs~ : Array[String],
   )
 }
 
@@ -157,9 +157,9 @@ fn myers_diff(old : Array[String], new : Array[String]) -> Array[EditOp] {
   let max = n + m
   let size = 2 * max + 1
   // v[k + max] = x-coordinate of the furthest reaching path for diagonal k
-  let v : Array[Int] = Array::make(size, 0)
+  let v : Array[Int32] = Array::make(size, 0)
   // Store traces for backtracking
-  let traces : Array[Array[Int]] = []
+  let traces : Array[Array[Int32]] = []
   let mut found = false
   let mut final_d = 0
   for d = 0; d <= max; d = d + 1 {
@@ -279,7 +279,7 @@ fn extract_changes(edits : Array[EditOp]) -> Array[ChangeRange] {
         if new_start < 0 {
           new_start = new_end
         }
-        changes.push({ base_start, base_end, new_start, new_end })
+        changes.push({ base_start, base_end, new_start, new_end, })
       }
     }
   }
@@ -287,7 +287,10 @@ fn extract_changes(edits : Array[EditOp]) -> Array[ChangeRange] {
 }
 
 ///|
-fn find_base_pos_for_insert(edits : Array[EditOp], current_idx : Int) -> Int {
+fn find_base_pos_for_insert(
+  edits : Array[EditOp],
+  current_idx : Int32,
+) -> Int32 {
   // Look backward for the last Keep or Delete to find base position
   let mut j = current_idx - 1
   while j >= 0 {
@@ -301,7 +304,7 @@ fn find_base_pos_for_insert(edits : Array[EditOp], current_idx : Int) -> Int {
 }
 
 ///|
-fn find_new_pos_for_delete(edits : Array[EditOp], current_idx : Int) -> Int {
+fn find_new_pos_for_delete(edits : Array[EditOp], current_idx : Int32) -> Int32 {
   let mut j = current_idx - 1
   while j >= 0 {
     match edits[j] {
@@ -335,11 +338,11 @@ fn ranges_overlap(a : ChangeRange, b : ChangeRange) -> Bool {
 ///|
 fn lines_equal(
   a : Array[String],
-  a_start : Int,
-  a_end : Int,
+  a_start : Int32,
+  a_end : Int32,
   b : Array[String],
-  b_start : Int,
-  b_end : Int,
+  b_start : Int32,
+  b_end : Int32,
 ) -> Bool {
   let a_len = a_end - a_start
   let b_len = b_end - b_start
@@ -355,7 +358,11 @@ fn lines_equal(
 }
 
 ///|
-fn slice_lines(lines : Array[String], start : Int, end : Int) -> Array[String] {
+fn slice_lines(
+  lines : Array[String],
+  start : Int32,
+  end : Int32,
+) -> Array[String] {
   let result : Array[String] = []
   for i in start..<end {
     result.push(lines[i])
@@ -399,13 +406,22 @@ fn diff3_merge(
           } else {
             t.base_start
           }
-          let mut e0 = if o.base_end > t.base_end { o.base_end } else { t.base_end }
+          let mut e0 = if o.base_end > t.base_end {
+            o.base_end
+          } else {
+            t.base_end
+          }
           let mut o_last = oi
           let mut t_last = ti
           let mut grew = true
           while grew {
             grew = false
-            let span = { base_start: s0, base_end: e0, new_start: 0, new_end: 0 }
+            let span = {
+              base_start: s0,
+              base_end: e0,
+              new_start: 0,
+              new_end: 0,
+            }
             if o_last + 1 < changes_ours.length() &&
               ranges_overlap(changes_ours[o_last + 1], span) {
               o_last = o_last + 1
@@ -539,9 +555,9 @@ fn diff3_merge(
 ///|
 fn render_marker(
   ch : Char,
-  size : Int,
+  size : Int32,
   label : String,
-  cr? : Bool = false,
+  cr~ : Bool = false,
 ) -> String {
   let sb = StringBuilder()
   for _ in 0..<size {
@@ -561,7 +577,7 @@ fn render_marker(
 ///|
 /// git's is_eol_crlf: 1 when line `i` ends in CRLF, 0 for LF, -1 when it
 /// cannot tell (an empty file, or a single line without an end of line).
-fn eol_crlf(lines : Array[String], i : Int) -> Int {
+fn eol_crlf(lines : Array[String], i : Int32) -> Int32 {
   let n = lines.length()
   if n == 0 {
     return -1
@@ -685,7 +701,11 @@ pub fn content_merge(
         }
     }
   }
-  { content: sb.to_string(), has_conflicts: conflict_count > 0, conflict_count }
+  {
+    content: sb.to_string(),
+    has_conflicts: conflict_count > 0,
+    conflict_count,
+  }
 }
 
 ///|
@@ -705,7 +725,7 @@ pub fn is_binary_content(data : Bytes) -> Bool {
 fn write_conflict_section(
   sb : StringBuilder,
   lines : Array[String],
-  cr? : Bool = false,
+  cr~ : Bool = false,
 ) -> Unit {
   for line in lines {
     sb.write_string(line)
@@ -734,7 +754,9 @@ fn zealous_refine(sections : Array[Diff3Section]) -> Array[Diff3Section] {
         let mut po = 0
         for c in changes {
           if po < c.base_start {
-            refined.push(Diff3Section::Clean(slice_lines(ours, po, c.base_start)))
+            refined.push(
+              Diff3Section::Clean(slice_lines(ours, po, c.base_start)),
+            )
           }
           refined.push(
             Diff3Section::Conflict(
@@ -746,7 +768,9 @@ fn zealous_refine(sections : Array[Diff3Section]) -> Array[Diff3Section] {
           po = c.base_end
         }
         if po < ours.length() {
-          refined.push(Diff3Section::Clean(slice_lines(ours, po, ours.length())))
+          refined.push(
+            Diff3Section::Clean(slice_lines(ours, po, ours.length())),
+          )
         }
       }
     }
@@ -776,8 +800,10 @@ fn zealous_refine(sections : Array[Diff3Section]) -> Array[Diff3Section] {
         let mut j = i + 1
         while j + 1 < flat.length() {
           match (flat[j], flat[j + 1]) {
-            (Diff3Section::Clean(gap), Diff3Section::Conflict(ours=o2, base=b2, theirs=t2)) if gap.length() <=
-              3 => {
+            (
+              Diff3Section::Clean(gap),
+              Diff3Section::Conflict(ours=o2, base=b2, theirs=t2),
+            ) if gap.length() <= 3 => {
               o.append(gap)
               o.append(o2)
               t.append(gap)

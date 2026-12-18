@@ -137,13 +137,13 @@ async fn relay_poll_claims_with_http(
 /// claims`, `bit issue claim`, `bit issue list --relay`, `bit issue sync`).
 /// Unlike clone/fetch/push, which may legitimately stream large payloads, the
 /// relay endpoints are bounded, so a fixed timeout is safe here.
-let default_relay_http_timeout_ms : Int = 30000
+let default_relay_http_timeout_ms : Int32 = 30000
 
 ///|
 /// Resolve the relay HTTP timeout in milliseconds. Overridable via the
 /// `BIT_RELAY_TIMEOUT_MS` environment variable; set it to `0` (or less) to
 /// disable the timeout entirely.
-fn relay_http_timeout_ms() -> Int {
+fn relay_http_timeout_ms() -> Int32 {
   match @env.get_env_var("BIT_RELAY_TIMEOUT_MS") {
     Some(value) =>
       @string.parse_int(value) catch {
@@ -261,11 +261,11 @@ pub async fn relay_poll_claims(
 ///|
 async fn relay_poll_claims_after_with_http(
   remote_url : String,
-  cursor : Int,
-  limit : Int,
+  cursor : Int32,
+  limit : Int32,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   auth_token~ : String?,
-) -> (Int, Array[@hub.ClaimMessage]) raise @bit.GitError {
+) -> (Int32, Array[@hub.ClaimMessage]) raise @bit.GitError {
   let endpoint = relay_resolve_control_endpoint(remote_url)
   let headers = relay_headers_with_auth(
     { "Accept": "application/json" },
@@ -308,10 +308,10 @@ async fn relay_poll_claims_after_with_http(
 ///|
 pub async fn relay_poll_claims_after(
   remote_url : String,
-  cursor : Int,
-  limit : Int,
+  cursor : Int32,
+  limit : Int32,
   auth_token~ : String?,
-) -> (Int, Array[@hub.ClaimMessage]) raise @bit.GitError {
+) -> (Int32, Array[@hub.ClaimMessage]) raise @bit.GitError {
   let effective_auth_token = match auth_token {
     Some(value) => Some(value)
     None => relay_auth_token()

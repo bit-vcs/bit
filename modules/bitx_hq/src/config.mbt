@@ -12,7 +12,7 @@ let default_bhq_root : String = "~/bhq"
 pub fn load_config(
   env_get : (String) -> String?,
   bit_config_get : (String) -> String?,
-  ghq_compat? : Bool = false,
+  ghq_compat~ : Bool = false,
 ) -> HqConfig {
   let home = env_get("HOME").unwrap_or("/home/user")
   // Check BHQ_ROOT environment variable first
@@ -63,7 +63,7 @@ pub fn contract_home(path : String, home : String) -> String {
 
 ///|
 /// Safe string slice from start index to end
-fn slice_from(s : String, start : Int) -> String {
+fn slice_from(s : String, start : Int32) -> String {
   let buf = StringBuilder()
   for i = start; i < s.length(); i = i + 1 {
     match s.get_char(i) {
@@ -76,7 +76,7 @@ fn slice_from(s : String, start : Int) -> String {
 
 ///|
 /// Safe string slice from 0 to end index
-fn slice_to(s : String, end : Int) -> String {
+fn slice_to(s : String, end : Int32) -> String {
   let buf = StringBuilder()
   for i = 0; i < end && i < s.length(); i = i + 1 {
     match s.get_char(i) {

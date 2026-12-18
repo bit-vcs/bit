@@ -20,10 +20,10 @@ pub struct LogEntry {
 pub fn log_head(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  max_count? : Int = 100,
-  since? : Int64 = 0L,
-  until? : Int64 = 9223372036854775807L,
-  include_parent_tree? : Bool = false,
+  max_count~ : Int32 = 100,
+  since~ : Int64 = 0L,
+  until~ : Int64 = 9223372036854775807L,
+  include_parent_tree~ : Bool = false,
 ) -> Array[LogEntry] raise @bit.GitError {
   let result : Array[LogEntry] = []
   let mut current = resolve_head_commit(fs, git_dir)
@@ -81,9 +81,9 @@ pub fn log_head(
 pub fn log_head_oneline(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  max_count? : Int = 100,
-  since? : Int64 = 0L,
-  until? : Int64 = 9223372036854775807L,
+  max_count~ : Int32 = 100,
+  since~ : Int64 = 0L,
+  until~ : Int64 = 9223372036854775807L,
 ) -> Array[String] raise @bit.GitError {
   let entries = log_head(fs, git_dir, max_count~, since~, until~)
   let lines : Array[String] = []

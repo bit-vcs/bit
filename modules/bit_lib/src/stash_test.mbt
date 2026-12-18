@@ -16,7 +16,9 @@ async test "stash: push saves changes and restores worktree" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // Modify file
   fs.write_string("/repo/file.txt", "modified\n")
@@ -37,7 +39,9 @@ async test "stash: list shows stashed entries" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // Modify and stash
   fs.write_string("/repo/file.txt", "modified\n")
@@ -59,7 +63,9 @@ async test "stash: apply restores stashed changes" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // Modify and stash
   fs.write_string("/repo/file.txt", "modified\n")
@@ -88,7 +94,9 @@ async test "stash: pop restores and drops stash" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // Modify and stash
   fs.write_string("/repo/file.txt", "modified\n")
@@ -114,7 +122,9 @@ async test "stash: drop removes entry" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // Modify and stash
   fs.write_string("/repo/file.txt", "modified\n")
@@ -137,7 +147,9 @@ async test "stash: push with no changes returns None" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // No changes - stash should return None
   let stash_id = @bit_lib.stash_push(
@@ -153,7 +165,9 @@ async test "stash: multiple stashes stack correctly" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   // First stash
   fs.write_string("/repo/file.txt", "first change\n")
@@ -203,15 +217,17 @@ async test "stash: patch push stores selected hunk and leaves unselected hunk" {
   fs.write_string("/repo/file.txt", original)
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   fs.write_string(
     "/repo/file.txt", "L01\nl02\nl03\nl04\nl05\nl06\nl07\nl08\nl09\nl10\nl11\nL12\n",
   )
   let selector = async fn(
     _hunk : @bit_lib.StashPatchHunk,
-    index : Int,
-    _total : Int,
+    index : Int32,
+    _total : Int32,
   ) -> Bool {
     stash_test_async_boundary(fs)
     index == 0
@@ -236,15 +252,17 @@ async test "stash: patch push preserves index state" {
   fs.write_string("/repo/file.txt", "original\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial\n", "Test <t@example.com>", 1700000000L,
+    ),
   )
   fs.write_string("/repo/file.txt", "staged\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   let before = @bit_lib.read_index_entries(fs, "/repo/.git")[0].id
   let selector = async fn(
     _hunk : @bit_lib.StashPatchHunk,
-    _index : Int,
-    _total : Int,
+    _index : Int32,
+    _total : Int32,
   ) -> Bool {
     stash_test_async_boundary(fs)
     true

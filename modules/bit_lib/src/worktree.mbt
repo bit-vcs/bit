@@ -149,7 +149,7 @@ pub fn add_paths(
   rfs : &@bit.RepoFileSystem,
   root : String,
   paths : Array[String],
-  algo? : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
+  algo~ : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
 ) -> Unit raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -456,14 +456,14 @@ pub fn commit(
   message : String,
   author : String,
   author_timestamp : Int64,
-  committer? : String = author,
-  committer_timestamp? : Int64 = author_timestamp,
-  allow_empty? : Bool = false,
-  timezone? : String = "+0000",
-  encoding? : String = "UTF-8",
-  author_timezone? : String? = None,
-  committer_timezone? : String? = None,
-  algo? : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
+  committer~ : String = author,
+  committer_timestamp~ : Int64 = author_timestamp,
+  allow_empty~ : Bool = false,
+  timezone~ : String = "+0000",
+  encoding~ : String = "UTF-8",
+  author_timezone~ : String? = None,
+  committer_timezone~ : String? = None,
+  algo~ : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
 ) -> @bit.ObjectId raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -701,7 +701,7 @@ fn normalize_rel_path(path : String) -> String raise @bit.GitError {
 }
 
 ///|
-fn default_file_mode() -> Int {
+fn default_file_mode() -> Int32 {
   33188 // 0o100644
 }
 
@@ -1172,7 +1172,7 @@ pub fn write_loose_object(
   git_dir : String,
   obj_type : @bit.ObjectType,
   content : Bytes,
-  algo? : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
+  algo~ : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
 ) -> @bit.ObjectId raise @bit.GitError {
   let (id, compressed) = @object.create_object_with_algo(
     algo, obj_type, content,
@@ -1292,9 +1292,9 @@ fn append_head_update_reflogs(
   old_id : @bit.ObjectId,
   new_id : @bit.ObjectId,
   message : String,
-  committer? : String = "unknown <unknown>",
-  timestamp? : Int64 = 0L,
-  timezone? : String = reflog_env_timezone(),
+  committer~ : String = "unknown <unknown>",
+  timestamp~ : Int64 = 0L,
+  timezone~ : String = reflog_env_timezone(),
 ) -> Unit raise @bit.GitError {
   let (author, email) = reflog_parse_identity(committer)
   let (should_log_head, _) = should_log_ref(rfs, git_dir, "HEAD", false)
@@ -1376,7 +1376,7 @@ fn reftable_index_to_hex12(value : UInt64) -> String {
   for i = 11; i >= 0; i = i - 1 {
     let shift = i * 4
     let nibble = ((value >> shift.to_uint64().to_int()) & 0xfUL).to_int()
-    buf.write_char(Int::unsafe_to_char(hex_chars[nibble].to_int()))
+    buf.write_char(Int32::unsafe_to_char(hex_chars[nibble].to_int()))
   }
   buf.to_string()
 }
@@ -1387,9 +1387,9 @@ pub fn write_tree_from_index(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   entries : Array[IndexEntry],
-  prefix? : String? = None,
-  missing_ok? : Bool = false,
-  algo? : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
+  prefix~ : String? = None,
+  missing_ok~ : Bool = false,
+  algo~ : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
 ) -> @bit.ObjectId raise @bit.GitError {
   let object_git_dir = resolve_common_git_dir(rfs, git_dir)
   let effective_algo = match algo {
@@ -1463,7 +1463,7 @@ fn write_tree_from_entries(
   git_dir : String,
   entries : Array[IndexEntry],
   object_db : ObjectDb?,
-  algo? : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
+  algo~ : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
 ) -> @bit.ObjectId raise @bit.GitError {
   let effective_algo = match algo {
     @object.HashAlgorithm::Sha1 => repo_hash_algorithm(rfs, git_dir)
@@ -1576,7 +1576,7 @@ fn split_first(path : String) -> (String, String?) {
 
 ///|
 /// Lexicographic string comparison (byte-by-byte ASCII order)
-fn compare_strings_lexicographic(a : String, b : String) -> Int {
+fn compare_strings_lexicographic(a : String, b : String) -> Int32 {
   let a_len = a.length()
   let b_len = b.length()
   let min_len = if a_len < b_len { a_len } else { b_len }
@@ -1804,7 +1804,7 @@ fn index_map_remove_tree_paths(
 }
 
 ///|
-fn worktree_parse_octal(s : String) -> Int {
+fn worktree_parse_octal(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c < '0' || c > '7' {
@@ -1824,13 +1824,13 @@ pub fn commit_amend(
   message : String,
   author : String,
   author_timestamp : Int64,
-  committer? : String = author,
-  committer_timestamp? : Int64 = author_timestamp,
-  timezone? : String = "+0000",
-  encoding? : String = "UTF-8",
-  author_timezone? : String? = None,
-  committer_timezone? : String? = None,
-  algo? : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
+  committer~ : String = author,
+  committer_timestamp~ : Int64 = author_timestamp,
+  timezone~ : String = "+0000",
+  encoding~ : String = "UTF-8",
+  author_timezone~ : String? = None,
+  committer_timezone~ : String? = None,
+  algo~ : @object.HashAlgorithm = @object.HashAlgorithm::Sha1,
 ) -> @bit.ObjectId raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -1944,9 +1944,9 @@ pub fn rm_paths(
   rfs : &@bit.RepoFileSystem,
   root : String,
   paths : Array[String],
-  cached? : Bool = false,
-  force? : Bool = false,
-  recursive? : Bool = false,
+  cached~ : Bool = false,
+  force~ : Bool = false,
+  recursive~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -2181,7 +2181,7 @@ pub fn mv_path(
   root : String,
   source : String,
   dest : String,
-  force? : Bool = false,
+  force~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -2426,7 +2426,8 @@ fn add_write_index_keeping_conflicts(
   }
   let result : Array[IndexStageEntry] = []
   for item in read_index_stage_entries(rfs, git_dir) {
-    if unmerged.contains(item.entry.path) && !touched_set.contains(item.entry.path) {
+    if unmerged.contains(item.entry.path) &&
+      !touched_set.contains(item.entry.path) {
       result.push(item)
     }
   }
@@ -2434,7 +2435,7 @@ fn add_write_index_keeping_conflicts(
     if unmerged.contains(e.path) && !touched_set.contains(e.path) {
       continue
     }
-    result.push({ entry: e, stage: 0 })
+    result.push({ entry: e, stage: 0, })
   }
   // Keep the skip-worktree bits of the entries the add left alone.
   let skip = read_skip_worktree_paths(rfs, git_dir)

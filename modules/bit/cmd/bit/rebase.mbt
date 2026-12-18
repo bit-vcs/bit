@@ -11,14 +11,14 @@ async fn delegate_rebase_to_real_git(
     argv.push(arg)
   }
   let code = @process.run(
-    resolve_real_git_for_dispatch(),
-    argv,
-    inherit_env=true,
-    cwd~,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_dispatch(),
+      argv,
+      inherit_env=true,
+      cwd~,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   eprint_sparse_not_updated_warning()
   @sys.exit(code)
 }
@@ -122,7 +122,7 @@ fn rebase_merge_dir_uses_real_git_interactive_state(
 ///|
 fn rebase_requires_real_git(
   args : Array[String],
-  git_dir? : String = "",
+  git_dir~ : String = "",
 ) -> Bool {
   if rebase_has_complex_mode_args(args) {
     return true
@@ -1391,8 +1391,8 @@ async fn make_message_editor_callback(
 
 ///|
 /// Create an exec runner callback that runs shell commands in the repo root.
-async fn make_exec_runner_callback(root : String) -> async (String) -> Int {
-  async fn(cmd : String) -> Int {
+async fn make_exec_runner_callback(root : String) -> async (String) -> Int32 {
+  async fn(cmd : String) -> Int32 {
     @process.run(
       "/bin/sh",
       ["-c", cmd],
@@ -1408,7 +1408,7 @@ async fn make_exec_runner_callback(root : String) -> async (String) -> Int {
 ///|
 async fn print_interactive_rebase_result(
   result : @bitlib.InteractiveRebaseResult,
-  quiet? : Bool = false,
+  quiet~ : Bool = false,
 ) -> Unit {
   match result.status {
     @bitlib.IRBComplete =>
@@ -1849,7 +1849,7 @@ fn parse_rebase_todo(content : String) -> Array[RebaseTodoEntry] {
 }
 
 ///|
-fn split_whitespace(s : String, max_parts : Int) -> Array[String] {
+fn split_whitespace(s : String, max_parts : Int32) -> Array[String] {
   let result : Array[String] = []
   let current = StringBuilder()
   let mut in_word = false
@@ -1880,7 +1880,7 @@ fn split_whitespace(s : String, max_parts : Int) -> Array[String] {
 }
 
 ///|
-fn get_rest_after_parts(s : String, num_parts : Int) -> String {
+fn get_rest_after_parts(s : String, num_parts : Int32) -> String {
   let mut parts_found = 0
   let mut i = 0
   let mut in_word = false
@@ -2134,7 +2134,7 @@ fn cleanup_rebase_dir(
 async fn print_rebase_result_with_commit(
   result : @bitlib.RebaseResult,
   commit_id_override : @bitcore.ObjectId?,
-  quiet? : Bool = false,
+  quiet~ : Bool = false,
 ) -> Unit {
   match result.status {
     @bitlib.RebaseStatus::Complete => {

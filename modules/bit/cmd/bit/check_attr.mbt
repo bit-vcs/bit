@@ -221,7 +221,7 @@ fn check_attr_parse_rules(
         }
       }
     }
-    rules.push({ pattern, attrs })
+    rules.push({ pattern, attrs, })
   }
 }
 

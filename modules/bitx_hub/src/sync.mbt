@@ -15,7 +15,7 @@ pub fn PrSyncResult::new(
   local_commit : @bit.ObjectId?,
   remote_commit : @bit.ObjectId?,
 ) -> PrSyncResult {
-  { success, message, local_commit, remote_commit }
+  { success, message, local_commit, remote_commit, }
 }
 
 ///|
@@ -87,7 +87,7 @@ pub fn merge_notes_commits(
   refs : &@lib.RefStore,
   local_id : @bit.ObjectId,
   remote_id : @bit.ObjectId,
-  conflict_policy? : RecordMergePolicy = RecordMergePolicy::Lww,
+  conflict_policy~ : RecordMergePolicy = RecordMergePolicy::Lww,
 ) -> PrSyncResult raise @bit.GitError {
   // Fast-forward if possible
   if is_commit_ancestor_store(objects, local_id, remote_id) {
@@ -189,7 +189,7 @@ fn merge_notes_trees_store(
   git_dir : String,
   local_tree : @bit.ObjectId,
   remote_tree : @bit.ObjectId,
-  conflict_policy? : RecordMergePolicy = RecordMergePolicy::Lww,
+  conflict_policy~ : RecordMergePolicy = RecordMergePolicy::Lww,
 ) -> @bit.ObjectId raise @bit.GitError {
   let local_entries = read_tree_entries_store(objects, local_tree)
   let remote_entries = read_tree_entries_store(objects, remote_tree)

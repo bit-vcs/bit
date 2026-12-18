@@ -19,7 +19,7 @@ test "workspace: flow graph conversion preserves node shape" {
   dep.path = "dep"
   dep.required = false
   dep.depends_on = ["root"]
-  let manifest : WorkspaceManifest = { version: 1, nodes: [root, dep] }
+  let manifest : WorkspaceManifest = { version: 1, nodes: [root, dep], }
   let flow_nodes = workspace_flow_nodes(manifest)
   assert_eq(flow_nodes.length(), 2)
   assert_eq(flow_nodes[0].id, "root")
@@ -46,7 +46,7 @@ test "workspace: flow ir keeps selected dependency edges" {
   extra.path = "extra"
   extra.depends_on = []
   extra.tasks["test"] = workspace_new_task(cmd="echo extra")
-  let manifest : WorkspaceManifest = { version: 1, nodes: [root, dep, extra] }
+  let manifest : WorkspaceManifest = { version: 1, nodes: [root, dep, extra], }
   let selected : Map[String, Bool] = { "root": true, "dep": true }
   let ir = workspace_flow_ir(manifest, selected, "test")
   assert_eq(ir.nodes.length(), 2)
@@ -180,7 +180,7 @@ test "workspace: flow ir preserves extended task metadata" {
   task.cwd = "pkg"
   task.trigger_mode = "manual"
   root.tasks["test"] = task
-  let manifest : WorkspaceManifest = { version: 1, nodes: [root] }
+  let manifest : WorkspaceManifest = { version: 1, nodes: [root], }
   let selected : Map[String, Bool] = { "root": true }
   let ir = workspace_flow_ir(manifest, selected, "test")
   assert_eq(ir.tasks.length(), 1)
@@ -400,7 +400,7 @@ async test "workspace: collect_changed_node_ids marks missing node as changed" {
   node_a.id = "node-a"
   node_a.path = "node-a"
   node_a.depends_on = []
-  let manifest : WorkspaceManifest = { version: 1, nodes: [node_a] }
+  let manifest : WorkspaceManifest = { version: 1, nodes: [node_a], }
   let node_root = workspace_node_abs_path(root, node_a.path)
   let signature = workspace_node_directory_signature_with_mode(
     fs,
@@ -506,7 +506,7 @@ test "workspace: bitflow cache plan reflects task metadata changes" {
   task.cwd = "pkg"
   task.trigger_mode = "auto"
   node.tasks["test"] = task
-  let manifest : WorkspaceManifest = { version: 1, nodes: [node] }
+  let manifest : WorkspaceManifest = { version: 1, nodes: [node], }
   let selected : Map[String, Bool] = { "pkg": true }
   let signatures : Map[String, String] = { "pkg": "pkg-1" }
   let ir1 = workspace_flow_ir(manifest, selected, "test")
@@ -691,7 +691,7 @@ test "workspace: manifest issues include governance and security violations" {
   node2.id = "dup"
   node2.path = "../outside"
   node2.depends_on = ["missing"]
-  let manifest : WorkspaceManifest = { version: 1, nodes: [node1, node2] }
+  let manifest : WorkspaceManifest = { version: 1, nodes: [node1, node2], }
   let issues = workspace_manifest_issues(fs, "/tmp/ws", manifest, false)
   assert_true(issues_contain(issues, "duplicate node id"))
   assert_true(issues_contain(issues, "escapes workspace root"))

@@ -25,8 +25,8 @@ priv struct CgraphCommitEntry {
 fn cgraph_compare_oid_bytes(
   a : FixedArray[Byte],
   b : FixedArray[Byte],
-  len : Int,
-) -> Int {
+  len : Int32,
+) -> Int32 {
   for i in 0..<len {
     let av = a[i].to_int()
     let bv = b[i].to_int()
@@ -124,7 +124,7 @@ async fn write_commit_graph(
     cgraph_compare_oid_bytes(a.oid.bytes, b.oid.bytes, hash_size)
   })
   // Build position map
-  let pos_map : Map[String, Int] = Map([])
+  let pos_map : Map[String, Int32] = Map([])
   for i, entry in entries {
     pos_map[entry.oid.to_hex()] = i
   }
@@ -190,7 +190,7 @@ async fn write_commit_graph(
   midx_push_u32(buf, 0)
   midx_push_u32(buf, end_offset)
   // OIDF: 256-entry fanout table (histogram approach, O(N))
-  let fanout : Array[Int] = Array::make(256, 0)
+  let fanout : Array[Int32] = Array::make(256, 0)
   for entry in entries {
     fanout[entry.oid.bytes[0].to_int()] += 1
   }
@@ -209,7 +209,7 @@ async fn write_commit_graph(
   }
   // Compute topological generation numbers
   // gen(root) = 1, gen(commit) = max(gen(parent) for parent in parents) + 1
-  let gen_map : Map[String, Int] = Map([])
+  let gen_map : Map[String, Int32] = Map([])
   // Iterative computation: keep passing until all generations are resolved
   let mut changed = true
   while changed {
@@ -373,7 +373,7 @@ fn cgraph_collect_loose_commits(
 fn cgraph_repo_hash_size(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
-) -> Int {
+) -> Int32 {
   match
     @bitlib.read_config_value(
       rfs,

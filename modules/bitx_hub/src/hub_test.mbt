@@ -91,9 +91,9 @@ fn make_test_stores() -> (&@lib.ObjectStore, &@lib.RefStore, &@lib.Clock) {
   let fs = @bit.TestFs::new()
   fs.mkdir_p("/repo/.git/refs/heads")
   fs.mkdir_p("/repo/.git/objects")
-  let objects : TestObjectStore = { fs, git_dir: "/repo/.git" }
-  let refs : TestRefStore = { fs, git_dir: "/repo/.git" }
-  let clock : TestClock = { time: 1706745600L }
+  let objects : TestObjectStore = { fs, git_dir: "/repo/.git", }
+  let refs : TestRefStore = { fs, git_dir: "/repo/.git", }
+  let clock : TestClock = { time: 1706745600L, }
   (objects, refs, clock)
 }
 
@@ -107,9 +107,9 @@ fn setup_repo_with_branch() -> (
   let fs = @bit.TestFs::new()
   fs.mkdir_p("/repo/.git/refs/heads")
   fs.mkdir_p("/repo/.git/objects")
-  let objects : TestObjectStore = { fs, git_dir: "/repo/.git" }
-  let refs : TestRefStore = { fs, git_dir: "/repo/.git" }
-  let clock : TestClock = { time: 1706745600L }
+  let objects : TestObjectStore = { fs, git_dir: "/repo/.git", }
+  let refs : TestRefStore = { fs, git_dir: "/repo/.git", }
+  let clock : TestClock = { time: 1706745600L, }
   // Create initial commit on main
   let blob_content = "Hello, world!\n"
   let (blob_id, blob_compressed) = @bit.create_blob_string(blob_content)
@@ -184,7 +184,7 @@ fn write_test_object(
 }
 
 ///|
-fn short_hex_test(hex : String, start : Int, end : Int) -> String {
+fn short_hex_test(hex : String, start : Int32, end : Int32) -> String {
   String::unsafe_substring(hex, start~, end~)
 }
 
@@ -224,7 +224,10 @@ test "pr: create and get PR" {
   @test.assert_eq(r.title(), "Fix authentication bug")
   @test.assert_eq(r.source_branch(), "refs/heads/feature")
   @test.assert_eq(r.target_branch(), "refs/heads/main")
-  let record = prs.store.get_record(objects, @bitx_hub.work_item_meta_key(pr_id))
+  let record = prs.store.get_record(
+    objects,
+    @bitx_hub.work_item_meta_key(pr_id),
+  )
   guard record is Some(stored) else { panic() }
   @test.assert_eq(stored.kind, "work-item")
   assert_true(stored.payload.has_prefix("work-item "))
@@ -358,7 +361,10 @@ test "pr proposal: classify as notify-only trigger" {
     @bitx_hub.classify_record_trigger(record),
     @bitx_hub.RecordTriggerClass::NotifyOnly,
   )
-  @test.assert_eq(@bitx_hub.record_notify_topic(record), Some("hub.pr.proposal"))
+  @test.assert_eq(
+    @bitx_hub.record_notify_topic(record),
+    Some("hub.pr.proposal"),
+  )
 }
 
 ///|
@@ -372,7 +378,10 @@ test "pr: classify canonical records as full triggers" {
   let key = @bitx_hub.work_item_meta_key(pr.id())
   let record = hub.store.get_record(objects, key)
   guard record is Some(r) else { panic() }
-  @test.assert_eq(@bitx_hub.classify_record_trigger(r), @bitx_hub.RecordTriggerClass::Full)
+  @test.assert_eq(
+    @bitx_hub.classify_record_trigger(r),
+    @bitx_hub.RecordTriggerClass::Full,
+  )
   @test.assert_eq(@bitx_hub.record_notify_topic(r), None)
 }
 
@@ -716,7 +725,9 @@ test "pr merge policy: required workflows block until latest status is success" 
     objects, refs, clock, "Workflow Gate PR", "Body", "refs/heads/feature", "refs/heads/main",
     "alice@example.com",
   )
-  let policy = @bitx_hub.PrMergePolicy::new(0, true, false, required_workflows=["test"])
+  let policy = @bitx_hub.PrMergePolicy::new(0, true, false, required_workflows=[
+    "test",
+  ])
   ignore(
     hub.check_merge_policy(objects, refs, pr.id(), policy) catch {
       @bit.GitError::InvalidObject(message) => {
@@ -759,7 +770,9 @@ test "pr merge policy: required workflows accepts latest success status" {
     "ci@example.com",
     txn_id=Some("txn-success"),
   )
-  let policy = @bitx_hub.PrMergePolicy::new(0, true, false, required_workflows=["test"])
+  let policy = @bitx_hub.PrMergePolicy::new(0, true, false, required_workflows=[
+    "test",
+  ])
   hub.check_merge_policy(objects, refs, pr.id(), policy)
 }
 
@@ -947,7 +960,10 @@ test "issue: create and get issue" {
   guard retrieved is Some(i) else { panic() }
   @test.assert_eq(i.title(), "Bug report")
   @test.assert_eq(i.labels().length(), 1)
-  let record = prs.store.get_record(objects, @bitx_hub.work_item_meta_key(issue_id))
+  let record = prs.store.get_record(
+    objects,
+    @bitx_hub.work_item_meta_key(issue_id),
+  )
   guard record is Some(stored) else { panic() }
   @test.assert_eq(stored.kind, "work-item")
   assert_true(stored.payload.has_prefix("work-item "))
@@ -1026,7 +1042,10 @@ test "issue: list issues" {
   )
   let all = prs.list_issues(objects)
   @test.assert_eq(all.length(), 2)
-  let open_issues = prs.list_issues(objects, state=Some(@bitx_hub.IssueState::Open))
+  let open_issues = prs.list_issues(
+    objects,
+    state=Some(@bitx_hub.IssueState::Open),
+  )
   @test.assert_eq(open_issues.length(), 2)
 }
 
@@ -1187,8 +1206,12 @@ test "issue: update issue labels and assignees" {
 test "issue: add_dep sets blocked_by and blocking on both issues" {
   let (_fs, objects, refs, clock) = setup_repo_with_branch()
   let hub = @bitx_hub.Hub::init(objects, refs)
-  let a = hub.create_issue(objects, refs, clock, "A", "Body", "alice@example.com")
-  let b = hub.create_issue(objects, refs, clock, "B", "Body", "alice@example.com")
+  let a = hub.create_issue(
+    objects, refs, clock, "A", "Body", "alice@example.com",
+  )
+  let b = hub.create_issue(
+    objects, refs, clock, "B", "Body", "alice@example.com",
+  )
   hub.add_dep(objects, refs, clock, a.id(), b.id())
   let updated_a = hub.get_issue(objects, a.id())
   guard updated_a is Some(ua) else { panic() }
@@ -1202,8 +1225,12 @@ test "issue: add_dep sets blocked_by and blocking on both issues" {
 test "issue: add_dep is idempotent when called twice" {
   let (_fs, objects, refs, clock) = setup_repo_with_branch()
   let hub = @bitx_hub.Hub::init(objects, refs)
-  let a = hub.create_issue(objects, refs, clock, "A", "Body", "alice@example.com")
-  let b = hub.create_issue(objects, refs, clock, "B", "Body", "alice@example.com")
+  let a = hub.create_issue(
+    objects, refs, clock, "A", "Body", "alice@example.com",
+  )
+  let b = hub.create_issue(
+    objects, refs, clock, "B", "Body", "alice@example.com",
+  )
   hub.add_dep(objects, refs, clock, a.id(), b.id())
   hub.add_dep(objects, refs, clock, a.id(), b.id())
   let updated_a = hub.get_issue(objects, a.id())
@@ -1215,8 +1242,12 @@ test "issue: add_dep is idempotent when called twice" {
 test "issue: remove_dep clears blocked_by and blocking on both issues" {
   let (_fs, objects, refs, clock) = setup_repo_with_branch()
   let hub = @bitx_hub.Hub::init(objects, refs)
-  let a = hub.create_issue(objects, refs, clock, "A", "Body", "alice@example.com")
-  let b = hub.create_issue(objects, refs, clock, "B", "Body", "alice@example.com")
+  let a = hub.create_issue(
+    objects, refs, clock, "A", "Body", "alice@example.com",
+  )
+  let b = hub.create_issue(
+    objects, refs, clock, "B", "Body", "alice@example.com",
+  )
   hub.add_dep(objects, refs, clock, a.id(), b.id())
   hub.remove_dep(objects, refs, clock, a.id(), b.id())
   let updated_a = hub.get_issue(objects, a.id())
@@ -1231,7 +1262,9 @@ test "issue: remove_dep clears blocked_by and blocking on both issues" {
 test "issue: add_dep rejects an issue depending on itself" {
   let (_fs, objects, refs, clock) = setup_repo_with_branch()
   let hub = @bitx_hub.Hub::init(objects, refs)
-  let a = hub.create_issue(objects, refs, clock, "A", "Body", "alice@example.com")
+  let a = hub.create_issue(
+    objects, refs, clock, "A", "Body", "alice@example.com",
+  )
   ignore(
     hub.add_dep(objects, refs, clock, a.id(), a.id()) catch {
       @bit.GitError::InvalidObject(message) => {
@@ -1248,8 +1281,12 @@ test "issue: add_dep rejects an issue depending on itself" {
 test "issue: add_dep rejects a direct cycle" {
   let (_fs, objects, refs, clock) = setup_repo_with_branch()
   let hub = @bitx_hub.Hub::init(objects, refs)
-  let a = hub.create_issue(objects, refs, clock, "A", "Body", "alice@example.com")
-  let b = hub.create_issue(objects, refs, clock, "B", "Body", "alice@example.com")
+  let a = hub.create_issue(
+    objects, refs, clock, "A", "Body", "alice@example.com",
+  )
+  let b = hub.create_issue(
+    objects, refs, clock, "B", "Body", "alice@example.com",
+  )
   hub.add_dep(objects, refs, clock, a.id(), b.id())
   ignore(
     hub.add_dep(objects, refs, clock, b.id(), a.id()) catch {
@@ -1267,9 +1304,15 @@ test "issue: add_dep rejects a direct cycle" {
 test "issue: add_dep rejects a transitive cycle" {
   let (_fs, objects, refs, clock) = setup_repo_with_branch()
   let hub = @bitx_hub.Hub::init(objects, refs)
-  let a = hub.create_issue(objects, refs, clock, "A", "Body", "alice@example.com")
-  let b = hub.create_issue(objects, refs, clock, "B", "Body", "alice@example.com")
-  let c = hub.create_issue(objects, refs, clock, "C", "Body", "alice@example.com")
+  let a = hub.create_issue(
+    objects, refs, clock, "A", "Body", "alice@example.com",
+  )
+  let b = hub.create_issue(
+    objects, refs, clock, "B", "Body", "alice@example.com",
+  )
+  let c = hub.create_issue(
+    objects, refs, clock, "C", "Body", "alice@example.com",
+  )
   // a is blocked by b, b is blocked by c: a -> b -> c
   hub.add_dep(objects, refs, clock, a.id(), b.id())
   hub.add_dep(objects, refs, clock, b.id(), c.id())
@@ -1338,7 +1381,10 @@ test "work item: list supports kind/state filters" {
   let all = hub.list_work_items(objects)
   @test.assert_eq(all.length(), 2)
 
-  let closed = hub.list_work_items(objects, state=Some(@bitx_hub.WorkItemState::Closed))
+  let closed = hub.list_work_items(
+    objects,
+    state=Some(@bitx_hub.WorkItemState::Closed),
+  )
   @test.assert_eq(closed.length(), 2)
 
   let issue_only = hub.list_work_items(
@@ -1357,7 +1403,10 @@ test "work item: list supports kind/state filters" {
   @test.assert_eq(pr_only.length(), 1)
   @test.assert_eq(pr_only[0].kind(), @bitx_hub.WorkItemKind::PullRequest)
 
-  let merged = hub.list_work_items(objects, state=Some(@bitx_hub.WorkItemState::Merged))
+  let merged = hub.list_work_items(
+    objects,
+    state=Some(@bitx_hub.WorkItemState::Merged),
+  )
   @test.assert_eq(merged.length(), 0)
 }
 
@@ -1634,7 +1683,9 @@ test "pr merge_commit round-trip" {
     merge_commit=Some(merge_id),
   )
   let serialized = pr.serialize()
-  let parsed = @bitx_hub.parse_legacy_pull_request(serialized) catch { _ => panic() }
+  let parsed = @bitx_hub.parse_legacy_pull_request(serialized) catch {
+    _ => panic()
+  }
   assert_true(parsed.merge_commit() is Some(_))
   guard parsed.merge_commit() is Some(mc) else { panic() }
   @test.assert_eq(mc.to_hex(), "abcdef0123456789abcdef0123456789abcdef01")
@@ -1657,7 +1708,9 @@ test "pr merge_commit none round-trip" {
     [],
   )
   let serialized = pr.serialize()
-  let parsed = @bitx_hub.parse_legacy_pull_request(serialized) catch { _ => panic() }
+  let parsed = @bitx_hub.parse_legacy_pull_request(serialized) catch {
+    _ => panic()
+  }
   assert_true(parsed.merge_commit() is None)
 }
 
@@ -1935,19 +1988,37 @@ test "hub: list sync_links for repo" {
     objects,
     refs,
     clock,
-    @bitx_hub.SyncLink::new("id-1", "issue", "github", "owner/repo", remote_number=1),
+    @bitx_hub.SyncLink::new(
+      "id-1",
+      "issue",
+      "github",
+      "owner/repo",
+      remote_number=1,
+    ),
   )
   hub.put_sync_link(
     objects,
     refs,
     clock,
-    @bitx_hub.SyncLink::new("id-2", "pr", "github", "owner/repo", remote_number=2),
+    @bitx_hub.SyncLink::new(
+      "id-2",
+      "pr",
+      "github",
+      "owner/repo",
+      remote_number=2,
+    ),
   )
   hub.put_sync_link(
     objects,
     refs,
     clock,
-    @bitx_hub.SyncLink::new("id-3", "issue", "github", "other/repo", remote_number=3),
+    @bitx_hub.SyncLink::new(
+      "id-3",
+      "issue",
+      "github",
+      "other/repo",
+      remote_number=3,
+    ),
   )
   let links = hub.list_sync_links(objects, repo="owner/repo")
   @test.assert_eq(links.length(), 2)
@@ -1963,7 +2034,13 @@ test "hub: find sync_link by remote number" {
     objects,
     refs,
     clock,
-    @bitx_hub.SyncLink::new("id-1", "issue", "github", "owner/repo", remote_number=42),
+    @bitx_hub.SyncLink::new(
+      "id-1",
+      "issue",
+      "github",
+      "owner/repo",
+      remote_number=42,
+    ),
   )
   let found = hub.find_sync_link_by_remote(objects, "github", "owner/repo", 42)
   assert_true(found is Some(_))

@@ -122,20 +122,20 @@ pub struct Rule {
   /// Whether the pattern contains a slash (affects matching behavior)
   has_slash : Bool
   /// Length of base string (cached for fast prefix check)
-  base_len : Int
+  base_len : Int32
 }
 
 ///|
 /// A collection of ignore rules that can check if paths are ignored.
 pub struct Matcher {
   rules : Array[Rule]
-  mut negation_count : Int
+  mut negation_count : Int32
 }
 
 ///|
 /// Create a new empty matcher.
 pub fn Matcher::new() -> Matcher {
-  { rules: [], negation_count: 0 }
+  { rules: [], negation_count: 0, }
 }
 
 ///|
@@ -175,7 +175,7 @@ pub fn Matcher::is_ignored(
 
 ///|
 /// Remove rules added after a certain point (for backtracking during traversal).
-pub fn Matcher::truncate(self : Matcher, len : Int) -> Unit {
+pub fn Matcher::truncate(self : Matcher, len : Int32) -> Unit {
   let mut i = len
   let total = self.rules.length()
   while i < total {
@@ -189,7 +189,7 @@ pub fn Matcher::truncate(self : Matcher, len : Int) -> Unit {
 
 ///|
 /// Get current number of rules.
-pub fn Matcher::len(self : Matcher) -> Int {
+pub fn Matcher::len(self : Matcher) -> Int32 {
   self.rules.length()
 }
 
@@ -254,7 +254,7 @@ fn negation_literal_prefix(pattern : String) -> String {
 
 ///|
 let char_open_bracket : UInt16 = {
-  let c : Int = '['.to_int()
+  let c : Int32 = '['.to_int()
   c.to_uint16()
 }
 
@@ -353,19 +353,19 @@ pub fn parse(content : String, base : String) -> Array[Rule] {
 
 ///|
 let char_star : UInt16 = {
-  let c : Int = '*'.to_int()
+  let c : Int32 = '*'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_question : UInt16 = {
-  let c : Int = '?'.to_int()
+  let c : Int32 = '?'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_slash : UInt16 = {
-  let c : Int = '/'.to_int()
+  let c : Int32 = '/'.to_int()
   c.to_uint16()
 }
 
@@ -415,8 +415,8 @@ pub fn match_glob(pattern : String, text : String) -> Bool {
 fn match_glob_precompiled_range(
   p : FixedArray[UInt16],
   text : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Bool {
   let plen = p.length()
   let mut pi = 0
@@ -458,13 +458,13 @@ fn match_glob_precompiled_range(
 /// Returned by `glob_match_one` for a malformed pattern (an unterminated
 /// bracket expression or a trailing backslash), which, as in git, never
 /// matches anything.
-let glob_abort : Int = -2
+let glob_abort : Int32 = -2
 
 ///|
 /// Match the single-character pattern token at `pi` (a literal, `?`, an
 /// escaped character or a bracket expression) against `c`. Returns the index
 /// after the token on a match, -1 on a mismatch, or `glob_abort`.
-fn glob_match_one(p : FixedArray[UInt16], pi : Int, c : UInt16) -> Int {
+fn glob_match_one(p : FixedArray[UInt16], pi : Int32, c : UInt16) -> Int32 {
   let tok = p[pi]
   if tok == char_question {
     pi + 1
@@ -487,7 +487,7 @@ fn glob_match_one(p : FixedArray[UInt16], pi : Int, c : UInt16) -> Int {
 
 ///|
 /// Match the bracket expression starting at `p[pi] == '['` against `c`.
-fn glob_match_class(p : FixedArray[UInt16], pi : Int, c : UInt16) -> Int {
+fn glob_match_class(p : FixedArray[UInt16], pi : Int32, c : UInt16) -> Int32 {
   let plen = p.length()
   let mut i = pi + 1
   let negated = i < plen && (p[i] == char_bang || p[i] == char_caret)
@@ -556,7 +556,7 @@ fn glob_match_class(p : FixedArray[UInt16], pi : Int, c : UInt16) -> Int {
 
 ///|
 /// Index of the `:` closing a `[:name:]` whose name starts at `start`.
-fn glob_posix_class_end(p : FixedArray[UInt16], start : Int) -> Int? {
+fn glob_posix_class_end(p : FixedArray[UInt16], start : Int32) -> Int32? {
   let mut j = start
   while j + 1 < p.length() {
     if p[j] == char_colon && p[j + 1] == char_close_bracket {
@@ -573,8 +573,8 @@ fn glob_posix_class_end(p : FixedArray[UInt16], start : Int) -> Int? {
 ///|
 fn glob_posix_class_matches(
   p : FixedArray[UInt16],
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   c : UInt16,
 ) -> Bool {
   let name = StringBuilder()
@@ -609,37 +609,37 @@ fn glob_posix_class_matches(
 
 ///|
 let char_backslash : UInt16 = {
-  let c : Int = '\\'.to_int()
+  let c : Int32 = '\\'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_close_bracket : UInt16 = {
-  let c : Int = ']'.to_int()
+  let c : Int32 = ']'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_bang : UInt16 = {
-  let c : Int = '!'.to_int()
+  let c : Int32 = '!'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_caret : UInt16 = {
-  let c : Int = '^'.to_int()
+  let c : Int32 = '^'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_colon : UInt16 = {
-  let c : Int = ':'.to_int()
+  let c : Int32 = ':'.to_int()
   c.to_uint16()
 }
 
 ///|
 let char_dash : UInt16 = {
-  let c : Int = '-'.to_int()
+  let c : Int32 = '-'.to_int()
   c.to_uint16()
 }
 
@@ -648,7 +648,7 @@ fn rule_applies(rule : Rule, path : String, is_dir : Bool) -> Bool {
   // Inline relative_to_base check to avoid Option allocation
   let blen = rule.base_len
   let plen = path.length()
-  let rel_start : Int = if blen == 0 {
+  let rel_start : Int32 = if blen == 0 {
     0
   } else {
     if plen < blen {
@@ -684,8 +684,8 @@ fn rule_applies(rule : Rule, path : String, is_dir : Bool) -> Bool {
 fn match_dir_rule_range(
   rule : Rule,
   path : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   is_dir : Bool,
 ) -> Bool {
   // For dir rules, try matching against each directory prefix.
@@ -713,8 +713,8 @@ fn match_dir_rule_range(
 fn match_rule_path_range(
   rule : Rule,
   path : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Bool {
   if rule.has_slash || rule.anchored {
     // Path-based matching: match segments against precompiled pattern segments
@@ -746,10 +746,10 @@ fn match_rule_path_range(
 /// Match precompiled pattern segments against path segments in-place.
 fn match_segments_range(
   pats : Array[FixedArray[UInt16]],
-  pi : Int,
+  pi : Int32,
   path : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Bool {
   if pi >= pats.length() {
     return start >= end

@@ -3,9 +3,9 @@
 
 ///|
 pub(all) enum DiffEditOp {
-  Keep(Int, Int) // old_idx, new_idx
-  Delete(Int) // old_idx
-  Insert(Int) // new_idx
+  Keep(Int32, Int32) // old_idx, new_idx
+  Delete(Int32) // old_idx
+  Insert(Int32) // new_idx
 }
 
 ///|
@@ -27,8 +27,8 @@ pub fn myers_diff(
   }
   let max = n + m
   let size = 2 * max + 1
-  let v : Array[Int] = Array::make(size, 0)
-  let traces : Array[Array[Int]] = []
+  let v : Array[Int32] = Array::make(size, 0)
+  let traces : Array[Array[Int32]] = []
   let mut found = false
   let mut final_d = 0
   for d = 0; d <= max; d = d + 1 {
@@ -109,7 +109,7 @@ pub fn split_lines(data : Bytes) -> Array[String] {
 
 ///|
 /// Format a unified diff hunk range (e.g., "1,3" or "5").
-pub fn format_range(start : Int, count : Int) -> String {
+pub fn format_range(start : Int32, count : Int32) -> String {
   if count == 0 {
     "\{start},0"
   } else if count == 1 {
@@ -125,7 +125,7 @@ pub fn unified_hunks(
   out : Array[String],
   old_content : Bytes?,
   new_content : Bytes?,
-  context_lines? : Int = 3,
+  context_lines~ : Int32 = 3,
 ) -> Unit {
   guard old_content is Some(_) || new_content is Some(_) else { return }
   let old_lines = match old_content {
@@ -148,7 +148,7 @@ pub fn unified_hunks(
     return
   }
   let edits = myers_diff(old_lines, new_lines)
-  let annotated : Array[(Int, Int, Int, String)] = []
+  let annotated : Array[(Int32, Int32, Int32, String)] = []
   for edit in edits {
     match edit {
       DiffEditOp::Keep(oi, ni) => annotated.push((0, oi, ni, old_lines[oi]))
@@ -156,7 +156,7 @@ pub fn unified_hunks(
       DiffEditOp::Insert(ni) => annotated.push((2, -1, ni, new_lines[ni]))
     }
   }
-  let changes : Array[(Int, Int)] = []
+  let changes : Array[(Int32, Int32)] = []
   let mut i = 0
   while i < annotated.length() {
     if annotated[i].0 != 0 {
@@ -172,7 +172,7 @@ pub fn unified_hunks(
   if changes.length() == 0 {
     return
   }
-  let hunks : Array[(Int, Int)] = []
+  let hunks : Array[(Int32, Int32)] = []
   let mut hunk_start = if changes[0].0 > context_lines {
     changes[0].0 - context_lines
   } else {
@@ -293,7 +293,7 @@ pub fn unified_hunks(
 
 ///|
 /// Count lines in byte content.
-pub fn count_lines(data : Bytes) -> Int {
+pub fn count_lines(data : Bytes) -> Int32 {
   let mut count = 0
   for b in data {
     if b == b'\n' {

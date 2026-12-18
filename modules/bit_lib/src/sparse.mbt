@@ -487,8 +487,8 @@ pub fn sparse_checkout_init(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  cone? : Bool = false,
-  update_worktree? : Bool = true,
+  cone~ : Bool = false,
+  update_worktree~ : Bool = true,
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_root_git_dir(rfs, root)
   // extensions.worktreeConfig belongs in the shared (common dir) config.
@@ -632,7 +632,7 @@ pub fn sparse_checkout_disable(
     if skip.contains(e.path) &&
       !is_gitlink_mode_int(e.mode) &&
       @bitio.worktree_entry_meta_sync(rfs, join_path(root, e.path)) is None {
-      to_write[e.path] = { id: e.id, mode: e.mode }
+      to_write[e.path] = { id: e.id, mode: e.mode, }
     }
   }
   write_worktree_from_files(db, fs, rfs, root, git_dir, to_write)
@@ -649,7 +649,7 @@ pub fn sparse_checkout_reapply(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  leave? : Map[String, Bool] = Map([]),
+  leave~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_root_git_dir(rfs, root)
   if !is_sparse_checkout_enabled(rfs, git_dir) {
@@ -871,7 +871,7 @@ fn sparse_parent_dirs(path : String) -> Array[String] {
 }
 
 ///|
-fn sparse_path_depth(path : String) -> Int {
+fn sparse_path_depth(path : String) -> Int32 {
   let mut depth = 0
   for i = 0; i < path.length(); i = i + 1 {
     if path.unsafe_get(i) == '/' {
@@ -997,8 +997,8 @@ fn sparse_update_worktree(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  preserve_index? : Bool = false,
-  leave? : Map[String, Bool] = Map([]),
+  preserve_index~ : Bool = false,
+  leave~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_root_git_dir(rfs, root)
   if !rfs.is_file(join_path(git_dir, "index")) {
@@ -1020,9 +1020,9 @@ fn sparse_update_worktree(
     Some(commit_id) => {
       let db = ObjectDb::load(rfs, git_dir)
       let autocrlf = read_autocrlf_setting(rfs, git_dir)
-      let current_raw_entries = read_index_entries(rfs, git_dir).filter(e => !unmerged.contains(
-        e.path,
-      ))
+      let current_raw_entries = read_index_entries(rfs, git_dir).filter(e => {
+        !unmerged.contains(e.path)
+      })
       // Like git, the index is kept as is (staged changes survive); only
       // the skip-worktree bits and the worktree files change.
       let current_entries = expand_sparse_index_entries(
@@ -1039,7 +1039,7 @@ fn sparse_update_worktree(
       let skip_paths : Array[String] = []
       let emptied : Array[String] = []
       for entry in current_entries {
-        all_files[entry.path] = { id: entry.id, mode: entry.mode }
+        all_files[entry.path] = { id: entry.id, mode: entry.mode, }
         let abs = join_path(root, entry.path)
         let present = @bitio.worktree_entry_meta_sync(rfs, abs) is Some(_)
         if matches_sparse_pattern(entry.path, patterns) {
@@ -1048,7 +1048,7 @@ fn sparse_update_worktree(
           if prev_skip.contains(entry.path) &&
             !present &&
             !is_gitlink_mode_int(entry.mode) {
-            to_write[entry.path] = { id: entry.id, mode: entry.mode }
+            to_write[entry.path] = { id: entry.id, mode: entry.mode, }
           }
           continue
         }
@@ -1190,7 +1190,8 @@ pub fn note_sparse_not_updated(
   }
   let patterns = read_sparse_patterns(rfs, git_dir) catch { _ => return }
   for p in paths {
-    if matches_sparse_pattern(p, patterns) && !sparse_not_updated_paths.contains(p) {
+    if matches_sparse_pattern(p, patterns) &&
+      !sparse_not_updated_paths.contains(p) {
       sparse_not_updated_paths.push(p)
     }
   }

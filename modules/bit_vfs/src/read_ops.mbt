@@ -440,7 +440,7 @@ pub async fn Fs::prefetch(
   read_fs : &@bit.RepoFileSystem,
   write_fs : &@bit.FileSystem,
   paths : Array[String],
-) -> Int raise @bit.GitError {
+) -> Int32 raise @bit.GitError {
   let promisor_db = self.get_promisor_db(read_fs)
   guard promisor_db is Some(pdb) else { return 0 }
   if !pdb.has_promisor() {
@@ -516,7 +516,12 @@ fn glob_match(pattern : String, path : String) -> Bool {
 }
 
 ///|
-fn glob_match_impl(pattern : String, pi : Int, path : String, si : Int) -> Bool {
+fn glob_match_impl(
+  pattern : String,
+  pi : Int32,
+  path : String,
+  si : Int32,
+) -> Bool {
   let plen = pattern.length()
   let slen = path.length()
   // Both exhausted
@@ -585,7 +590,7 @@ pub async fn Fs::prefetch_glob(
   read_fs : &@bit.RepoFileSystem,
   write_fs : &@bit.FileSystem,
   pattern : String,
-) -> Int raise @bit.GitError {
+) -> Int32 raise @bit.GitError {
   // Collect all files matching the pattern
   let matching : Array[String] = []
   self.collect_matching_files(read_fs, "", pattern, matching)
@@ -625,7 +630,7 @@ fn Fs::collect_matching_files(
 pub fn Fs::collect_files_bfs(
   self : Fs,
   read_fs : &@bit.RepoFileSystem,
-  limit : Int,
+  limit : Int32,
 ) -> Array[String] raise @bit.GitError {
   let result : Array[String] = []
   let queue : Array[String] = [""]
@@ -657,8 +662,8 @@ pub async fn Fs::prefetch_bfs(
   self : Fs,
   read_fs : &@bit.RepoFileSystem,
   write_fs : &@bit.FileSystem,
-  limit : Int,
-) -> Int raise @bit.GitError {
+  limit : Int32,
+) -> Int32 raise @bit.GitError {
   let files = self.collect_files_bfs(read_fs, limit)
   self.prefetch(read_fs, write_fs, files)
 }
@@ -669,7 +674,7 @@ pub async fn Fs::prefetch_bfs(
 pub fn Fs::get_pending_fetches(
   self : Fs,
   read_fs : &@bit.RepoFileSystem,
-  limit : Int,
+  limit : Int32,
 ) -> Array[String] raise @bit.GitError {
   let files = self.collect_files_bfs(read_fs, limit)
   let pending : Array[String] = []

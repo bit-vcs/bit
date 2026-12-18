@@ -37,16 +37,12 @@ async fn handle_multi_pack_index(args : Array[String]) -> Unit raise Error {
       "--progress" => progress = true
       "--no-progress" => progress = false
       "--batch-size" if i + 1 < args.length() => {
-        batch_size = @string.parse_int(args[i + 1]) catch {
-          _ => 0
-        }
+        batch_size = @string.parse_int(args[i + 1]) catch { _ => 0 }
         i += 2
         continue
       }
       _ if arg.has_prefix("--batch-size=") =>
-        batch_size = @string.parse_int(arg[13:].to_owned()) catch {
-          _ => 0
-        }
+        batch_size = @string.parse_int(arg[13:].to_owned()) catch { _ => 0 }
       "--preferred-pack" if i + 1 < args.length() => {
         preferred_pack = Some(args[i + 1])
         i += 2
@@ -208,7 +204,7 @@ async fn midx_write(
     @sys.exit(1)
     return
   }
-  let pack_mtimes : Array[Int] = []
+  let pack_mtimes : Array[Int32] = []
   for pack_name in pack_files {
     let idx_path = pack_dir +
       "/" +
@@ -228,7 +224,7 @@ async fn midx_write(
     pack_mtimes.push(pack_mtime)
   }
   let oid_version = midx_repo_oid_version(pack_dir)
-  let mut preferred_pack_idx : Int? = None
+  let mut preferred_pack_idx : Int32? = None
   // Collect all objects from all packs
   let all_entries : Array[MidxEntry] = []
   for pack_idx, pack_name in pack_files {
@@ -348,7 +344,7 @@ async fn midx_write(
 }
 
 ///|
-fn midx_repo_oid_version(pack_dir : String) -> Int {
+fn midx_repo_oid_version(pack_dir : String) -> Int32 {
   let objects_dir = parent_dir(pack_dir)
   let git_dir = parent_dir(objects_dir)
   match bit_config_get(git_dir, "extensions", "objectformat") {
@@ -456,7 +452,7 @@ async fn midx_verify(
         return
       }
     }
-    chunks.push({ id, start: chunk_offset, end: next_offset })
+    chunks.push({ id, start: chunk_offset, end: next_offset, })
   }
   let terminator_id = midx_read_u32(data, 12 + num_chunks * 12)
   if terminator_id != 0 {
@@ -779,7 +775,7 @@ async fn midx_expire(
 async fn midx_repack(
   fs : OsFs,
   pack_dir : String,
-  batch_size : Int,
+  batch_size : Int32,
   progress : Bool,
 ) -> Unit raise Error {
   let pack_usage = midx_read_pack_usage(fs, pack_dir)
@@ -925,47 +921,47 @@ async fn midx_repack(
 /// MIDX entry for building
 priv struct MidxEntry {
   id : @bitcore.ObjectId
-  pack_idx : Int
-  pack_mtime : Int
-  offset_hi : Int
-  offset : Int
+  pack_idx : Int32
+  pack_mtime : Int32
+  offset_hi : Int32
+  offset : Int32
 }
 
 ///|
 priv struct MidxChunkRange {
   id : String
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
 }
 
 ///|
 priv struct MidxRepackPack {
-  pack_idx : Int
+  pack_idx : Int32
   pack_name : String
-  mtime : Int
-  referenced_objects : Int
-  total_objects : Int
-  pack_size : Int
+  mtime : Int32
+  referenced_objects : Int32
+  total_objects : Int32
+  pack_size : Int32
 }
 
 ///|
 priv struct MidxRidxEntry {
-  midx_pos : Int
-  pack_idx : Int
-  offset_hi : Int
-  offset : Int
+  midx_pos : Int32
+  pack_idx : Int32
+  offset_hi : Int32
+  offset : Int32
 }
 
 ///|
 priv struct MidxBitmapTip {
   id : @bitcore.ObjectId
-  midx_pos : Int
+  midx_pos : Int32
 }
 
 ///|
 priv struct MidxBitmapCandidate {
   id : @bitcore.ObjectId
-  midx_pos : Int
+  midx_pos : Int32
   preferred : Bool
 }
 
@@ -1007,7 +1003,7 @@ fn midx_pack_is_cruft(fs : OsFs, pack_dir : String, pack_name : String) -> Bool 
 }
 
 ///|
-async fn midx_pack_mtime(pack_path : String) -> Int {
+async fn midx_pack_mtime(pack_path : String) -> Int32 {
   let (sec, _nsec) = asyncfs_mtime_pair(pack_path[:], follow_symlink=true) catch {
     _ => (0L, 0)
   }
@@ -1016,10 +1012,10 @@ async fn midx_pack_mtime(pack_path : String) -> Int {
 
 ///|
 fn midx_expected_repack_size(
-  referenced_objects : Int,
-  total_objects : Int,
-  pack_size : Int,
-) -> Int {
+  referenced_objects : Int32,
+  total_objects : Int32,
+  pack_size : Int32,
+) -> Int32 {
   if referenced_objects <= 0 || total_objects <= 0 || pack_size <= 0 {
     return 0
   }
@@ -1032,7 +1028,7 @@ fn midx_expected_repack_size(
 fn midx_read_pack_usage(
   fs : OsFs,
   pack_dir : String,
-) -> (Array[String], Array[Int])? {
+) -> (Array[String], Array[Int32])? {
   let midx_path = pack_dir + "/multi-pack-index"
   if !fs.is_file(midx_path) {
     return None
@@ -1042,7 +1038,9 @@ fn midx_read_pack_usage(
 }
 
 ///|
-fn midx_read_pack_usage_from_data(data : Bytes) -> (Array[String], Array[Int])? {
+fn midx_read_pack_usage_from_data(
+  data : Bytes,
+) -> (Array[String], Array[Int32])? {
   if data.length() < 12 {
     return None
   }
@@ -1073,7 +1071,7 @@ fn midx_read_pack_usage_from_data(data : Bytes) -> (Array[String], Array[Int])? 
     pack_names.push(midx_pack_name_from_pnam(idx_name))
     start = end + 1
   }
-  let referenced_counts : Array[Int] = Array::make(num_packs, 0)
+  let referenced_counts : Array[Int32] = Array::make(num_packs, 0)
   let oidf_offset = midx_find_chunk(data, num_chunks, "OIDF")
   let oidf_end = midx_find_chunk_end(data, num_chunks, "OIDF")
   let ooff_offset = midx_find_chunk(data, num_chunks, "OOFF")
@@ -1267,7 +1265,7 @@ async fn midx_write_bitmap(
   pack_files : Array[String],
   entries : Array[MidxEntry],
   midx_bytes : Bytes,
-  preferred_pack_idx : Int?,
+  preferred_pack_idx : Int32?,
   refs_snapshot : String?,
 ) -> Unit raise Error {
   let checksum_hex = midx_checksum_hex(midx_bytes)
@@ -1279,11 +1277,11 @@ async fn midx_write_bitmap(
   let checksum_offset = midx_bytes.length() - 20
   let checksum = FixedArray::makei(20, i => midx_bytes[checksum_offset + i])
   let object_count = entries.length()
-  let midx_pos_by_oid : Map[String, Int] = Map([])
+  let midx_pos_by_oid : Map[String, Int32] = Map([])
   for midx_pos, entry in entries {
     midx_pos_by_oid[entry.id.to_hex()] = midx_pos
   }
-  let object_type_by_midx_pos : Array[Int] = Array::make(object_count, -1)
+  let object_type_by_midx_pos : Array[Int32] = Array::make(object_count, -1)
   for pack_idx, pack_name in pack_files {
     let pack_data = fs.read_file(pack_dir + "/" + pack_name) catch {
       _ => {
@@ -1326,7 +1324,7 @@ async fn midx_write_bitmap(
     )
     return
   }
-  let pack_pos_by_midx_pos : Array[Int] = Array::make(object_count, -1)
+  let pack_pos_by_midx_pos : Array[Int32] = Array::make(object_count, -1)
   for pack_pos, midx_pos in pack_pos_to_midx {
     pack_pos_by_midx_pos[midx_pos] = pack_pos
   }
@@ -1339,7 +1337,7 @@ async fn midx_write_bitmap(
   if bitmap_tips.length() == 0 {
     for midx_pos, obj_type in object_type_by_midx_pos {
       if obj_type == 1 {
-        bitmap_tips.push({ id: entries[midx_pos].id, midx_pos })
+        bitmap_tips.push({ id: entries[midx_pos].id, midx_pos, })
         break
       }
     }
@@ -1349,10 +1347,10 @@ async fn midx_write_bitmap(
     return
   }
   bitmap_tips.sort_by(fn(a, b) { a.midx_pos - b.midx_pos })
-  let commit_positions : Array[Int] = []
-  let tree_positions : Array[Int] = []
-  let blob_positions : Array[Int] = []
-  let tag_positions : Array[Int] = []
+  let commit_positions : Array[Int32] = []
+  let tree_positions : Array[Int32] = []
+  let blob_positions : Array[Int32] = []
+  let tag_positions : Array[Int32] = []
   for pack_pos, midx_pos in pack_pos_to_midx {
     match object_type_by_midx_pos[midx_pos] {
       1 => commit_positions.push(pack_pos)
@@ -1362,7 +1360,7 @@ async fn midx_write_bitmap(
       _ => ()
     }
   }
-  let reachable_positions_by_tip : Array[Array[Int]] = []
+  let reachable_positions_by_tip : Array[Array[Int32]] = []
   for tip in bitmap_tips {
     let reachable = @bitlib.collect_reachable_objects(db, fs, tip.id) catch {
       _ => {
@@ -1372,7 +1370,7 @@ async fn midx_write_bitmap(
         return
       }
     }
-    let positions : Array[Int] = []
+    let positions : Array[Int32] = []
     for obj in reachable {
       match midx_pos_by_oid.get(obj.id.to_hex()) {
         Some(midx_pos) => {
@@ -1398,7 +1396,7 @@ async fn midx_write_bitmap(
   let name_hash_by_oid = midx_collect_name_hashes_from_pack_bitmaps(
     fs, pack_dir, pack_files,
   )
-  let name_hash_by_midx_pos : Array[Int] = Array::make(object_count, 0)
+  let name_hash_by_midx_pos : Array[Int32] = Array::make(object_count, 0)
   let mut has_name_hash = false
   for midx_pos, entry in entries {
     let hash = match name_hash_by_oid.get(entry.id.to_hex()) {
@@ -1486,8 +1484,8 @@ fn midx_collect_name_hashes_from_pack_bitmaps(
   fs : OsFs,
   pack_dir : String,
   pack_files : Array[String],
-) -> Map[String, Int] {
-  let out : Map[String, Int] = Map([])
+) -> Map[String, Int32] {
+  let out : Map[String, Int32] = Map([])
   for pack_name in pack_files {
     let hashes = midx_read_pack_bitmap_name_hashes(fs, pack_dir, pack_name)
     for oid_hex, hash in hashes {
@@ -1505,8 +1503,8 @@ fn midx_read_pack_bitmap_name_hashes(
   fs : OsFs,
   pack_dir : String,
   pack_name : String,
-) -> Map[String, Int] {
-  let out : Map[String, Int] = Map([])
+) -> Map[String, Int32] {
+  let out : Map[String, Int32] = Map([])
   let stem = midx_pack_stem(pack_name)
   let bitmap_path = pack_dir + "/" + stem + ".bitmap"
   let bitmap_data = fs.read_file(bitmap_path) catch { _ => return out }
@@ -1537,8 +1535,8 @@ fn midx_read_pack_bitmap_name_hashes(
 ///|
 fn midx_parse_bitmap_hash_cache(
   data : Bytes,
-  object_count : Int,
-) -> Array[Int]? {
+  object_count : Int32,
+) -> Array[Int32]? {
   if data.length() < 32 {
     return None
   }
@@ -1568,7 +1566,7 @@ fn midx_parse_bitmap_hash_cache(
   if hash_start < 32 || hash_start + hash_bytes > data.length() - trailer_size {
     return None
   }
-  let out : Array[Int] = []
+  let out : Array[Int32] = []
   for i in 0..<object_count {
     out.push(midx_read_u32(data, hash_start + i * 4))
   }
@@ -1654,12 +1652,12 @@ fn midx_checksum_hex(data : Bytes) -> String {
 
 ///|
 fn midx_build_ewah_bitmap(
-  bit_size : Int,
-  positions : Array[Int],
+  bit_size : Int32,
+  positions : Array[Int32],
 ) -> Array[Byte] {
   let word_count = if bit_size <= 0 { 0 } else { (bit_size + 63) / 64 }
-  let word_hi : Array[Int] = Array::make(word_count, 0)
-  let word_lo : Array[Int] = Array::make(word_count, 0)
+  let word_hi : Array[Int32] = Array::make(word_count, 0)
+  let word_lo : Array[Int32] = Array::make(word_count, 0)
   for pos in positions {
     if pos < 0 || pos >= bit_size {
       continue
@@ -1689,7 +1687,7 @@ fn midx_build_ewah_bitmap(
 }
 
 ///|
-fn midx_object_type_code(obj_type : @bitcore.ObjectType) -> Int {
+fn midx_object_type_code(obj_type : @bitcore.ObjectType) -> Int32 {
   match obj_type {
     @bitcore.ObjectType::Commit => 1
     @bitcore.ObjectType::Tree => 2
@@ -1702,11 +1700,11 @@ fn midx_object_type_code(obj_type : @bitcore.ObjectType) -> Int {
 fn midx_collect_bitmap_tips(
   fs : OsFs,
   git_dir : String,
-  midx_pos_by_oid : Map[String, Int],
+  midx_pos_by_oid : Map[String, Int32],
   refs_snapshot : String?,
 ) -> Array[MidxBitmapTip] {
   let candidates : Array[MidxBitmapCandidate] = []
-  let seen_idx_by_hex : Map[String, Int] = Map([])
+  let seen_idx_by_hex : Map[String, Int32] = Map([])
   match refs_snapshot {
     Some(path) => {
       let specs = midx_collect_snapshot_specs(fs, path)
@@ -1775,7 +1773,7 @@ fn midx_collect_bitmap_tips(
     if drop_idx >= 0 && idx == drop_idx && candidates.length() > 1 {
       continue
     }
-    tips.push({ id: candidate.id, midx_pos: candidate.midx_pos })
+    tips.push({ id: candidate.id, midx_pos: candidate.midx_pos, })
   }
   tips
 }
@@ -1783,8 +1781,8 @@ fn midx_collect_bitmap_tips(
 ///|
 fn midx_add_bitmap_candidate(
   out : Array[MidxBitmapCandidate],
-  seen_idx_by_hex : Map[String, Int],
-  midx_pos_by_oid : Map[String, Int],
+  seen_idx_by_hex : Map[String, Int32],
+  midx_pos_by_oid : Map[String, Int32],
   id : @bitcore.ObjectId,
   preferred : Bool,
 ) -> Unit {
@@ -1804,7 +1802,7 @@ fn midx_add_bitmap_candidate(
     None =>
       match midx_pos_by_oid.get(hex) {
         Some(midx_pos) => {
-          out.push({ id, midx_pos, preferred })
+          out.push({ id, midx_pos, preferred, })
           seen_idx_by_hex[hex] = out.length() - 1
         }
         None => ()
@@ -1896,8 +1894,8 @@ fn midx_collect_snapshot_specs(
 fn midx_read_pack_index(
   fs : OsFs,
   idx_path : String,
-  pack_idx : Int,
-  pack_mtime : Int,
+  pack_idx : Int32,
+  pack_mtime : Int32,
 ) -> Array[MidxEntry] {
   let entries : Array[MidxEntry] = []
   let data = fs.read_file(idx_path) catch { _ => return entries }
@@ -1970,7 +1968,7 @@ fn midx_read_pack_index(
       } else {
         raw_offset
       }
-      entries.push({ id, pack_idx, pack_mtime, offset_hi, offset })
+      entries.push({ id, pack_idx, pack_mtime, offset_hi, offset, })
     }
     return entries
   }
@@ -1987,7 +1985,7 @@ fn midx_read_pack_index(
     let id = @bitcore.ObjectId::new(
       FixedArray::makei(20, j => data[id_offset + j]),
     )
-    entries.push({ id, pack_idx, pack_mtime, offset_hi: 0, offset })
+    entries.push({ id, pack_idx, pack_mtime, offset_hi: 0, offset, })
   }
   entries
 }
@@ -1995,10 +1993,10 @@ fn midx_read_pack_index(
 ///|
 fn midx_detect_idx_oid_len(
   data : Bytes,
-  names_offset : Int,
-  object_count : Int,
-) -> Int {
-  let candidates : Array[Int] = [20, 32]
+  names_offset : Int32,
+  object_count : Int32,
+) -> Int32 {
+  let candidates : Array[Int32] = [20, 32]
   for oid_len in candidates {
     let crc_offset = names_offset + object_count * oid_len
     let offsets_offset = crc_offset + object_count * 4
@@ -2029,8 +2027,8 @@ fn midx_build(
   pack_files : Array[String],
   entries : Array[MidxEntry],
   bitmap : Bool,
-  oid_version : Int,
-  preferred_pack_idx : Int?,
+  oid_version : Int32,
+  preferred_pack_idx : Int32?,
 ) -> Bytes {
   let out : Array[Byte] = []
   let (ooff_chunk, loff_chunk) = midx_build_ooff_loff(entries)
@@ -2207,7 +2205,7 @@ fn midx_build_pnam(pack_files : Array[String]) -> Array[Byte] {
 ///|
 fn midx_build_oidf(entries : Array[MidxEntry]) -> Array[Byte] {
   // Build fanout table
-  let counts : Array[Int] = Array::make(256, 0)
+  let counts : Array[Int32] = Array::make(256, 0)
   for entry in entries {
     let first = entry.id.bytes[0].to_int()
     counts[first] = counts[first] + 1
@@ -2260,18 +2258,18 @@ fn midx_build_ooff_loff(
 
 ///|
 fn midx_build_btmp(
-  pack_count : Int,
+  pack_count : Int32,
   entries : Array[MidxEntry],
-  preferred_pack_idx : Int?,
+  preferred_pack_idx : Int32?,
 ) -> Array[Byte] {
-  let counts : Array[Int] = Array::make(pack_count, 0)
+  let counts : Array[Int32] = Array::make(pack_count, 0)
   for entry in entries {
     if entry.pack_idx >= 0 && entry.pack_idx < pack_count {
       counts[entry.pack_idx] = counts[entry.pack_idx] + 1
     }
   }
-  let bitmap_pos_by_pack : Array[Int] = Array::make(pack_count, 0)
-  let pack_order : Array[Int] = []
+  let bitmap_pos_by_pack : Array[Int32] = Array::make(pack_count, 0)
+  let pack_order : Array[Int32] = []
   for i in 0..<pack_count {
     pack_order.push(i)
   }
@@ -2296,7 +2294,7 @@ fn midx_build_btmp(
 ///|
 fn midx_build_ridx(
   entries : Array[MidxEntry],
-  preferred_pack_idx : Int?,
+  preferred_pack_idx : Int32?,
 ) -> Array[Byte] {
   let positions = midx_build_ridx_positions(entries, preferred_pack_idx)
   let out : Array[Byte] = []
@@ -2309,8 +2307,8 @@ fn midx_build_ridx(
 ///|
 fn midx_build_ridx_positions(
   entries : Array[MidxEntry],
-  preferred_pack_idx : Int?,
-) -> Array[Int] {
+  preferred_pack_idx : Int32?,
+) -> Array[Int32] {
   let ridx_entries : Array[MidxRidxEntry] = []
   for midx_pos, entry in entries {
     ridx_entries.push({
@@ -2334,7 +2332,7 @@ fn midx_build_ridx_positions(
     }
     a.midx_pos - b.midx_pos
   })
-  let out : Array[Int] = []
+  let out : Array[Int32] = []
   for entry in ridx_entries {
     out.push(entry.midx_pos)
   }
@@ -2342,7 +2340,7 @@ fn midx_build_ridx_positions(
 }
 
 ///|
-fn midx_pack_rank(pack_idx : Int, preferred_pack_idx : Int?) -> Int {
+fn midx_pack_rank(pack_idx : Int32, preferred_pack_idx : Int32?) -> Int32 {
   match preferred_pack_idx {
     Some(pref_idx) =>
       if pack_idx == pref_idx {
@@ -2357,19 +2355,19 @@ fn midx_pack_rank(pack_idx : Int, preferred_pack_idx : Int?) -> Int {
 }
 
 ///|
-fn midx_push_u16(out : Array[Byte], value : Int) -> Unit {
+fn midx_push_u16(out : Array[Byte], value : Int32) -> Unit {
   out.push(((value >> 8) & 0xff).to_byte())
   out.push((value & 0xff).to_byte())
 }
 
 ///|
-fn midx_push_u64_parts(out : Array[Byte], hi : Int, lo : Int) -> Unit {
+fn midx_push_u64_parts(out : Array[Byte], hi : Int32, lo : Int32) -> Unit {
   midx_push_u32(out, hi)
   midx_push_u32(out, lo)
 }
 
 ///|
-fn midx_push_u32(out : Array[Byte], value : Int) -> Unit {
+fn midx_push_u32(out : Array[Byte], value : Int32) -> Unit {
   out.push(((value >> 24) & 0xff).to_byte())
   out.push(((value >> 16) & 0xff).to_byte())
   out.push(((value >> 8) & 0xff).to_byte())
@@ -2377,7 +2375,7 @@ fn midx_push_u32(out : Array[Byte], value : Int) -> Unit {
 }
 
 ///|
-fn midx_push_u64(out : Array[Byte], value : Int) -> Unit {
+fn midx_push_u64(out : Array[Byte], value : Int32) -> Unit {
   // For simplicity, we assume offsets fit in 32 bits (prepend 4 zero bytes)
   out.push(b'\x00')
   out.push(b'\x00')
@@ -2387,7 +2385,7 @@ fn midx_push_u64(out : Array[Byte], value : Int) -> Unit {
 }
 
 ///|
-fn midx_read_u32(data : Bytes, offset : Int) -> Int {
+fn midx_read_u32(data : Bytes, offset : Int32) -> Int32 {
   let b0 = data[offset].to_int()
   let b1 = data[offset + 1].to_int()
   let b2 = data[offset + 2].to_int()
@@ -2396,7 +2394,7 @@ fn midx_read_u32(data : Bytes, offset : Int) -> Int {
 }
 
 ///|
-fn midx_u32_lt(a : Int, b : Int) -> Bool {
+fn midx_u32_lt(a : Int32, b : Int32) -> Bool {
   let a_neg = a < 0
   let b_neg = b < 0
   if a_neg != b_neg {
@@ -2407,12 +2405,12 @@ fn midx_u32_lt(a : Int, b : Int) -> Bool {
 }
 
 ///|
-fn midx_u32_gt(a : Int, b : Int) -> Bool {
+fn midx_u32_gt(a : Int32, b : Int32) -> Bool {
   midx_u32_lt(b, a)
 }
 
 ///|
-fn midx_compare_string_lex(a : String, b : String) -> Int {
+fn midx_compare_string_lex(a : String, b : String) -> Int32 {
   let min_len = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<min_len {
     let av = a[i].to_int()
@@ -2443,7 +2441,7 @@ fn midx_sort_strings_lex_in_place(values : Array[String]) -> Unit {
 }
 
 ///|
-fn midx_compare_oid(a : @bitcore.ObjectId, b : @bitcore.ObjectId) -> Int {
+fn midx_compare_oid(a : @bitcore.ObjectId, b : @bitcore.ObjectId) -> Int32 {
   for i in 0..<20 {
     let av = a.bytes[i].to_int()
     let bv = b.bytes[i].to_int()
@@ -2455,12 +2453,12 @@ fn midx_compare_oid(a : @bitcore.ObjectId, b : @bitcore.ObjectId) -> Int {
 }
 
 ///|
-fn midx_chunk_id_string(data : Bytes, offset : Int) -> String {
+fn midx_chunk_id_string(data : Bytes, offset : Int32) -> String {
   String::from_array([
-    Int::unsafe_to_char(data[offset].to_int()),
-    Int::unsafe_to_char(data[offset + 1].to_int()),
-    Int::unsafe_to_char(data[offset + 2].to_int()),
-    Int::unsafe_to_char(data[offset + 3].to_int()),
+    Int32::unsafe_to_char(data[offset].to_int()),
+    Int32::unsafe_to_char(data[offset + 1].to_int()),
+    Int32::unsafe_to_char(data[offset + 2].to_int()),
+    Int32::unsafe_to_char(data[offset + 3].to_int()),
   ])
 }
 
@@ -2478,7 +2476,11 @@ fn midx_find_chunk_range(
 }
 
 ///|
-fn midx_find_chunk(data : Bytes, num_chunks : Int, chunk_id : String) -> Int {
+fn midx_find_chunk(
+  data : Bytes,
+  num_chunks : Int32,
+  chunk_id : String,
+) -> Int32 {
   let header_size = 12
   for i in 0..<num_chunks {
     let entry_offset = header_size + i * 12
@@ -2487,10 +2489,10 @@ fn midx_find_chunk(data : Bytes, num_chunks : Int, chunk_id : String) -> Int {
     let id2 = data[entry_offset + 2].to_int()
     let id3 = data[entry_offset + 3].to_int()
     let id_str = String::from_array([
-      Int::unsafe_to_char(id0),
-      Int::unsafe_to_char(id1),
-      Int::unsafe_to_char(id2),
-      Int::unsafe_to_char(id3),
+      Int32::unsafe_to_char(id0),
+      Int32::unsafe_to_char(id1),
+      Int32::unsafe_to_char(id2),
+      Int32::unsafe_to_char(id3),
     ])
     if id_str == chunk_id {
       // Read offset (8 bytes, but we use lower 4)
@@ -2503,9 +2505,9 @@ fn midx_find_chunk(data : Bytes, num_chunks : Int, chunk_id : String) -> Int {
 ///|
 fn midx_find_chunk_end(
   data : Bytes,
-  num_chunks : Int,
+  num_chunks : Int32,
   chunk_id : String,
-) -> Int {
+) -> Int32 {
   let header_size = 12
   for i in 0..<num_chunks {
     let entry_offset = header_size + i * 12
@@ -2514,10 +2516,10 @@ fn midx_find_chunk_end(
     let id2 = data[entry_offset + 2].to_int()
     let id3 = data[entry_offset + 3].to_int()
     let id_str = String::from_array([
-      Int::unsafe_to_char(id0),
-      Int::unsafe_to_char(id1),
-      Int::unsafe_to_char(id2),
-      Int::unsafe_to_char(id3),
+      Int32::unsafe_to_char(id0),
+      Int32::unsafe_to_char(id1),
+      Int32::unsafe_to_char(id2),
+      Int32::unsafe_to_char(id3),
     ])
     if id_str == chunk_id {
       // Next chunk's offset is the end
@@ -2528,10 +2530,10 @@ fn midx_find_chunk_end(
 }
 
 ///|
-fn midx_bytes_to_string(data : Bytes, start : Int, end : Int) -> String {
+fn midx_bytes_to_string(data : Bytes, start : Int32, end : Int32) -> String {
   let chars : Array[Char] = []
   for i in start..<end {
-    chars.push(Int::unsafe_to_char(data[i].to_int()))
+    chars.push(Int32::unsafe_to_char(data[i].to_int()))
   }
   String::from_array(chars)
 }
@@ -2646,7 +2648,7 @@ fn midx_cleanup_incremental_dir(fs : OsFs, pack_dir : String) -> Unit {
 fn midx_write_rev_file(
   fs : OsFs,
   rev_path : String,
-  ridx_positions : Array[Int],
+  ridx_positions : Array[Int32],
   midx_checksum_bytes : FixedArray[Byte],
 ) -> Unit {
   let out : Array[Byte] = []
@@ -2746,7 +2748,7 @@ fn midx_relink_monolithic_to_chain(fs : OsFs, pack_dir : String) -> String {
 /// repack.midxSplitFactor (Git 2.55): a multi-pack-index chain layer must be at
 /// least this many times larger than the layer above it; otherwise incremental
 /// writes compact the two together. Default 2, minimum 2.
-fn midx_repack_split_factor(pack_dir : String) -> Int {
+fn midx_repack_split_factor(pack_dir : String) -> Int32 {
   let git_dir = parent_dir(parent_dir(pack_dir))
   match bit_config_get(git_dir, "repack", "midxsplitfactor") {
     Some(v) => {
@@ -2765,7 +2767,7 @@ fn midx_repack_split_factor(pack_dir : String) -> Int {
 /// repack.midxNewLayerThreshold (Git 2.55): an incremental multi-pack-index
 /// write whose new layer holds fewer than this many objects is folded into the
 /// chain's tip instead of forming its own layer. Default 8, minimum 1.
-fn midx_repack_new_layer_threshold(pack_dir : String) -> Int {
+fn midx_repack_new_layer_threshold(pack_dir : String) -> Int32 {
   let git_dir = parent_dir(parent_dir(pack_dir))
   match bit_config_get(git_dir, "repack", "midxnewlayerthreshold") {
     Some(v) => {
@@ -2794,9 +2796,9 @@ fn midx_repack_new_layer_threshold(pack_dir : String) -> Int {
 async fn midx_compact_chain(
   fs : OsFs,
   pack_dir : String,
-  split_factor : Int,
-  new_layer_threshold : Int,
-  oid_version : Int,
+  split_factor : Int32,
+  new_layer_threshold : Int32,
+  oid_version : Int32,
 ) -> Unit raise Error {
   let inc_dir = pack_dir + "/multi-pack-index.d"
   let mut rounds = 0
@@ -2807,7 +2809,7 @@ async fn midx_compact_chain(
       return
     }
     // Per-layer object counts and pack lists.
-    let sizes : Array[Int] = []
+    let sizes : Array[Int32] = []
     let layer_packs : Array[Array[String]] = []
     for h in hashes {
       let p = inc_dir + "/multi-pack-index-" + h + ".midx"
@@ -3004,7 +3006,7 @@ async fn midx_write_incremental(
   }
   // Collect entries from new packs
   let all_entries : Array[MidxEntry] = []
-  let mut preferred_pack_idx : Int? = None
+  let mut preferred_pack_idx : Int32? = None
   for pack_idx, pack_name in new_packs {
     let idx_path = pack_dir +
       "/" +

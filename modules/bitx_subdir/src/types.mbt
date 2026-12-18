@@ -49,7 +49,7 @@ pub struct SubdirConfig {
 ///|
 /// デフォルト設定を作成
 pub fn SubdirConfig::default() -> SubdirConfig {
-  { worktree_path: None, track_history: true }
+  { worktree_path: None, track_history: true, }
 }
 
 ///|
@@ -110,15 +110,15 @@ pub struct SubdirInitConfig {
 
 ///|
 pub fn SubdirInitConfig::default() -> SubdirInitConfig {
-  { create_wrapper: true, verbose_marker: true }
+  { create_wrapper: true, verbose_marker: true, }
 }
 
 ///|
 pub fn SubdirInitConfig::new(
-  create_wrapper? : Bool = true,
-  verbose_marker? : Bool = true,
+  create_wrapper~ : Bool = true,
+  verbose_marker~ : Bool = true,
 ) -> SubdirInitConfig {
-  { create_wrapper, verbose_marker }
+  { create_wrapper, verbose_marker, }
 }
 
 ///|

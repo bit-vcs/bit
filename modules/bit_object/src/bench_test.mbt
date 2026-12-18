@@ -6,12 +6,12 @@
 /// `create_*` and `hash_object_content` sit on every write path.
 
 ///|
-fn bench_make_blob_bytes(len : Int) -> Bytes {
+fn bench_make_blob_bytes(len : Int32) -> Bytes {
   Bytes::makei(len, fn(i) { ((i * 31 + 7) % 251).to_byte() })
 }
 
 ///|
-fn bench_make_tree_entries(count : Int) -> Array[@bit_object.TreeEntry] {
+fn bench_make_tree_entries(count : Int32) -> Array[@bit_object.TreeEntry] {
   let entries : Array[@bit_object.TreeEntry] = []
   let zero_id = @bit_object.ObjectId::new(FixedArray::make(20, b'\x00'))
   for i in 0..<count {
@@ -27,13 +27,19 @@ let bench_blob_1k : Bytes = bench_make_blob_bytes(1024)
 let bench_blob_64k : Bytes = bench_make_blob_bytes(64 * 1024)
 
 ///|
-let bench_tree_entries_10 : Array[@bit_object.TreeEntry] = bench_make_tree_entries(10)
+let bench_tree_entries_10 : Array[@bit_object.TreeEntry] = bench_make_tree_entries(
+  10,
+)
 
 ///|
-let bench_tree_entries_100 : Array[@bit_object.TreeEntry] = bench_make_tree_entries(100)
+let bench_tree_entries_100 : Array[@bit_object.TreeEntry] = bench_make_tree_entries(
+  100,
+)
 
 ///|
-let bench_tree_entries_1000 : Array[@bit_object.TreeEntry] = bench_make_tree_entries(1000)
+let bench_tree_entries_1000 : Array[@bit_object.TreeEntry] = bench_make_tree_entries(
+  1000,
+)
 
 ///|
 test "bench hash_blob 1 KiB" (b : @bench.T) {

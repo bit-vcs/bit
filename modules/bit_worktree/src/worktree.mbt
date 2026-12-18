@@ -57,9 +57,9 @@ pub fn commit(
   message : String,
   author : String,
   author_timestamp : Int64,
-  committer? : String = author,
-  committer_timestamp? : Int64 = author_timestamp,
-  allow_empty? : Bool = false,
+  committer~ : String = author,
+  committer_timestamp~ : Int64 = author_timestamp,
+  allow_empty~ : Bool = false,
 ) -> @bit.ObjectId raise @bit.GitError {
   @bitlib.commit(
     fs,
@@ -82,8 +82,8 @@ pub fn commit_amend(
   message : String,
   author : String,
   author_timestamp : Int64,
-  committer? : String = author,
-  committer_timestamp? : Int64 = author_timestamp,
+  committer~ : String = author,
+  committer_timestamp~ : Int64 = author_timestamp,
 ) -> @bit.ObjectId raise @bit.GitError {
   @bitlib.commit_amend(
     fs,
@@ -103,9 +103,9 @@ pub fn rm_paths(
   rfs : &@bit.RepoFileSystem,
   root : String,
   paths : Array[String],
-  cached? : Bool = false,
-  force? : Bool = false,
-  recursive? : Bool = false,
+  cached~ : Bool = false,
+  force~ : Bool = false,
+  recursive~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   @bitlib.rm_paths(fs, rfs, root, paths, cached~, force~, recursive~)
 }
@@ -117,7 +117,7 @@ pub fn mv_path(
   root : String,
   source : String,
   dest : String,
-  force? : Bool = false,
+  force~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   @bitlib.mv_path(fs, rfs, root, source, dest, force~)
 }
@@ -166,7 +166,7 @@ pub fn write_tree_from_index(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   entries : Array[@bitlib.IndexEntry],
-  prefix? : String? = None,
+  prefix~ : String? = None,
 ) -> @bit.ObjectId raise @bit.GitError {
   @bitlib.write_tree_from_index(fs, rfs, git_dir, entries, prefix~)
 }
