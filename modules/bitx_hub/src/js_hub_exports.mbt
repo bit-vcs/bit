@@ -175,6 +175,7 @@ fn hub_make_stores(
 // --- Issue API exports ---
 
 ///|
+#export_name("hubIssueInit")
 pub fn js_hub_issue_init(host_id : Int, root : String) -> Result[Unit, String] {
   hub_wrap_error(fn() -> _ raise _ {
     let (objects, refs, _) = hub_make_stores(host_id, root)
@@ -183,6 +184,7 @@ pub fn js_hub_issue_init(host_id : Int, root : String) -> Result[Unit, String] {
 }
 
 ///|
+#export_name("hubIssueList")
 pub fn js_hub_issue_list(
   host_id : Int,
   root : String,
@@ -201,6 +203,7 @@ pub fn js_hub_issue_list(
 }
 
 ///|
+#export_name("hubIssueGet")
 pub fn js_hub_issue_get(
   host_id : Int,
   root : String,
@@ -214,6 +217,7 @@ pub fn js_hub_issue_get(
 }
 
 ///|
+#export_name("hubIssueCreate")
 pub fn js_hub_issue_create(
   host_id : Int,
   root : String,
@@ -245,6 +249,7 @@ pub fn js_hub_issue_create(
 }
 
 ///|
+#export_name("hubIssueUpdate")
 pub fn js_hub_issue_update(
   host_id : Int,
   root : String,
@@ -268,6 +273,7 @@ pub fn js_hub_issue_update(
 }
 
 ///|
+#export_name("hubIssueClose")
 pub fn js_hub_issue_close(
   host_id : Int,
   root : String,
@@ -281,6 +287,7 @@ pub fn js_hub_issue_close(
 }
 
 ///|
+#export_name("hubIssueReopen")
 pub fn js_hub_issue_reopen(
   host_id : Int,
   root : String,
@@ -294,6 +301,7 @@ pub fn js_hub_issue_reopen(
 }
 
 ///|
+#export_name("hubIssueCommentList")
 pub fn js_hub_issue_comment_list(
   host_id : Int,
   root : String,
@@ -307,6 +315,7 @@ pub fn js_hub_issue_comment_list(
 }
 
 ///|
+#export_name("hubIssueCommentAdd")
 pub fn js_hub_issue_comment_add(
   host_id : Int,
   root : String,
@@ -322,6 +331,7 @@ pub fn js_hub_issue_comment_add(
 }
 
 ///|
+#export_name("hubIssueSearch")
 pub fn js_hub_issue_search(
   host_id : Int,
   root : String,

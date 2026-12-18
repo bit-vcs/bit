@@ -414,16 +414,19 @@ extern "js" fn lib_js_destroy_host(host_id : Int) -> Unit =
   #| }
 
 ///|
+#export_name("createMemoryHost")
 pub fn js_create_memory_host() -> Int {
   lib_js_create_memory_host()
 }
 
 ///|
+#export_name("destroyHost")
 pub fn js_destroy_host(host_id : Int) -> Unit {
   lib_js_destroy_host(host_id)
 }
 
 ///|
+#export_name("hostWriteString")
 pub fn js_host_write_string(
   host_id : Int,
   path : String,
@@ -433,6 +436,7 @@ pub fn js_host_write_string(
 }
 
 ///|
+#export_name("hostReadString")
 pub fn js_host_read_string(
   host_id : Int,
   path : String,

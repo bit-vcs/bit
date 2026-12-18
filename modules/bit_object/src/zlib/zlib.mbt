@@ -111,12 +111,15 @@ pub fn zlib_decompress_at(
       raise ZlibError(
         match kind {
           Truncated => Truncated
-          Corrupt => InvalidDeflate
           TrailingData => TrailingData
           OutputLimitExceeded(limit~, observed~) =>
             OutputLimitExceeded(limit~, observed~)
           Cancelled => Cancelled
           InvalidArgument => InvalidArgument
+          // `Corrupt`, plus any kind a newer core adds: core marks this enum
+          // `#non_exhaustive` in newer releases, and `_` must still match a
+          // real constructor so older releases don't flag it as unused.
+          _ => InvalidDeflate
         },
         msg,
       )

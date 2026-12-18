@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "mizchi/bit_core" @bit,
   "mizchi/bit_object" @object,
@@ -25,18 +27,6 @@ import {
 options(
   link: {
     "js": {
-      "exports": [
-        "js_hub_issue_init:hubIssueInit",
-        "js_hub_issue_list:hubIssueList",
-        "js_hub_issue_get:hubIssueGet",
-        "js_hub_issue_create:hubIssueCreate",
-        "js_hub_issue_update:hubIssueUpdate",
-        "js_hub_issue_close:hubIssueClose",
-        "js_hub_issue_reopen:hubIssueReopen",
-        "js_hub_issue_comment_list:hubIssueCommentList",
-        "js_hub_issue_comment_add:hubIssueCommentAdd",
-        "js_hub_issue_search:hubIssueSearch",
-      ],
       "format": "esm",
     },
   },
