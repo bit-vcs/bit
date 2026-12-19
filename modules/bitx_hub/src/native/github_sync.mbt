@@ -5,7 +5,7 @@ pub struct SyncPushChange {
   action : String // "create" or "update"
   local_id : String
   title : String
-  remote_number : Int // 0 for create
+  remote_number : Int32 // 0 for create
   state_change : String // "" or "open->closed" etc.
   title_change : String // "" or "old->new"
   labels_change : String // "" or "[old]->[new]"
@@ -14,16 +14,16 @@ pub struct SyncPushChange {
 
 ///|
 pub struct SyncPushResult {
-  created : Int
-  updated : Int
+  created : Int32
+  updated : Int32
   errors : Array[String]
 }
 
 ///|
 pub struct SyncPullResult {
-  created : Int
-  updated : Int
-  skipped : Int
+  created : Int32
+  updated : Int32
+  skipped : Int32
   conflicts : Array[String]
 }
 
@@ -143,7 +143,7 @@ pub async fn github_sync_pull_issues(
       }
     }
   }
-  { created, updated, skipped, conflicts }
+  { created, updated, skipped, conflicts, }
 }
 
 ///|
@@ -262,7 +262,7 @@ pub async fn github_sync_pull_prs(
       }
     }
   }
-  { created, updated, skipped, conflicts }
+  { created, updated, skipped, conflicts, }
 }
 
 ///|
@@ -425,7 +425,7 @@ pub async fn github_sync_execute_push(
       _ => ()
     }
   }
-  { created, updated, errors }
+  { created, updated, errors, }
 }
 
 ///|
@@ -543,29 +543,29 @@ pub async fn github_sync_execute_push_prs(
       _ => ()
     }
   }
-  { created, updated, errors }
+  { created, updated, errors, }
 }
 
 ///|
 pub struct CommentSyncResult {
-  created : Int
-  updated : Int
-  deleted : Int
+  created : Int32
+  updated : Int32
+  deleted : Int32
   errors : Array[String]
 }
 
 ///|
-pub fn CommentSyncResult::created(self : CommentSyncResult) -> Int {
+pub fn CommentSyncResult::created(self : CommentSyncResult) -> Int32 {
   self.created
 }
 
 ///|
-pub fn CommentSyncResult::updated(self : CommentSyncResult) -> Int {
+pub fn CommentSyncResult::updated(self : CommentSyncResult) -> Int32 {
   self.updated
 }
 
 ///|
-pub fn CommentSyncResult::deleted(self : CommentSyncResult) -> Int {
+pub fn CommentSyncResult::deleted(self : CommentSyncResult) -> Int32 {
   self.deleted
 }
 
@@ -578,7 +578,7 @@ pub fn CommentSyncResult::errors(self : CommentSyncResult) -> Array[String] {
 /// Find a comment SyncLink by remote comment id (GitHub comment id)
 fn find_comment_sync_link_by_remote_id(
   links : Array[@hub.SyncLink],
-  remote_comment_id : Int,
+  remote_comment_id : Int32,
 ) -> @hub.SyncLink? {
   for link in links {
     if link.local_kind() == "comment" &&
@@ -612,7 +612,7 @@ pub async fn github_sync_pull_comments(
   clock : &@lib.Clock,
   repo : String,
   issue_local_id : String,
-  issue_remote_number : Int,
+  issue_remote_number : Int32,
   comments_mode : String,
 ) -> CommentSyncResult raise @bit.GitError {
   let gh_comments = github_list_comments(repo, issue_remote_number)
@@ -623,7 +623,7 @@ pub async fn github_sync_pull_comments(
   let mut deleted = 0
   let errors : Array[String] = []
   // Track which remote comment ids we've seen (for full mode delete)
-  let seen_remote_ids : Map[Int, Bool] = Map([])
+  let seen_remote_ids : Map[Int32, Bool] = Map([])
   for gh_comment in gh_comments {
     seen_remote_ids[gh_comment.id] = true
     let existing_link = find_comment_sync_link_by_remote_id(
@@ -730,7 +730,7 @@ pub async fn github_sync_pull_comments(
       }
     }
   }
-  { created, updated, deleted, errors }
+  { created, updated, deleted, errors, }
 }
 
 ///|
@@ -742,7 +742,7 @@ pub async fn github_sync_push_comments(
   clock : &@lib.Clock,
   repo : String,
   issue_local_id : String,
-  issue_remote_number : Int,
+  issue_remote_number : Int32,
   comments_mode : String,
   apply : Bool,
 ) -> CommentSyncResult raise @bit.GitError {
@@ -828,5 +828,5 @@ pub async fn github_sync_push_comments(
       }
     }
   }
-  { created, updated, deleted, errors }
+  { created, updated, deleted, errors, }
 }

@@ -12,7 +12,7 @@ fn worktree_wbtest_current_shim_cwd() -> String {
 ///|
 async fn worktree_wbtest_collect_shim_git(
   args : Array[String],
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   worktree_wbtest_shim_lock.acquire()
   defer worktree_wbtest_shim_lock.release()
   let repo_root = wbtest_resolve_repo_root()
@@ -49,7 +49,11 @@ async fn worktree_wbtest_collect_shim_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout_text = @utf8.decode(stdout) catch { _ => "" }
   let stderr_text = @utf8.decode(stderr) catch { _ => "" }
   let normalized_code = if code == 0 &&

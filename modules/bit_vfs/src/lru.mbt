@@ -22,14 +22,17 @@
 pub struct LruCache[V] {
   mut hot : Map[String, V]
   mut cold : Map[String, V]
-  mut hot_bytes : Int
-  mut cold_bytes : Int
-  max_bytes : Int
-  size_fn : (V) -> Int
+  mut hot_bytes : Int32
+  mut cold_bytes : Int32
+  max_bytes : Int32
+  size_fn : (V) -> Int32
 }
 
 ///|
-pub fn[V] LruCache::new(max_bytes : Int, size_fn : (V) -> Int) -> LruCache[V] {
+pub fn[V] LruCache::new(
+  max_bytes : Int32,
+  size_fn : (V) -> Int32,
+) -> LruCache[V] {
   {
     hot: Map([]),
     cold: Map([]),
@@ -126,12 +129,12 @@ pub fn[V] LruCache::clear(self : LruCache[V]) -> Unit {
 }
 
 ///|
-pub fn[V] LruCache::total_bytes(self : LruCache[V]) -> Int {
+pub fn[V] LruCache::total_bytes(self : LruCache[V]) -> Int32 {
   self.hot_bytes + self.cold_bytes
 }
 
 ///|
-pub fn[V] LruCache::length(self : LruCache[V]) -> Int {
+pub fn[V] LruCache::length(self : LruCache[V]) -> Int32 {
   self.hot.length() + self.cold.length()
 }
 

@@ -14,9 +14,9 @@ pub fn reset(
   root : String,
   spec : String,
   mode : ResetMode,
-  committer? : String = "unknown <unknown>",
-  timestamp? : Int64 = 0L,
-  timezone? : String = "+0000",
+  committer~ : String = "unknown <unknown>",
+  timestamp~ : Int64 = 0L,
+  timezone~ : String = "+0000",
 ) -> @bit.ObjectId raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {
@@ -82,7 +82,9 @@ pub fn reset(
             keep[e.path] = true
           }
         }
-        write_index_entries_with_skip_worktree(fs, actual_git_dir, entries, keep)
+        write_index_entries_with_skip_worktree(
+          fs, actual_git_dir, entries, keep,
+        )
       } else {
         write_index_entries_with_tree(fs, rfs, actual_git_dir, entries, tree_id)
       }
@@ -173,7 +175,9 @@ pub fn reset(
             keep[e.path] = true
           }
         }
-        write_index_entries_with_skip_worktree(fs, actual_git_dir, entries, keep)
+        write_index_entries_with_skip_worktree(
+          fs, actual_git_dir, entries, keep,
+        )
       } else {
         write_index_entries_with_tree(fs, rfs, actual_git_dir, entries, tree_id)
       }

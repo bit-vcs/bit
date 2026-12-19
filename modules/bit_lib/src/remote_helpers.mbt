@@ -31,7 +31,7 @@ pub fn is_valid_remote_name(name : String) -> Bool {
 }
 
 ///|
-fn compare_strings_lex(a : String, b : String) -> Int {
+fn compare_strings_lex(a : String, b : String) -> Int32 {
   if a == b {
     return 0
   }
@@ -587,7 +587,7 @@ pub fn parse_config_overrides() -> Map[String, String] {
 }
 
 ///|
-pub fn get_protocol_version() -> Int {
+pub fn get_protocol_version() -> Int32 {
   let bit_protocol = @bitio.env_get("GIT_PROTOCOL")
   match bit_protocol {
     Some(val) =>

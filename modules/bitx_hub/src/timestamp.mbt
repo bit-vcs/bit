@@ -2,13 +2,13 @@
 
 ///|
 /// Check if a year is a leap year
-fn is_leap_year(year : Int) -> Bool {
+fn is_leap_year(year : Int32) -> Bool {
   (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
 }
 
 ///|
 /// Days in each month for a given year
-fn days_in_month(month : Int, year : Int) -> Int {
+fn days_in_month(month : Int32, year : Int32) -> Int32 {
   match month {
     1 => 31
     2 => if is_leap_year(year) { 29 } else { 28 }
@@ -28,7 +28,7 @@ fn days_in_month(month : Int, year : Int) -> Int {
 
 ///|
 /// Days in a year
-fn days_in_year(year : Int) -> Int {
+fn days_in_year(year : Int32) -> Int32 {
   if is_leap_year(year) {
     366
   } else {
@@ -38,7 +38,7 @@ fn days_in_year(year : Int) -> Int {
 
 ///|
 /// Parse a substring as an integer
-fn parse_int_sub(s : String, start : Int, end : Int) -> Int {
+fn parse_int_sub(s : String, start : Int32, end : Int32) -> Int32 {
   let sub = String::unsafe_substring(s, start~, end~)
   parse_int(sub)
 }
@@ -125,7 +125,7 @@ pub fn unix_to_iso8601(unix : Int64) -> String {
 
 ///|
 /// Zero-pad an integer to 2 digits
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -135,7 +135,7 @@ fn pad2(n : Int) -> String {
 
 ///|
 /// Zero-pad an integer to 4 digits
-fn pad4(n : Int) -> String {
+fn pad4(n : Int32) -> String {
   if n < 10 {
     "000" + n.to_string()
   } else if n < 100 {

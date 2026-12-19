@@ -44,7 +44,11 @@ async fn rev_list_test_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
 }
 
@@ -61,7 +65,11 @@ async fn rev_list_test_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""
@@ -87,7 +95,11 @@ async fn rev_list_test_bit_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""
@@ -134,7 +146,11 @@ async fn rev_list_test_run_shim_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let text = @utf8.decode(stderr) catch { _ => "" }
   @test.assert_eq(code, 0)
   @test.assert_eq(text, "")
@@ -167,7 +183,11 @@ async fn rev_list_test_shim_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""

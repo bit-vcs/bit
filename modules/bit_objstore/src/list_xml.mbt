@@ -9,7 +9,7 @@
 ///|
 /// Text between the first `<tag>` and its matching `</tag>`, searching from
 /// `from`. Returns the text and the index just past the closing tag.
-fn xml_take(body : String, tag : String, from : Int) -> (String, Int)? {
+fn xml_take(body : String, tag : String, from : Int32) -> (String, Int32)? {
   let open_tag = "<\{tag}>"
   let close_tag = "</\{tag}>"
   let rest = String::unsafe_substring(body, start=from, end=body.length())
@@ -120,7 +120,7 @@ pub fn parse_list_objects_v2(body : String) -> ObjListing {
           Some((value, _)) => strip_etag_quotes(xml_unescape(value))
           None => ""
         }
-        entries.push({ key, size, etag })
+        entries.push({ key, size, etag, })
       }
       None => break
     }
@@ -134,5 +134,5 @@ pub fn parse_list_objects_v2(body : String) -> ObjListing {
   } else {
     None
   }
-  { entries, next }
+  { entries, next, }
 }

@@ -179,7 +179,7 @@ pub async fn relay_sign_publish_payload(
         sender, room, id, topic, timestamp_sec, nonce, payload_sha256,
       )
       let signature = relay_sign_ed25519(signing.private_key_source, message)
-      Some({ public_key: signing.public_key, signature, timestamp_sec, nonce })
+      Some({ public_key: signing.public_key, signature, timestamp_sec, nonce, })
     }
   }
 }
@@ -190,7 +190,7 @@ pub async fn relay_http_signing_config() -> RelayHttpSigningConfig? raise @bit.G
     None => None
     Some(key_source) => {
       let public_key = relay_resolve_public_key(key_source)
-      Some({ private_key_source: key_source, public_key })
+      Some({ private_key_source: key_source, public_key, })
     }
   }
 }

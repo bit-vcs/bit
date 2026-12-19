@@ -2,12 +2,12 @@
 
 ///|
 pub struct OsFs {
-  dummy : Int
+  dummy : Int32
 }
 
 ///|
 pub fn OsFs::new() -> OsFs {
-  { dummy: 0 }
+  { dummy: 0, }
 }
 
 ///|
@@ -44,7 +44,13 @@ pub impl @bitcore.FileSystem for OsFs with fn remove_dir(_self, path) {
 }
 
 ///|
-pub extend OsFs with @bitcore.FileSystem::{mkdir_p, write_file, write_string, remove_file, remove_dir}
+pub extend OsFs with @bitcore.FileSystem::{
+  mkdir_p,
+  write_file,
+  write_string,
+  remove_file,
+  remove_dir,
+}
 
 ///|
 pub impl @bitcore.RepoFileSystem for OsFs with fn read_file(_self, path) {
@@ -83,4 +89,10 @@ pub impl @bitcore.RepoFileSystem for OsFs with fn mtime(self, path) {
 }
 
 ///|
-pub extend OsFs with @bitcore.RepoFileSystem::{is_file, mtime, is_dir, read_file, readdir}
+pub extend OsFs with @bitcore.RepoFileSystem::{
+  is_file,
+  mtime,
+  is_dir,
+  read_file,
+  readdir,
+}

@@ -408,7 +408,9 @@ async fn handle_update_ref(args : Array[String]) -> Unit raise Error {
     )
     if !no_deref && has_symbolic_ref_cycle(fs, actual_git_dir, input_refname) {
       @stdio.stderr.write(
-        @utf8.encode("error: cannot lock ref '\{input_refname}': unable to resolve reference '\{input_refname}'"),
+        @utf8.encode(
+          "error: cannot lock ref '\{input_refname}': unable to resolve reference '\{input_refname}'",
+        ),
       )
       @sys.exit(1)
     }
@@ -425,13 +427,17 @@ async fn handle_update_ref(args : Array[String]) -> Unit raise Error {
         Some(cur_id) =>
           if cur_id.to_hex() != ov {
             @stdio.stderr.write(
-              @utf8.encode("error: cannot lock ref '\{refname}': is at \{cur_id.to_hex()} but expected \{ov}"),
+              @utf8.encode(
+                "error: cannot lock ref '\{refname}': is at \{cur_id.to_hex()} but expected \{ov}",
+              ),
             )
             @sys.exit(1)
           }
         None => {
           @stdio.stderr.write(
-            @utf8.encode("error: cannot lock ref '\{refname}': unable to resolve reference"),
+            @utf8.encode(
+              "error: cannot lock ref '\{refname}': unable to resolve reference",
+            ),
           )
           @sys.exit(1)
         }
@@ -502,7 +508,9 @@ async fn handle_update_ref(args : Array[String]) -> Unit raise Error {
   )
   if !no_deref && has_symbolic_ref_cycle(fs, actual_git_dir, input_refname) {
     @stdio.stderr.write(
-      @utf8.encode("error: cannot lock ref '\{input_refname}': unable to resolve reference '\{input_refname}'"),
+      @utf8.encode(
+        "error: cannot lock ref '\{input_refname}': unable to resolve reference '\{input_refname}'",
+      ),
     )
     @sys.exit(1)
   }
@@ -535,11 +543,15 @@ async fn handle_update_ref(args : Array[String]) -> Unit raise Error {
             // existing ref as "already exists" rather than a value mismatch.
             if expected_id.to_hex() == @bitcore.ObjectId::zero().to_hex() {
               @stdio.stderr.write(
-                @utf8.encode("error: cannot lock ref '\{refname}': reference already exists"),
+                @utf8.encode(
+                  "error: cannot lock ref '\{refname}': reference already exists",
+                ),
               )
             } else {
               @stdio.stderr.write(
-                @utf8.encode("error: cannot lock ref '\{refname}': is at \{cur_id.to_hex()} but expected \{expected_id.to_hex()}"),
+                @utf8.encode(
+                  "error: cannot lock ref '\{refname}': is at \{cur_id.to_hex()} but expected \{expected_id.to_hex()}",
+                ),
               )
             }
             @sys.exit(1)
@@ -547,7 +559,9 @@ async fn handle_update_ref(args : Array[String]) -> Unit raise Error {
         None =>
           if expected_id.to_hex() != @bitcore.ObjectId::zero().to_hex() {
             @stdio.stderr.write(
-              @utf8.encode("error: cannot lock ref '\{refname}': unable to resolve reference '\{refname}'"),
+              @utf8.encode(
+                "error: cannot lock ref '\{refname}': unable to resolve reference '\{refname}'",
+              ),
             )
             @sys.exit(1)
           }
@@ -757,7 +771,7 @@ fn read_ref_value_inner(
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,
   refname : String,
-  depth : Int,
+  depth : Int32,
 ) -> @bitcore.ObjectId? {
   if depth > 8 {
     return None
@@ -851,7 +865,7 @@ fn get_author_info(
 /// Reconstruct git's "extra input" tail: the unconsumed fields, each preceded
 /// by the single separating space (so the result has a leading space, matching
 /// git which reports the remaining input pointer including its separator).
-fn update_ref_extra_input(fields : Array[String], consumed : Int) -> String {
+fn update_ref_extra_input(fields : Array[String], consumed : Int32) -> String {
   let mut s = ""
   for i = consumed; i < fields.length(); i = i + 1 {
     s = s + " " + fields[i]
@@ -1350,7 +1364,7 @@ async fn update_ref_unquote_arg(token : String) -> String {
     } else {
       // `token[i]` is a UInt16 code unit; render it as the character it
       // represents rather than its numeric value.
-      result = result + Int::unsafe_to_char(c.to_int()).to_string()
+      result = result + Int32::unsafe_to_char(c.to_int()).to_string()
       i = i + 1
     }
   }
@@ -1490,7 +1504,9 @@ async fn handle_update_ref_reftable(
     i += 1
   }
   if positional.length() == 0 {
-    @stdio.stderr.write(@utf8.encode("fatal: update-ref requires a ref argument\n"))
+    @stdio.stderr.write(
+      @utf8.encode("fatal: update-ref requires a ref argument\n"),
+    )
     @sys.exit(1)
   }
   let refname = positional[0]
@@ -1507,7 +1523,9 @@ async fn handle_update_ref_reftable(
   }
   let next_index = max_update_index + 1UL
   if !delete_mode && positional.length() < 2 {
-    @stdio.stderr.write(@utf8.encode("fatal: update-ref requires a value argument\n"))
+    @stdio.stderr.write(
+      @utf8.encode("fatal: update-ref requires a value argument\n"),
+    )
     @sys.exit(1)
   }
   let value : @reftable.RefValue = if delete_mode {
@@ -1555,7 +1573,7 @@ fn reftable_pad_hex12(value : UInt64) -> String {
   for i = 11; i >= 0; i = i - 1 {
     let shift = i * 4
     let nibble = ((value >> shift.to_uint64().to_int()) & 0xfUL).to_int()
-    buf.write_char(Int::unsafe_to_char(hex_chars[nibble].to_int()))
+    buf.write_char(Int32::unsafe_to_char(hex_chars[nibble].to_int()))
   }
   buf.to_string()
 }

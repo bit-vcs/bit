@@ -73,8 +73,8 @@ pub fn last_modified_collect_entries(
   fs : &@bit.RepoFileSystem,
   tree_id : @bit.ObjectId,
   prefix : String,
-  depth : Int,
-  max_depth : Int,
+  depth : Int32,
+  max_depth : Int32,
   show_trees : Bool,
   pathspecs : Array[String],
   out : Array[LmPath],
@@ -211,7 +211,7 @@ fn last_modified_load_commit(
   }
   let info = @bit.parse_commit(o.data)
   let ts = last_modified_committer_ts(o.data)
-  { id, tree: info.tree, parents: info.parents, timestamp: ts }
+  { id, tree: info.tree, parents: info.parents, timestamp: ts, }
 }
 
 ///|
@@ -267,9 +267,9 @@ pub fn last_modified_compute(
   fs : &@bit.RepoFileSystem,
   start_id : @bit.ObjectId,
   spec : String,
-  max_depth : Int,
+  max_depth : Int32,
   show_trees : Bool,
-  max_count : Int,
+  max_count : Int32,
   bottoms : Array[@bit.ObjectId],
   pathspecs : Array[String],
 ) -> Array[LmResult] raise @bit.GitError {
@@ -325,7 +325,7 @@ fn last_modified_walk(
   fs : &@bit.RepoFileSystem,
   start : LmCommit,
   all_paths : Array[LmPath],
-  max_count : Int,
+  max_count : Int32,
   bottom_set : Map[String, Bool],
 ) -> Array[LmResult] raise @bit.GitError {
   let n = all_paths.length()
@@ -399,7 +399,7 @@ fn last_modified_walk(
         if act[idx] && !resolved[idx] {
           resolved[idx] = true
           resolved_count += 1
-          results.push({ oid: c.id, path: all_paths[idx].path, boundary: true })
+          results.push({ oid: c.id, path: all_paths[idx].path, boundary: true, })
         }
       }
       continue
@@ -409,7 +409,11 @@ fn last_modified_walk(
         if act[idx] && !resolved[idx] {
           resolved[idx] = true
           resolved_count += 1
-          results.push({ oid: c.id, path: all_paths[idx].path, boundary: false })
+          results.push({
+            oid: c.id,
+            path: all_paths[idx].path,
+            boundary: false,
+          })
         }
       }
       continue
@@ -448,7 +452,7 @@ fn last_modified_walk(
       if act[idx] && !passed[idx] && !resolved[idx] {
         resolved[idx] = true
         resolved_count += 1
-        results.push({ oid: c.id, path: all_paths[idx].path, boundary: false })
+        results.push({ oid: c.id, path: all_paths[idx].path, boundary: false, })
       }
     }
   }

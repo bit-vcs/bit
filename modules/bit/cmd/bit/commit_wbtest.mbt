@@ -15,7 +15,11 @@ async fn commit_wbtest_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
 }
 
@@ -23,7 +27,7 @@ async fn commit_wbtest_run_git(
 async fn commit_wbtest_git_stderr(
   cwd : String,
   args : Array[String],
-) -> (Int, String) raise Error {
+) -> (Int32, String) raise Error {
   let full_args : Array[String] = ["-c", "protocol.file.allow=always"]
   for arg in args {
     full_args.push(arg)
@@ -36,7 +40,11 @@ async fn commit_wbtest_git_stderr(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let text = @utf8.decode(stderr) catch { _ => "" }
   (code, text)
 }

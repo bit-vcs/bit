@@ -204,13 +204,13 @@ fn collect_changes(
     // Check if file existed before
     let is_new = !file_exists_in_base(bitfs, osfs, path)
     let change_type = if is_new { "added" } else { "modified" }
-    changes.push({ path, change_type, _content: Some(content) })
+    changes.push({ path, change_type, _content: Some(content), })
   }
 
   // Get deleted files
   let deleted_files = bitfs.get_deleted_files()
   for path in deleted_files {
-    changes.push({ path, change_type: "deleted", _content: None })
+    changes.push({ path, change_type: "deleted", _content: None, })
   }
   changes
 }
@@ -288,7 +288,9 @@ test "bench_integration: helix lazy mount" (b : @bench.T) {
     return
   }
   let commit_id = try! get_helix_head()
-  b.bench(fn() { b.keep(try! @bit_vfs.Fs::from_commit(osfs, git_dir, commit_id)) })
+  b.bench(fn() {
+    b.keep(try! @bit_vfs.Fs::from_commit(osfs, git_dir, commit_id))
+  })
 }
 
 ///|

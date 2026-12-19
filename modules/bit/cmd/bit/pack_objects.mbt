@@ -4,8 +4,8 @@ priv struct PackObjectsConfig {
   stdout : Bool
   all : Bool
   delta_mode : @bitcore.PackDeltaMode
-  window : Int
-  depth : Int
+  window : Int32
+  depth : Int32
   base_name : String?
   progress : Bool
   path_walk : Bool
@@ -18,14 +18,14 @@ priv struct PackObjectsConfig {
   incremental : Bool
   unpacked : Bool
   exclude_promisor_objects : Bool
-  name_hash_version : Int?
+  name_hash_version : Int32?
   write_bitmap : Bool
   include_tag : Bool
   reflog : Bool
   non_empty : Bool
   indexed_objects : Bool
   missing_mode : MissingMode
-  index_version : Int
+  index_version : Int32
   off64_threshold : Int64?
   max_pack_size : Int64?
   cruft : Bool
@@ -79,7 +79,7 @@ fn parse_pack_objects_args(args : Array[String]) -> PackObjectsParse {
   let mut incremental = false
   let mut unpacked = false
   let mut exclude_promisor_objects = false
-  let mut name_hash_version : Int? = None
+  let mut name_hash_version : Int32? = None
   let mut write_bitmap = false
   let mut include_tag = false
   let mut reflog = false
@@ -434,7 +434,7 @@ fn parse_pack_objects_args(args : Array[String]) -> PackObjectsParse {
 /// Parse --index-version value. Returns (version, off64_threshold) pair.
 /// Accepts "N" or "N,OFFSET" where N is 1 or 2 and OFFSET is a valid number.
 /// Returns None if the value is malformed.
-fn parse_index_version_value(s : String) -> (Int, Int64?)? {
+fn parse_index_version_value(s : String) -> (Int32, Int64?)? {
   if s.contains(",") {
     let comma_pos = s.find(",").unwrap()
     let num_str = string_slice_to(s, comma_pos)
@@ -750,7 +750,7 @@ fn trim_line_bytes(line : BytesView) -> BytesView {
 }
 
 ///|
-fn hex_byte_to_int(b : Byte) -> Int? {
+fn hex_byte_to_int(b : Byte) -> Int32? {
   if b >= b'0' && b <= b'9' {
     return Some((b - b'0').to_int())
   }
@@ -1240,7 +1240,7 @@ fn resolve_pack_path(
 fn read_pack_objects(
   fs : OsFs,
   pack_path : String,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> Array[@bitcore.PackObject] {
   let data = fs.read_file(pack_path) catch { _ => return [] }
   @pack.parse_packfile(data, hash_size~) catch {
@@ -1318,7 +1318,13 @@ async fn report_collect_error(err : @bitcore.GitError) -> Unit {
       }
     @bitcore.GitError::HashMismatch(expected, actual) =>
       @stdio.stderr.write(
-        @utf8.encode("fatal: hash mismatch (expected " + expected + ", got " + actual + ")\n"),
+        @utf8.encode(
+          "fatal: hash mismatch (expected " +
+          expected +
+          ", got " +
+          actual +
+          ")\n",
+        ),
       )
     @bitcore.GitError::PackfileError(msg) =>
       @stdio.stderr.write(@utf8.encode("fatal: " + msg + "\n"))
@@ -1411,8 +1417,8 @@ fn get_pack_reuse_mode(git_dir : String) -> PackReuseMode {
 /// Read object -> (pack_idx, offset_in_pack) mapping from MIDX OIDL+OOFF chunks.
 fn midx_read_object_pack_mapping_with_offsets(
   data : Bytes,
-) -> Map[String, (Int, Int)] {
-  let out : Map[String, (Int, Int)] = Map([])
+) -> Map[String, (Int32, Int32)] {
+  let out : Map[String, (Int32, Int32)] = Map([])
   if data.length() < 12 {
     return out
   }
@@ -1445,7 +1451,7 @@ fn midx_read_object_pack_mapping_with_offsets(
 ///|
 /// Read preferred pack index from MIDX BTMP chunk.
 /// The preferred pack is the one with bitmap_position = 0 (rank 0).
-fn midx_read_preferred_pack_idx(data : Bytes, num_packs : Int) -> Int? {
+fn midx_read_preferred_pack_idx(data : Bytes, num_packs : Int32) -> Int32? {
   if data.length() < 12 || num_packs <= 0 {
     return None
   }
@@ -1474,7 +1480,7 @@ fn count_pack_reused_objects(
   git_dir : String,
   pack_dir : String,
   objects : Array[@bitcore.PackObject],
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   let reuse_mode = get_pack_reuse_mode(git_dir)
   if reuse_mode is Disabled {
     return (0, 0)
@@ -1489,7 +1495,7 @@ fn count_pack_reused_objects(
         // Read object -> (pack_idx, offset) mapping from MIDX
         let obj_to_pack = midx_read_object_pack_mapping_with_offsets(midx_data)
         // Determine eligible pack indices based on reuse mode
-        let eligible : Map[Int, Bool] = Map([])
+        let eligible : Map[Int32, Bool] = Map([])
         match reuse_mode {
           Single => {
             let preferred = midx_read_preferred_pack_idx(
@@ -1508,14 +1514,14 @@ fn count_pack_reused_objects(
           Disabled => ()
         }
         // Build per-pack set of offsets assigned by MIDX
-        let pack_assigned_offsets : Map[Int, Map[Int, Bool]] = Map([])
+        let pack_assigned_offsets : Map[Int32, Map[Int32, Bool]] = Map([])
         for entry in obj_to_pack {
           let (_, (pidx, off)) = entry
           if eligible.contains(pidx) {
             match pack_assigned_offsets.get(pidx) {
               Some(offsets) => offsets[off] = true
               None => {
-                let m : Map[Int, Bool] = Map([])
+                let m : Map[Int32, Bool] = Map([])
                 m[off] = true
                 pack_assigned_offsets[pidx] = m
               }
@@ -1523,10 +1529,10 @@ fn count_pack_reused_objects(
           }
         }
         // Cache pack file data for eligible packs (lazy load)
-        let pack_data_cache : Map[Int, Bytes] = Map([])
+        let pack_data_cache : Map[Int32, Bytes] = Map([])
         // Count reused objects, excluding OFS_DELTA with cross-pack base
         let mut reused = 0
-        let packs_used : Map[Int, Bool] = Map([])
+        let packs_used : Map[Int32, Bool] = Map([])
         for obj in objects {
           let hex = obj.id.to_hex()
           match obj_to_pack.get(hex) {
@@ -1560,10 +1566,10 @@ fn can_reuse_pack_object(
   fs : OsFs,
   pack_dir : String,
   pack_names : Array[String],
-  pack_idx : Int,
-  offset : Int,
-  pack_assigned_offsets : Map[Int, Map[Int, Bool]],
-  pack_data_cache : Map[Int, Bytes],
+  pack_idx : Int32,
+  offset : Int32,
+  pack_assigned_offsets : Map[Int32, Map[Int32, Bool]],
+  pack_data_cache : Map[Int32, Bytes],
 ) -> Bool {
   // Lazily load pack data
   let pack_data = match pack_data_cache.get(pack_idx) {
@@ -1636,7 +1642,7 @@ fn count_single_pack_reused_objects(
   fs : OsFs,
   pack_dir : String,
   objects : Array[@bitcore.PackObject],
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   let pack_name = match find_pack_with_bitmap(fs, pack_dir) {
     Some(name) => name
     None => return (0, 0)
@@ -1756,7 +1762,7 @@ fn collect_loose_objects(
 fn append_commit_ids_from_objects(
   objects : Array[@bitcore.PackObject],
   out : Array[@bitcore.ObjectId],
-  algo? : @bitobject.HashAlgorithm = Sha1,
+  algo~ : @bitobject.HashAlgorithm = Sha1,
 ) -> Unit {
   for obj in objects {
     if obj.obj_type == @bitcore.ObjectType::Commit {
@@ -2307,7 +2313,9 @@ async fn collect_objects_from_stdin_packs(
     match resolve_pack_path(fs, pack_dir, alt_dirs, name) {
       Some(path) => include_paths.push(path)
       None => {
-        @stdio.stderr.write(@utf8.encode("fatal: could not find pack '" + name + "'\n"))
+        @stdio.stderr.write(
+          @utf8.encode("fatal: could not find pack '" + name + "'\n"),
+        )
         @sys.exit(1)
       }
     }
@@ -2322,9 +2330,11 @@ async fn collect_objects_from_stdin_packs(
     for path in include_paths {
       if is_promisor_pack(fs, path) {
         @stdio.stderr.write(
-          @utf8.encode("fatal: packfile '" +
-          path +
-          "' is a promisor but --exclude-promisor-objects was given\n"),
+          @utf8.encode(
+            "fatal: packfile '" +
+            path +
+            "' is a promisor but --exclude-promisor-objects was given\n",
+          ),
         )
         @sys.exit(1)
       }
@@ -2417,17 +2427,13 @@ async fn try_reuse_single_stdin_pack(
     Some(path) => path
     None => return false
   }
-  let pack = fs.read_file(pack_path) catch {
-    _ => return false
-  }
+  let pack = fs.read_file(pack_path) catch { _ => return false }
   if cfg.stdout {
     @stdio.stdout.write(pack)
     return true
   }
   let idx_path = pack_idx_path(pack_path)
-  let idx = fs.read_file(idx_path) catch {
-    _ => return false
-  }
+  let idx = fs.read_file(idx_path) catch { _ => return false }
   let hash_hex = pack_hash_hex(pack, hash_size~)
   let base_name = match cfg.base_name {
     Some(name) => name
@@ -2450,14 +2456,18 @@ async fn try_reuse_single_stdin_pack(
 async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
   for arg in args {
     if arg == "-h" || arg == "--help" || arg == "--help-all" {
-      @stdio.stdout.write(@utf8.encode("usage: git pack-objects [<options>] <base-name>\n"))
+      @stdio.stdout.write(
+        @utf8.encode("usage: git pack-objects [<options>] <base-name>\n"),
+      )
       @sys.exit(129)
     }
   }
   match parse_pack_objects_args(args) {
     PackObjectsParse::Unsupported => {
       @stdio.stderr.write(
-        @utf8.encode("bit pack-objects: unsupported options in standalone mode\n"),
+        @utf8.encode(
+          "bit pack-objects: unsupported options in standalone mode\n",
+        ),
       )
       @sys.exit(1)
     }
@@ -2467,7 +2477,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
     }
     PackObjectsParse::Ok(cfg) => {
       if cfg.threads_warning {
-        @stdio.stderr.write(@utf8.encode("warning: no threads support, ignoring --threads\n"))
+        @stdio.stderr.write(
+          @utf8.encode("warning: no threads support, ignoring --threads\n"),
+        )
       }
       let fs = OsFs::new()
       let git_dir = find_git_dir(fs)
@@ -2496,7 +2508,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
         version == 2 &&
         !cfg.stdout {
         @stdio.stderr.write(
-          @utf8.encode("warning: currently, --write-bitmap-index requires --name-hash-version=1\n"),
+          @utf8.encode(
+            "warning: currently, --write-bitmap-index requires --name-hash-version=1\n",
+          ),
         )
       }
       if !fs.is_dir(git_dir) && !(cfg.all || cfg.revs) {
@@ -2569,7 +2583,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
           cruft_size_limit {
           Some(limit) if limit > 0L => {
             let effective_limit = if limit < 1048576L {
-              @stdio.stderr.write(@utf8.encode("warning: minimum pack size limit is 1 MiB\n"))
+              @stdio.stderr.write(
+                @utf8.encode("warning: minimum pack size limit is 1 MiB\n"),
+              )
               1048576L
             } else {
               limit
@@ -2669,9 +2685,7 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
           fs, git_dir, db, cfg, include_names, exclude_names,
         )
       } else if cfg.all {
-        let refs = @bitrepo.show_ref(fs, git_dir) catch {
-          _ => []
-        }
+        let refs = @bitrepo.show_ref(fs, git_dir) catch { _ => [] }
         // Sort refs: branch refs (refs/heads/) first, then others.
         // This ensures the DFS traversal starts from branch tips (most
         // recent commits), producing reverse-topological commit order
@@ -2798,7 +2812,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
           if !handled {
             match @bitrepo.rev_parse(fs, git_dir, spec) {
               None => {
-                @stdio.stderr.write(@utf8.encode("fatal: bad revision '" + spec + "'\n"))
+                @stdio.stderr.write(
+                  @utf8.encode("fatal: bad revision '" + spec + "'\n"),
+                )
                 @sys.exit(1)
               }
               Some(id) => {
@@ -2925,7 +2941,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
             }
           }
           if has_sha256 {
-            @stdio.stderr.write(@utf8.encode("bit: SHA256 object format is not supported\n"))
+            @stdio.stderr.write(
+              @utf8.encode("bit: SHA256 object format is not supported\n"),
+            )
             @sys.exit(1)
           }
           let ends_with_newline = input.length() > 0 &&
@@ -2935,7 +2953,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
             let trimmed = trim_line_bytes(line)
             if trimmed.length() == 0 {
               if !(ends_with_newline && i == lines.length() - 1) {
-                @stdio.stderr.write(@utf8.encode(invalid_object_line_message("")))
+                @stdio.stderr.write(
+                  @utf8.encode(invalid_object_line_message("")),
+                )
                 @sys.exit(1)
               }
               continue
@@ -2943,7 +2963,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
             match parse_object_id_bytes(line) {
               None => {
                 @stdio.stderr.write(
-                  @utf8.encode(line |> line_to_string |> invalid_object_line_message),
+                  @utf8.encode(
+                    line |> line_to_string |> invalid_object_line_message,
+                  ),
                 )
                 @sys.exit(1)
               }
@@ -3097,9 +3119,13 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
       if cfg.progress {
         let enumerated = objects.length()
         @stdio.stderr.write(
-          @utf8.encode("Enumerating objects: " + enumerated.to_string() + ", done\n"),
+          @utf8.encode(
+            "Enumerating objects: " + enumerated.to_string() + ", done\n",
+          ),
         )
-        @stdio.stderr.write(@utf8.encode("pack-reused " + pack_reused.to_string() + "\n"))
+        @stdio.stderr.write(
+          @utf8.encode("pack-reused " + pack_reused.to_string() + "\n"),
+        )
       }
       let reuse_only = cfg.window == 0
       // Apply pack size limit (only for file output, not stdout)
@@ -3109,7 +3135,9 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
         match pack_size_limit {
           Some(limit) =>
             if limit > 0L && limit < 1048576L {
-              @stdio.stderr.write(@utf8.encode("warning: minimum pack size limit is 1 MiB\n"))
+              @stdio.stderr.write(
+                @utf8.encode("warning: minimum pack size limit is 1 MiB\n"),
+              )
               Some(1048576L)
             } else {
               Some(limit)
@@ -3233,11 +3261,13 @@ async fn handle_pack_objects(args : Array[String]) -> Unit raise Error {
       }
       if cfg.progress {
         @stdio.stderr.write(
-          @utf8.encode("Total " +
-          objects.length().to_string() +
-          " (delta " +
-          total_delta_count.to_string() +
-          ")\n"),
+          @utf8.encode(
+            "Total " +
+            objects.length().to_string() +
+            " (delta " +
+            total_delta_count.to_string() +
+            ")\n",
+          ),
         )
       }
       if cfg.stdout {

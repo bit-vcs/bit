@@ -10,7 +10,7 @@
 let bench_refs_root : String = "/bench_refs"
 
 ///|
-fn setup_loose_refs_repo(branch_count : Int) -> @bit.TestFs {
+fn setup_loose_refs_repo(branch_count : Int32) -> @bit.TestFs {
   let fs = @bit.TestFs::new()
   let git_dir = bench_refs_root + "/.git"
   fs.mkdir_p(git_dir + "/refs/heads")
@@ -29,7 +29,7 @@ fn setup_loose_refs_repo(branch_count : Int) -> @bit.TestFs {
 }
 
 ///|
-fn setup_packed_refs_repo(ref_count : Int) -> @bit.TestFs {
+fn setup_packed_refs_repo(ref_count : Int32) -> @bit.TestFs {
   let fs = @bit.TestFs::new()
   let git_dir = bench_refs_root + "/.git"
   fs.mkdir_p(git_dir + "/refs")

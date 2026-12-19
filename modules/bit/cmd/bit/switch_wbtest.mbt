@@ -45,7 +45,11 @@ async fn switch_wbtest_run_shim_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   let stderr_text = @utf8.decode(stderr) catch { _ => "" }
   @test.assert_eq(stderr_text, "")

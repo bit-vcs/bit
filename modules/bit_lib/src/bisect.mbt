@@ -1,6 +1,6 @@
 ///|
 /// Calculate the number of bisect steps remaining (log2).
-pub fn bisect_steps(n : Int) -> Int {
+pub fn bisect_steps(n : Int32) -> Int32 {
   if n <= 1 {
     return 0
   }

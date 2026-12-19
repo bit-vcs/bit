@@ -109,13 +109,13 @@ fn test_pktline_v2(s : String) -> Bytes {
 }
 
 ///|
-fn test_int_to_hex4(n : Int) -> String {
+fn test_int_to_hex4(n : Int32) -> String {
   let digits = "0123456789abcdef"
   let mut result = ""
   let mut v = n
   for _ in 0..<4 {
     let d = v % 16
-    result = String::make(1, Int::unsafe_to_char(digits[d].to_int())) + result
+    result = String::make(1, Int32::unsafe_to_char(digits[d].to_int())) + result
     v = v / 16
   }
   result

@@ -11,7 +11,7 @@ priv struct IndexPackConfig {
   strict : Bool
   fsck_objects : Bool
   ignore_missing_email : Bool
-  index_version : Int
+  index_version : Int32
   off64_threshold : Int64?
   max_input_size : Int64?
   write_rev_index : Bool?
@@ -435,7 +435,7 @@ fn check_pack_strict_and_fsck(
 fn verify_pack_index(
   idx : Bytes,
   pack : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> String? {
   // Check minimum lengths
   if idx.length() < 8 {
@@ -585,7 +585,7 @@ fn verify_pack_index(
 fn verify_reverse_index(
   rev : Bytes,
   pack : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> String? {
   // RIDX format: magic(4) + version(4) + hash_id(4) + positions(N*4) + pack_checksum(hash_size) + file_checksum(hash_size)
   if rev.length() < 52 {
@@ -626,7 +626,7 @@ fn verify_reverse_index(
 fn verify_pack_index_v1(
   idx : Bytes,
   pack : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> String? {
   // v1 index: fanout[256] + entries[count] * (offset[4] + oid[hash_size])
   // No magic header, starts directly with fanout
@@ -703,7 +703,7 @@ fn verify_pack_index_v1(
 }
 
 ///|
-fn read_u32_be(data : Bytes, offset : Int) -> Int {
+fn read_u32_be(data : Bytes, offset : Int32) -> Int32 {
   let b0 = data[offset].to_int()
   let b1 = data[offset + 1].to_int()
   let b2 = data[offset + 2].to_int()
@@ -712,7 +712,7 @@ fn read_u32_be(data : Bytes, offset : Int) -> Int {
 }
 
 ///|
-fn read_u32_be_i64(data : Bytes, offset : Int) -> Int64 {
+fn read_u32_be_i64(data : Bytes, offset : Int32) -> Int64 {
   let b0 = data[offset].to_int64()
   let b1 = data[offset + 1].to_int64()
   let b2 = data[offset + 2].to_int64()
@@ -721,7 +721,7 @@ fn read_u32_be_i64(data : Bytes, offset : Int) -> Int64 {
 }
 
 ///|
-fn read_u64_be(data : Bytes, offset : Int) -> Int64 {
+fn read_u64_be(data : Bytes, offset : Int32) -> Int64 {
   let hi = read_u32_be_i64(data, offset)
   let lo = read_u32_be_i64(data, offset + 4)
   (hi << 32) | lo
@@ -730,8 +730,8 @@ fn read_u64_be(data : Bytes, offset : Int) -> Int64 {
 ///|
 fn read_hash_at(
   data : Bytes,
-  offset : Int,
-  hash_size? : Int = 20,
+  offset : Int32,
+  hash_size~ : Int32 = 20,
 ) -> @bitcore.ObjectId {
   let bytes : FixedArray[Byte] = FixedArray::make(hash_size, b'\x00')
   for i in 0..<hash_size {
@@ -744,7 +744,9 @@ fn read_hash_at(
 async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
   for arg in args {
     if arg == "-h" || arg == "--help" || arg == "--help-all" {
-      @stdio.stdout.write(@utf8.encode("usage: git index-pack [<options>] <pack> [<idx>]\n"))
+      @stdio.stdout.write(
+        @utf8.encode("usage: git index-pack [<options>] <pack> [<idx>]\n"),
+      )
       @sys.exit(129)
     }
   }
@@ -759,10 +761,14 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
     }
     IndexPackParse::Ok(cfg) => {
       if cfg.threads_warning {
-        @stdio.stderr.write(@utf8.encode("warning: no threads support, ignoring --threads\n"))
+        @stdio.stderr.write(
+          @utf8.encode("warning: no threads support, ignoring --threads\n"),
+        )
       }
       if cfg.fix_thin && !cfg.stdin {
-        @stdio.stderr.write(@utf8.encode("bit index-pack: --fix-thin requires --stdin\n"))
+        @stdio.stderr.write(
+          @utf8.encode("bit index-pack: --fix-thin requires --stdin\n"),
+        )
         @sys.exit(1)
       }
       let fs = OsFs::new()
@@ -808,7 +814,9 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
             0
           }
         }
-        @stdio.stdout.write(@utf8.encode("chain length = " + max_depth.to_string() + ":\n"))
+        @stdio.stdout.write(
+          @utf8.encode("chain length = " + max_depth.to_string() + ":\n"),
+        )
         return
       }
 
@@ -817,7 +825,9 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
         let pack_path = match cfg.pack_path {
           Some(path) => resolve_in_cwd(path)
           None => {
-            @stdio.stderr.write(@utf8.encode("fatal: --verify requires a pack file\n"))
+            @stdio.stderr.write(
+              @utf8.encode("fatal: --verify requires a pack file\n"),
+            )
             @sys.exit(1)
             ""
           }
@@ -863,9 +873,11 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
               let rev = @fs.read_file_to_bytes(rev_path) catch {
                 err => {
                   @stdio.stderr.write(
-                    @utf8.encode("error: could not read reverse index: " +
-                    @debug.render(Repr(err)) +
-                    "\n"),
+                    @utf8.encode(
+                      "error: could not read reverse index: " +
+                      @debug.render(Repr(err)) +
+                      "\n",
+                    ),
                   )
                   @sys.exit(1)
                   Default::default()
@@ -874,7 +886,9 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
               match verify_reverse_index(rev, pack, hash_size~) {
                 Some(err) => {
                   @stdio.stderr.write(
-                    @utf8.encode("error: reverse index validation error: " + err + "\n"),
+                    @utf8.encode(
+                      "error: reverse index validation error: " + err + "\n",
+                    ),
                   )
                   @sys.exit(1)
                 }
@@ -894,9 +908,11 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
         match cfg.max_input_size {
           Some(max_size) if pack.length().to_int64() > max_size => {
             @stdio.stderr.write(
-              @utf8.encode("fatal: pack exceeds maximum allowed size (" +
-              max_size.to_string() +
-              " bytes)\n"),
+              @utf8.encode(
+                "fatal: pack exceeds maximum allowed size (" +
+                max_size.to_string() +
+                " bytes)\n",
+              ),
             )
             @sys.exit(1)
           }
@@ -910,11 +926,13 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
         }
         if cfg.verbose {
           @stdio.stderr.write(
-            @utf8.encode("Receiving objects: 100% (" +
-            pack_obj_count.to_string() +
-            "/" +
-            pack_obj_count.to_string() +
-            "), done.\n"),
+            @utf8.encode(
+              "Receiving objects: 100% (" +
+              pack_obj_count.to_string() +
+              "/" +
+              pack_obj_count.to_string() +
+              "), done.\n",
+            ),
           )
         }
         let hash_hex = pack_hash_hex(pack, hash_size~)
@@ -944,11 +962,13 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
         }
         if cfg.verbose {
           @stdio.stderr.write(
-            @utf8.encode("Resolving deltas: 100% (" +
-            objects.length().to_string() +
-            "/" +
-            objects.length().to_string() +
-            "), done.\n"),
+            @utf8.encode(
+              "Resolving deltas: 100% (" +
+              objects.length().to_string() +
+              "/" +
+              objects.length().to_string() +
+              "), done.\n",
+            ),
           )
         }
         // When --fix-thin is used, the original pack may contain unresolved
@@ -1097,9 +1117,11 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
       match cfg.max_input_size {
         Some(max_size) if pack.length().to_int64() > max_size => {
           @stdio.stderr.write(
-            @utf8.encode("fatal: pack exceeds maximum allowed size (" +
-            max_size.to_string() +
-            " bytes)\n"),
+            @utf8.encode(
+              "fatal: pack exceeds maximum allowed size (" +
+              max_size.to_string() +
+              " bytes)\n",
+            ),
           )
           @sys.exit(1)
         }
@@ -1123,7 +1145,9 @@ async fn handle_index_pack(args : Array[String]) -> Unit raise Error {
       // fsck checks and still generates the index successfully.
       if cfg.fsck_objects && bit_dir_opt is None {
         @stdio.stderr.write(
-          @utf8.encode("fatal: cannot perform queued object checks outside of a repository\n"),
+          @utf8.encode(
+            "fatal: cannot perform queued object checks outside of a repository\n",
+          ),
         )
         @sys.exit(1)
       }

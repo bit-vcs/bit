@@ -21,14 +21,14 @@ async fn delegate_blame_to_real_git(args : Array[String], cwd : String) -> Unit 
     argv.push(arg)
   }
   let code = @process.run(
-    resolve_real_git_for_blame(),
-    argv,
-    inherit_env=true,
-    cwd~,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_blame(),
+      argv,
+      inherit_env=true,
+      cwd~,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }
 
@@ -381,7 +381,7 @@ fn BlameOptions::new(
   detect_moves : Bool,
   detect_copies : Bool,
 ) -> BlameOptions {
-  { ignore_whitespace, detect_moves, detect_copies }
+  { ignore_whitespace, detect_moves, detect_copies, }
 }
 
 ///|
@@ -390,7 +390,7 @@ struct BlameLine {
   author : String
   author_time : Int64
   author_tz : String
-  line_no : Int
+  line_no : Int32
   content : String
   is_boundary : Bool
 }
@@ -401,15 +401,15 @@ fn BlameLine::new(
   author : String,
   author_time : Int64,
   author_tz : String,
-  line_no : Int,
+  line_no : Int32,
   content : String,
   is_boundary : Bool,
 ) -> BlameLine {
-  { commit_id, author, author_time, author_tz, line_no, content, is_boundary }
+  { commit_id, author, author_time, author_tz, line_no, content, is_boundary, }
 }
 
 ///|
-fn parse_line_range(range : String) -> (Int, Int) {
+fn parse_line_range(range : String) -> (Int32, Int32) {
   // Parse "start,end" format
   match range.find(",") {
     Some(idx) => {
@@ -647,7 +647,7 @@ fn split_path(path : String) -> Array[String] {
 }
 
 ///|
-fn join_path(parts : Array[String], start_idx : Int) -> String {
+fn join_path(parts : Array[String], start_idx : Int32) -> String {
   let result : Array[String] = []
   for i in start_idx..<parts.length() {
     result.push(parts[i])
@@ -717,7 +717,7 @@ async fn blame_find_line_origin_with_opts(
   history : Array[@bitcore.ObjectId],
   file_path : String,
   line : String,
-  _line_idx : Int,
+  _line_idx : Int32,
   opts : BlameOptions,
   other_files : Map[String, Array[(String, @bitcore.ObjectId)]],
   textconv_command : String?,
@@ -1000,7 +1000,7 @@ fn format_timestamp(ts : Int64, tz : String) -> String {
 }
 
 ///|
-fn pad_left_zero(s : String, width : Int) -> String {
+fn pad_left_zero(s : String, width : Int32) -> String {
   if s.length() >= width {
     return s
   }
@@ -1013,7 +1013,7 @@ fn pad_left_zero(s : String, width : Int) -> String {
 }
 
 ///|
-fn days_to_date(days : Int) -> (Int, Int, Int) {
+fn days_to_date(days : Int32) -> (Int32, Int32, Int32) {
   // Convert days since epoch to (year, month, day)
   let mut remaining = days
   let mut year = 1970
@@ -1043,12 +1043,12 @@ fn days_to_date(days : Int) -> (Int, Int, Int) {
 }
 
 ///|
-fn is_leap_year(year : Int) -> Bool {
+fn is_leap_year(year : Int32) -> Bool {
   (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
 }
 
 ///|
-fn int_width(n : Int) -> Int {
+fn int_width(n : Int32) -> Int32 {
   if n == 0 {
     return 1
   }
@@ -1062,7 +1062,7 @@ fn int_width(n : Int) -> Int {
 }
 
 ///|
-fn pad_left(s : String, width : Int) -> String {
+fn pad_left(s : String, width : Int32) -> String {
   if s.length() >= width {
     return s
   }
@@ -1075,7 +1075,7 @@ fn pad_left(s : String, width : Int) -> String {
 }
 
 ///|
-fn pad_right(s : String, width : Int) -> String {
+fn pad_right(s : String, width : Int32) -> String {
   if s.length() >= width {
     return s
   }

@@ -272,7 +272,9 @@ async fn handle_merge(args : Array[String]) -> Unit raise Error {
   match strategy {
     Some(s) =>
       if s != "ours" && s != "recursive" && s != "ort" && s != "resolve" {
-        @stdio.stderr.write(@utf8.encode("error: merge: unknown strategy '\{s}'\n"))
+        @stdio.stderr.write(
+          @utf8.encode("error: merge: unknown strategy '\{s}'\n"),
+        )
         eprint_sparse_not_updated_warning()
         @sys.exit(1)
       }
@@ -320,7 +322,9 @@ async fn handle_merge(args : Array[String]) -> Unit raise Error {
     let merge_msg_path = git_dir + "/MERGE_MSG"
     if !rfs.is_file(merge_head_path) {
       @stdio.stderr.write(
-        @utf8.encode("fatal: There is no merge in progress (MERGE_HEAD missing)."),
+        @utf8.encode(
+          "fatal: There is no merge in progress (MERGE_HEAD missing).",
+        ),
       )
       eprint_sparse_not_updated_warning()
       @sys.exit(128)
@@ -389,13 +393,13 @@ async fn handle_merge(args : Array[String]) -> Unit raise Error {
   }
   validate_current_branch_mergeoptions(rfs, git_dir)
   if @bitlib.read_unmerged_paths(rfs, git_dir).length() > 0 {
-    eprint_line("error: Merging is not possible because you have unmerged files.")
+    eprint_line(
+      "error: Merging is not possible because you have unmerged files.",
+    )
     eprint_line(
       "hint: Fix them up in the work tree, and then use 'git add/rm <file>'",
     )
-    eprint_line(
-      "hint: as appropriate to mark resolution and make a commit.",
-    )
+    eprint_line("hint: as appropriate to mark resolution and make a commit.")
     eprint_line("fatal: Exiting because of an unresolved conflict.")
     eprint_sparse_not_updated_warning()
     @sys.exit(128)
@@ -525,7 +529,9 @@ async fn handle_merge(args : Array[String]) -> Unit raise Error {
   }
   // Handle --ff-only
   if ff_only && !is_ff {
-    @stdio.stderr.write(@utf8.encode("fatal: Not possible to fast-forward, aborting."))
+    @stdio.stderr.write(
+      @utf8.encode("fatal: Not possible to fast-forward, aborting."),
+    )
     eprint_sparse_not_updated_warning()
     @sys.exit(128)
   }
@@ -686,9 +692,9 @@ async fn handle_octopus_merge(
   timestamp~ : Int64,
   quiet~ : Bool,
   no_ff~ : Bool,
-  sign? : Bool = false,
-  signing_key_override? : String? = None,
-  algo? : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
+  sign~ : Bool = false,
+  signing_key_override~ : String? = None,
+  algo~ : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
 ) -> Unit raise Error {
   let rfs : &@bitcore.RepoFileSystem = fs
   let wfs : &@bitcore.FileSystem = fs
@@ -865,7 +871,7 @@ fn truncate_and_append_reflog(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
   refname : String,
-  keep_count : Int,
+  keep_count : Int32,
   old_id : @bitcore.ObjectId,
   new_id : @bitcore.ObjectId,
   author : String,
@@ -1033,8 +1039,7 @@ fn merge_default_message(
   } else if @bitlib.resolve_ref(rfs, git_dir, "refs/remotes/" + refspec)
     is Some(_) {
     "remote-tracking branch"
-  } else if @bitlib.resolve_ref(rfs, git_dir, "refs/tags/" + refspec)
-    is Some(_) {
+  } else if @bitlib.resolve_ref(rfs, git_dir, "refs/tags/" + refspec) is Some(_) {
     "tag"
   } else {
     "commit"

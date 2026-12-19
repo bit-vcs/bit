@@ -13,8 +13,8 @@ pub(all) struct DiffFile {
   kind : DiffKind
   old_content : Bytes?
   new_content : Bytes?
-  old_mode : Int?
-  new_mode : Int?
+  old_mode : Int32?
+  new_mode : Int32?
 }
 
 ///|
@@ -233,7 +233,7 @@ fn diff_content_for_entry(
   db : @bitlib.ObjectDb,
   fs : &@bit.RepoFileSystem,
   id : @bit.ObjectId,
-  mode : Int,
+  mode : Int32,
 ) -> Bytes? raise @bit.GitError {
   if is_gitlink_mode_int(mode) {
     Some(diff_gitlink_content(id))
@@ -356,7 +356,7 @@ pub fn diff_index(
 /// Format diff as unified text.
 pub fn diff_text(
   files : Array[DiffFile],
-  context_lines? : Int = 3,
+  context_lines~ : Int32 = 3,
 ) -> Array[String] {
   let lines : Array[String] = []
   for f in files {
@@ -413,7 +413,7 @@ fn diff_emit_index_line(
   out : Array[String],
   old_content : Bytes?,
   new_content : Bytes?,
-  mode : Int?,
+  mode : Int32?,
 ) -> Unit {
   let old_short = match old_content {
     Some(data) => diff_blob_short_id(data)
@@ -441,7 +441,7 @@ fn diff_emit_unified_hunks(
   out : Array[String],
   old_content : Bytes?,
   new_content : Bytes?,
-  context_lines : Int,
+  context_lines : Int32,
 ) -> Unit {
   @diff_core.unified_hunks(out, old_content, new_content, context_lines~)
 }
@@ -503,7 +503,7 @@ pub fn diff_stat(files : Array[DiffFile]) -> Array[String] {
 }
 
 ///|
-fn count_line_changes(old : Bytes?, new : Bytes?) -> (Int, Int) {
+fn count_line_changes(old : Bytes?, new : Bytes?) -> (Int32, Int32) {
   let old_lines = match old {
     Some(data) => count_lines(data)
     None => 0
@@ -520,7 +520,7 @@ fn count_line_changes(old : Bytes?, new : Bytes?) -> (Int, Int) {
 }
 
 ///|
-fn count_lines(data : Bytes) -> Int {
+fn count_lines(data : Bytes) -> Int32 {
   @diff_core.count_lines(data)
 }
 
@@ -545,7 +545,7 @@ fn diff_read_blob(
 ///|
 priv struct DiffHeadEntry {
   id : @bit.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -600,7 +600,7 @@ fn diff_collect_tree(
         if diff_is_tree_mode(entry.mode) {
           diff_collect_tree(db, fs, entry.id, path, out)
         } else {
-          out[path] = { id: entry.id, mode: worktree_parse_octal(entry.mode) }
+          out[path] = { id: entry.id, mode: worktree_parse_octal(entry.mode), }
         }
       }
     }
@@ -690,17 +690,17 @@ pub fn diff_trees(
 }
 
 ///|
-fn is_gitlink_mode_int(mode : Int) -> Bool {
+fn is_gitlink_mode_int(mode : Int32) -> Bool {
   mode == 0o160000
 }
 
 ///|
-fn mode_to_string(mode : Int) -> String {
+fn mode_to_string(mode : Int32) -> String {
   @string_utils.mode_to_string(mode)
 }
 
 ///|
-fn worktree_parse_octal(s : String) -> Int {
+fn worktree_parse_octal(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c < '0' || c > '7' {

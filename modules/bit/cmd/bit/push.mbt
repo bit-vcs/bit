@@ -24,7 +24,7 @@ fn push_delete_current_branch_policy(
 fn push_resolve_mirror_refspecs(
   option_mirror : Bool,
   remote_mirror : Bool,
-  explicit_refspec_count : Int,
+  explicit_refspec_count : Int32,
   push_all : Bool,
   push_tags : Bool,
   delete_mode : Bool,
@@ -2205,7 +2205,7 @@ fn replace_tree_recursive_push(
   git_dir : String,
   current_tree : @bitcore.ObjectId,
   path_parts : Array[String],
-  depth : Int,
+  depth : Int32,
   new_leaf : @bitcore.ObjectId,
 ) -> @bitcore.ObjectId raise @bitcore.GitError {
   // Read current tree

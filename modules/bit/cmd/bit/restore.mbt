@@ -263,8 +263,8 @@ fn restore_collect_conflict_records(
     let path = item.entry.path
     let current = records
       .get(path)
-      .unwrap_or({ base: None, ours: None, theirs: None })
-    let stage : RestoreConflictStage = { id: item.entry.id }
+      .unwrap_or({ base: None, ours: None, theirs: None, })
+    let stage : RestoreConflictStage = { id: item.entry.id, }
     let stage_entry = Some(stage)
     records[path] = {
       base: if item.stage == 1 {
@@ -292,7 +292,7 @@ fn restore_conflict_stage_from_resolve_undo(
   stage : @bitlib.ResolveUndoStage?,
 ) -> RestoreConflictStage? {
   match stage {
-    Some(value) => Some({ id: value.id })
+    Some(value) => Some({ id: value.id, })
     None => None
   }
 }

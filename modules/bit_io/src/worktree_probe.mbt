@@ -7,10 +7,10 @@ pub enum WorktreeKind {
 ///|
 pub struct WorktreeEntry {
   kind : WorktreeKind
-  mode : Int
-  size : Int?
-  mtime_sec : Int?
-  mtime_nsec : Int?
+  mode : Int32
+  size : Int32?
+  mtime_sec : Int32?
+  mtime_nsec : Int32?
 }
 
 ///|
@@ -22,14 +22,14 @@ pub enum WorktreeKindMeta {
 ///|
 pub struct WorktreeEntryMeta {
   kind : WorktreeKindMeta
-  mode : Int
-  size : Int?
-  mtime_sec : Int?
-  mtime_nsec : Int?
-  dev : Int?
-  ino : Int?
-  uid : Int?
-  gid : Int?
+  mode : Int32
+  size : Int32?
+  mtime_sec : Int32?
+  mtime_nsec : Int32?
+  dev : Int32?
+  ino : Int32?
+  uid : Int32?
+  gid : Int32?
 }
 
 ///|
@@ -45,20 +45,20 @@ pub fn WorktreeKindMeta::symlink() -> WorktreeKindMeta {
 ///|
 pub fn WorktreeEntryMeta::new(
   kind : WorktreeKindMeta,
-  mode : Int,
-  size : Int?,
-  mtime_sec : Int?,
-  mtime_nsec : Int?,
-  dev? : Int? = None,
-  ino? : Int? = None,
-  uid? : Int? = None,
-  gid? : Int? = None,
+  mode : Int32,
+  size : Int32?,
+  mtime_sec : Int32?,
+  mtime_nsec : Int32?,
+  dev~ : Int32? = None,
+  ino~ : Int32? = None,
+  uid~ : Int32? = None,
+  gid~ : Int32? = None,
 ) -> WorktreeEntryMeta {
-  { kind, mode, size, mtime_sec, mtime_nsec, dev, ino, uid, gid }
+  { kind, mode, size, mtime_sec, mtime_nsec, dev, ino, uid, gid, }
 }
 
 ///|
-pub fn WorktreeEntryMeta::mtime(self : WorktreeEntryMeta) -> (Int, Int) {
+pub fn WorktreeEntryMeta::mtime(self : WorktreeEntryMeta) -> (Int32, Int32) {
   (self.mtime_sec.unwrap_or(0), self.mtime_nsec.unwrap_or(0))
 }
 
@@ -68,7 +68,7 @@ pub struct WorktreeProbeProvider {
   entry_meta_sync : (&@types.RepoFileSystem, String) -> WorktreeEntryMeta?
   lstat : (String) -> WorktreeEntryMeta?
   symlink_target : (String) -> String?
-  readdir_typed : (String) -> Array[(String, Int)]?
+  readdir_typed : (String) -> Array[(String, Int32)]?
 }
 
 ///|
@@ -77,7 +77,7 @@ pub fn WorktreeProbeProvider::new(
   symlink_target : (String) -> String?,
   entry_meta_sync? : (&@types.RepoFileSystem, String) -> WorktreeEntryMeta?,
   lstat? : (String) -> WorktreeEntryMeta?,
-  readdir_typed? : (String) -> Array[(String, Int)]?,
+  readdir_typed? : (String) -> Array[(String, Int32)]?,
 ) -> WorktreeProbeProvider {
   let sync_fn = match entry_meta_sync {
     Some(f) => f
@@ -181,7 +181,7 @@ pub fn read_symlink_target_path(path : String) -> String? {
 /// Read directory entries with file type info. Returns (name, d_type) pairs.
 /// d_type: 4=DT_DIR, 8=DT_REG, 10=DT_LNK, 0=DT_UNKNOWN.
 /// Returns None if native readdir is not available (fallback to fs.readdir + is_dir).
-pub fn readdir_typed(path : String) -> Array[(String, Int)]? {
+pub fn readdir_typed(path : String) -> Array[(String, Int32)]? {
   (worktree_probe_box.value.readdir_typed)(path)
 }
 
@@ -225,15 +225,15 @@ pub async fn worktree_entry(
 /// plain file they wrote.
 pub struct WorktreeWriterProvider {
   make_symlink : (String, String) -> Bool
-  set_mode : (String, Int) -> Bool
+  set_mode : (String, Int32) -> Bool
 }
 
 ///|
 pub fn WorktreeWriterProvider::new(
   make_symlink : (String, String) -> Bool,
-  set_mode : (String, Int) -> Bool,
+  set_mode : (String, Int32) -> Bool,
 ) -> WorktreeWriterProvider {
-  { make_symlink, set_mode }
+  { make_symlink, set_mode, }
 }
 
 ///|
@@ -243,7 +243,7 @@ priv struct WorktreeWriterBox {
 
 ///|
 let worktree_writer_box : WorktreeWriterBox = {
-  value: { make_symlink: fn(_, _) { false }, set_mode: fn(_, _) { false } },
+  value: { make_symlink: fn(_, _) { false }, set_mode: fn(_, _) { false }, },
 }
 
 ///|
@@ -261,6 +261,6 @@ pub fn worktree_make_symlink(target : String, path : String) -> Bool {
 ///|
 /// chmod `path` (never following a symlink). Returns false when
 /// unsupported or on failure.
-pub fn worktree_set_mode(path : String, mode : Int) -> Bool {
+pub fn worktree_set_mode(path : String, mode : Int32) -> Bool {
   (worktree_writer_box.value.set_mode)(path, mode)
 }

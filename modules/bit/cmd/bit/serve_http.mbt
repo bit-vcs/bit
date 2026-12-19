@@ -11,7 +11,7 @@
 ///|
 struct HttpServeOptions {
   host : String
-  port : Int
+  port : Int32
   /// Directory holding the repositories this server exposes.
   root : String
   allow_push : Bool
@@ -78,7 +78,7 @@ fn parse_http_serve_options(args : Array[String]) -> HttpServeOptions? {
       i += 1
     }
   }
-  Some({ host, port, root, allow_push, token })
+  Some({ host, port, root, allow_push, token, })
 }
 
 ///|
@@ -88,10 +88,11 @@ fn parse_http_serve_options(args : Array[String]) -> HttpServeOptions? {
 /// driven by the endpoint suffix rather than by counting path segments.
 fn http_split_route(target : String) -> (String, String, String)? {
   let (path, query) = match target.find("?") {
-    Some(i) => (
-      String::unsafe_substring(target, start=0, end=i),
-      String::unsafe_substring(target, start=i + 1, end=target.length()),
-    )
+    Some(i) =>
+      (
+        String::unsafe_substring(target, start=0, end=i),
+        String::unsafe_substring(target, start=i + 1, end=target.length()),
+      )
     None => (target, "")
   }
   for endpoint in ["/info/refs", "/git-upload-pack", "/git-receive-pack"] {
@@ -144,7 +145,11 @@ fn http_query_param(query : String, name : String) -> String? {
     let piece = part.to_owned()
     if piece.has_prefix(prefix) {
       return Some(
-        String::unsafe_substring(piece, start=prefix.length(), end=piece.length()),
+        String::unsafe_substring(
+          piece,
+          start=prefix.length(),
+          end=piece.length(),
+        ),
       )
     }
   }
@@ -198,7 +203,7 @@ fn http_reply_headers(headers : Map[String, String]) -> @http.Headers {
 ///|
 /// A prepared response.
 struct HttpServeReply {
-  status : Int
+  status : Int32
   reason : String
   headers : Map[String, String]
   body : Bytes
@@ -206,7 +211,7 @@ struct HttpServeReply {
 
 ///|
 fn http_text_reply(
-  status : Int,
+  status : Int32,
   reason : String,
   message : String,
 ) -> HttpServeReply {
@@ -237,14 +242,16 @@ fn http_serve_dispatch(
   verb : String,
   target : String,
   auth_header : String?,
-  protocol_version : Int,
+  protocol_version : Int32,
   body : Bytes,
 ) -> HttpServeReply raise Error {
   guard http_split_route(target) is Some((repo_path, endpoint, query)) else {
     return http_text_reply(404, "Not Found", "not found\n")
   }
   if !http_token_ok(auth_header, options.token) {
-    let reply = http_text_reply(401, "Unauthorized", "authentication required\n")
+    let reply = http_text_reply(
+      401, "Unauthorized", "authentication required\n",
+    )
     reply.headers["WWW-Authenticate"] = "Bearer"
     return reply
   }
@@ -288,7 +295,11 @@ fn http_serve_dispatch(
     // downgrade, and any client that does not downgrade would then POST a v2
     // body that the v0 parser cannot read.
     let payload = if service == "git-receive-pack" {
-      @bitlib.build_receive_pack_advertisement(fs, root, git_dir_override=git_dir)
+      @bitlib.build_receive_pack_advertisement(
+        fs,
+        root,
+        git_dir_override=git_dir,
+      )
     } else {
       @bitlib.build_upload_pack_advertisement(
         fs,
@@ -326,7 +337,9 @@ fn http_serve_dispatch(
   let out = if protocol_version == 2 {
     let request = @bitlib.parse_upload_pack_request_v2(body)
     let config = @bitlib.build_upload_pack_config_with_overrides(
-      fs, root, Map([]),
+      fs,
+      root,
+      Map([]),
     )
     @bitlib.upload_pack_v2(fs, root, request, config, git_dir_override=git_dir)
   } else {
@@ -354,7 +367,8 @@ async fn http_serve_run(options : HttpServeOptions) -> Unit raise Error {
   if options.allow_push {
     println("bit serve: push enabled")
   }
-  if options.token is None && options.host != "127.0.0.1" &&
+  if options.token is None &&
+    options.host != "127.0.0.1" &&
     options.host != "localhost" {
     println(
       "bit serve: warning: no --token set while bound to a non-loopback " +
@@ -374,17 +388,21 @@ async fn http_serve_run(options : HttpServeOptions) -> Unit raise Error {
       // would hand `receive_pack` a truncated pack.
       let payload = conn.read_all()
       let auth = http_header(request.headers, "authorization")
-      let protocol_version = match http_header(request.headers, "git-protocol") {
+      let protocol_version = match
+        http_header(request.headers, "git-protocol") {
         Some(value) => if value.contains("version=2") { 2 } else { 0 }
         None => 0
       }
       // One bad request must not take the listener down with it, so a
       // handler failure becomes a 500 rather than an escaping error.
-      let reply = try {
-        http_serve_dispatch(
-          options, verb, request.path, auth, protocol_version, payload,
-        )
-      } catch {
+      let reply = http_serve_dispatch(
+        options,
+        verb,
+        request.path,
+        auth,
+        protocol_version,
+        payload,
+      ) catch {
         e => {
           println("bit serve: \{verb} \{request.path}: \{e}")
           http_text_reply(500, "Internal Server Error", "internal error\n")

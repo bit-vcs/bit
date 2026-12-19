@@ -47,9 +47,9 @@ fn bench_grep_init_probe() -> Unit {
 
 ///|
 fn bench_grep_file_body(
-  file_idx : Int,
-  lines_per_file : Int,
-  hit_interval : Int,
+  file_idx : Int32,
+  lines_per_file : Int32,
+  hit_interval : Int32,
 ) -> String {
   let buf = StringBuilder()
   for line_idx in 0..<lines_per_file {
@@ -66,10 +66,10 @@ fn bench_grep_file_body(
 ///|
 fn bench_grep_ensure_repo(
   repo_root : String,
-  dir_count : Int,
-  files_per_dir : Int,
-  lines_per_file : Int,
-  hit_interval : Int,
+  dir_count : Int32,
+  files_per_dir : Int32,
+  lines_per_file : Int32,
+  hit_interval : Int32,
 ) -> Unit {
   let marker = repo_root + "/.bench_ready"
   if @fs.path_exists(marker) {
@@ -116,7 +116,7 @@ fn bench_grep_ensure_repo(
 }
 
 ///|
-fn bench_grep_run(repo_root : String, args : Array[String]) -> Int {
+fn bench_grep_run(repo_root : String, args : Array[String]) -> Int32 {
   bench_grep_init_probe()
   bench_reset_env()
   bench_stdout_suppress()

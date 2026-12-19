@@ -5,7 +5,7 @@
 /// the clock read itself has to be provided per target.
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -14,7 +14,7 @@ fn pad2(n : Int) -> String {
 }
 
 ///|
-fn pad4(n : Int) -> String {
+fn pad4(n : Int32) -> String {
   if n < 10 {
     "000" + n.to_string()
   } else if n < 100 {
@@ -31,7 +31,7 @@ fn pad4(n : Int) -> String {
 ///
 /// Valid for the whole proleptic Gregorian range, so a clock that is badly
 /// wrong produces a wrong date rather than nonsense.
-pub fn civil_from_days(days : Int64) -> (Int, Int, Int) {
+pub fn civil_from_days(days : Int64) -> (Int32, Int32, Int32) {
   let z = days + 719468L
   let era = (if z >= 0L { z } else { z - 146096L }) / 146097L
   let doe = z - era * 146097L
@@ -58,7 +58,7 @@ pub fn format_amz_date(epoch_seconds : Int64) -> String {
   }
   let (year, month, day) = civil_from_days(days)
   let hour = (rem / 3600L).to_int()
-  let minute = ((rem % 3600L) / 60L).to_int()
+  let minute = (rem % 3600L / 60L).to_int()
   let second = (rem % 60L).to_int()
   "\{pad4(year)}\{pad2(month)}\{pad2(day)}T\{pad2(hour)}\{pad2(minute)}\{pad2(second)}Z"
 }

@@ -2,7 +2,7 @@
 
 ///|
 /// Truncate a hex string to the given abbreviation length.
-pub fn diff_tree_abbrev_hex(hex : String, abbrev : Int?) -> String {
+pub fn diff_tree_abbrev_hex(hex : String, abbrev : Int32?) -> String {
   match abbrev {
     None => hex
     Some(n) => {

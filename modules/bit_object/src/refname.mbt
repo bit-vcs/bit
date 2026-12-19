@@ -8,7 +8,7 @@
 /// `@`. Unless `allow_onelevel`, it must contain at least one `/`.
 pub fn check_refname_format(
   refname : String,
-  allow_onelevel? : Bool = false,
+  allow_onelevel~ : Bool = false,
 ) -> Bool {
   let len = refname.length()
   if len == 0 || refname == "@" || refname.has_suffix(".lock") {
@@ -78,6 +78,8 @@ pub fn is_valid_remote_symref_target(target : String) -> Bool {
 /// HEAD or join into a path under the git directory.
 pub fn ensure_valid_remote_refname(refname : String) -> Unit raise GitError {
   if !is_valid_remote_refname(refname) || refname.has_suffix("^{}") {
-    raise GitError::ProtocolError("refusing unsafe ref name from remote: \{refname}")
+    raise GitError::ProtocolError(
+      "refusing unsafe ref name from remote: \{refname}",
+    )
   }
 }

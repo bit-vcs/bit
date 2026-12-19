@@ -9,8 +9,8 @@ let bench_fsck_root : String = "/tmp/bit_bench_fsck_v1"
 ///|
 fn bench_fsck_create_repo(
   repo_path : String,
-  num_commits : Int,
-  files_per_commit : Int,
+  num_commits : Int32,
+  files_per_commit : Int32,
 ) -> Unit {
   ensure_bench_dir(repo_path)
   let fs = OsFs::new()

@@ -29,7 +29,9 @@ test "create blob world" {
 ///|
 test "create tree single entry" {
   // Tree with single blob entry
-  let blob_id = @bit_object.ObjectId::from_hex("ce013625030ba8dba906f756967f9e9ca394464a")
+  let blob_id = @bit_object.ObjectId::from_hex(
+    "ce013625030ba8dba906f756967f9e9ca394464a",
+  )
   let entry = @bit_object.TreeEntry::new("100644", "hello.txt", blob_id)
   let (tree_id, _) = @bit_object.create_tree([entry])
 
@@ -41,8 +43,12 @@ test "create tree single entry" {
 ///|
 test "create tree multiple entries" {
   // Tree with multiple entries (must be sorted by name)
-  let hello_id = @bit_object.ObjectId::from_hex("ce013625030ba8dba906f756967f9e9ca394464a")
-  let world_id = @bit_object.ObjectId::from_hex("cc628ccd10742baea8241c5924df992b5c019f71")
+  let hello_id = @bit_object.ObjectId::from_hex(
+    "ce013625030ba8dba906f756967f9e9ca394464a",
+  )
+  let world_id = @bit_object.ObjectId::from_hex(
+    "cc628ccd10742baea8241c5924df992b5c019f71",
+  )
   let entries = [
     @bit_object.TreeEntry::new("100644", "hello.txt", hello_id),
     @bit_object.TreeEntry::new("100644", "world.txt", world_id),
@@ -58,7 +64,9 @@ test "create tree multiple entries" {
 
 ///|
 test "create commit" {
-  let tree_id = @bit_object.ObjectId::from_hex("4b825dc642cb6eb9a060e54bf8d69288fbee4904")
+  let tree_id = @bit_object.ObjectId::from_hex(
+    "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  )
   let commit = @bit_object.Commit::new(
     tree_id,
     [], // no parents
@@ -81,8 +89,12 @@ test "create commit" {
 
 ///|
 test "create commit with parent" {
-  let tree_id = @bit_object.ObjectId::from_hex("4b825dc642cb6eb9a060e54bf8d69288fbee4904")
-  let parent_id = @bit_object.ObjectId::from_hex("0000000000000000000000000000000000000001")
+  let tree_id = @bit_object.ObjectId::from_hex(
+    "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  )
+  let parent_id = @bit_object.ObjectId::from_hex(
+    "0000000000000000000000000000000000000001",
+  )
   let commit = @bit_object.Commit::new(
     tree_id,
     [parent_id],
@@ -109,7 +121,9 @@ fn object_test_ascii_bytes(s : String) -> Array[Byte] {
 
 ///|
 test "serialize commit preserves non-utf8 encoding header and bytes" {
-  let tree_id = @bit_object.ObjectId::from_hex("4b825dc642cb6eb9a060e54bf8d69288fbee4904")
+  let tree_id = @bit_object.ObjectId::from_hex(
+    "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  )
   let commit = @bit_object.Commit::new(
     tree_id,
     [],

@@ -8,7 +8,7 @@ let checkout_wbtest_shim_lock : @async.Semaphore = @async.Semaphore(
 async fn checkout_wbtest_collect_shim_git_output(
   cwd : String,
   args : Array[String],
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   checkout_wbtest_shim_lock.acquire()
   defer checkout_wbtest_shim_lock.release()
   let repo_root = wbtest_resolve_repo_root()
@@ -45,7 +45,11 @@ async fn checkout_wbtest_collect_shim_git_output(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout_text = @utf8.decode(stdout) catch { _ => "" }
   let stderr_text = @utf8.decode(stderr) catch { _ => "" }
   (code, stdout_text, stderr_text)
@@ -444,11 +448,11 @@ async fn checkout_wbtest_case_symlinked_branch_in_use() -> Unit raise Error {
   )
   fs.remove_file(linked_head)
   let link_code = @process.run(
-    "ln",
-    ["-s", "refs/heads/newmain", linked_head],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code
+      "ln",
+      ["-s", "refs/heads/newmain", linked_head],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code
   @test.assert_eq(link_code, 0)
 
   @env.set_env_var("GIT_SHIM_CWD", repo_dir)
@@ -507,11 +511,11 @@ async fn checkout_wbtest_case_recheckout_current_branch_with_symlink_head() -> U
   )
   fs.remove_file(linked_head)
   let link_code = @process.run(
-    "ln",
-    ["-s", "refs/heads/newmain", linked_head],
-    inherit_env=true,
-    cwd=root,
-  ).exit_code
+      "ln",
+      ["-s", "refs/heads/newmain", linked_head],
+      inherit_env=true,
+      cwd=root,
+    ).exit_code
   @test.assert_eq(link_code, 0)
 
   @env.set_env_var("GIT_SHIM_CWD", linked_dir)

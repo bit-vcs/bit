@@ -161,7 +161,7 @@ fn restore_run_git_env(snapshot : RunGitEnvSnapshot) -> Unit {
 async fn run_git_internal_command(
   cmd : String,
   rest : Array[String],
-) -> Int raise Error {
+) -> Int32 raise Error {
   match cmd {
     "version" => {
       print_line("git version \{bit_version_tag}")
@@ -211,8 +211,8 @@ async fn run_git_internal_command(
 async fn run_git_command(
   args : Array[String],
   cwd~ : String?,
-  inherit_env? : Bool = true,
-) -> Int {
+  inherit_env~ : Bool = true,
+) -> Int32 {
   ignore(inherit_env)
   guard parse_run_git_invocation(args, cwd) is Some(invocation) else {
     eprint_line("fatal: missing subcommand")
@@ -559,7 +559,7 @@ fn repository_extension_key(line : String) -> String? {
 }
 
 ///|
-fn repository_extension_min_version(extension_name : String) -> Int {
+fn repository_extension_min_version(extension_name : String) -> Int32 {
   match extension_name {
     "noop" => 0
     "noop-v1" => 1
@@ -1003,10 +1003,10 @@ async fn run_checkout_with_sensitive_hooks(
   rfs : &@bitcore.RepoFileSystem,
   root : String,
   spec : String,
-  detach? : Bool = false,
-  update_worktree? : Bool = true,
-  update_index? : Bool = true,
-  keep_local_changes? : Bool = false,
+  detach~ : Bool = false,
+  update_worktree~ : Bool = true,
+  update_index~ : Bool = true,
+  keep_local_changes~ : Bool = false,
   updated_paths? : Array[String],
 ) -> @bitcore.ObjectId raise Error {
   hooks_ensure_sensitive_hook_approval(fs, rfs, root, "post-checkout")
@@ -1032,7 +1032,7 @@ async fn run_merge_with_sensitive_hooks(
   message : String,
   author : String,
   timestamp : Int64,
-  theirs_label? : String = "incoming",
+  theirs_label~ : String = "incoming",
 ) -> @bitlib.MergeResult raise Error {
   hooks_ensure_sensitive_hook_approval(fs, rfs, root, "post-merge")
   @bitlib.merge(

@@ -20,7 +20,7 @@ fn make_1kb_bytes() -> Bytes {
 let bench_1kb_bytes : Bytes = make_1kb_bytes()
 
 ///|
-fn make_encoded_packets(count : Int) -> Bytes {
+fn make_encoded_packets(count : Int32) -> Bytes {
   let parts : Array[Byte] = []
   for i in 0..<count {
     let line = "00000000000000000000000000000000000000\{i % 10} refs/heads/branch-\{i}\n"
@@ -40,7 +40,7 @@ fn make_encoded_packets(count : Int) -> Bytes {
 let bench_encoded_100 : Bytes = make_encoded_packets(100)
 
 ///|
-fn make_refs_advertisement(count : Int) -> Bytes {
+fn make_refs_advertisement(count : Int32) -> Bytes {
   let parts : Array[Byte] = []
   for i in 0..<count {
     let hex = "00000000000000000000000000000000000000" +

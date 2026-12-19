@@ -15,9 +15,20 @@ test "merge: content-level merge non-overlapping changes" {
   // Create base with multi-line file
   fs.write_string("/repo/file.txt", "line1\nline2\nline3\nline4\nline5\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   // Feature branch: change line2
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   fs.write_string("/repo/file.txt", "line1\nchanged2\nline3\nline4\nline5\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   let feature_commit = @bit_lib.commit(
@@ -27,7 +38,11 @@ test "merge: content-level merge non-overlapping changes" {
   @bit_lib.switch_branch(fs, fs, "/repo", "main", checkout_files=true)
   fs.write_string("/repo/file.txt", "line1\nline2\nline3\nchanged4\nline5\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main", "Test <t@example.com>", 1700000002L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main", "Test <t@example.com>", 1700000002L,
+    ),
+  )
   // Merge should succeed with content merge
   let result = @bit_lib.merge(
     fs, fs, "/repo", feature_commit, "merge", "Test <t@example.com>", 1700000003L,
@@ -48,9 +63,20 @@ test "merge: content-level merge with conflict" {
   let fs = setup_repo_merge()
   fs.write_string("/repo/file.txt", "line1\nline2\nline3\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   // Feature branch: change line2 to X
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   fs.write_string("/repo/file.txt", "line1\nfeature_change\nline3\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
   let feature_commit = @bit_lib.commit(
@@ -60,7 +86,11 @@ test "merge: content-level merge with conflict" {
   @bit_lib.switch_branch(fs, fs, "/repo", "main", checkout_files=true)
   fs.write_string("/repo/file.txt", "line1\nmain_change\nline3\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["file.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main", "Test <t@example.com>", 1700000002L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main", "Test <t@example.com>", 1700000002L,
+    ),
+  )
   // Merge should produce conflict
   let result = @bit_lib.merge(
     fs, fs, "/repo", feature_commit, "merge", "Test <t@example.com>", 1700000003L,
@@ -93,8 +123,19 @@ test "merge: file-level merge without conflicts" {
   let fs = setup_repo_merge()
   fs.write_string("/repo/a.txt", "base\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base\n", "Test <t@example.com>", 1700000000L))
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base\n", "Test <t@example.com>", 1700000000L,
+    ),
+  )
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   fs.write_string("/repo/b.txt", "feature\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["b.txt"])
   let feature_commit = @bit_lib.commit(
@@ -187,7 +228,9 @@ test "merge: fast-forward preserves initialized submodule on removal" {
   fs.write_string("/repo/a.txt", "one\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "initial", "Test <t@example.com>", 1700000100L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "initial", "Test <t@example.com>", 1700000100L,
+    ),
   )
 
   @bit_lib.init_repo_with_options(fs, "/repo/vendor/sub", {
@@ -212,7 +255,9 @@ test "merge: fast-forward preserves initialized submodule on removal" {
   )
   @bit_lib.add_paths(fs, fs, "/repo", [".gitmodules"])
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
-  entries.push(@bit_lib.IndexEntry::new("vendor/sub", submodule_commit, 0o160000, 0))
+  entries.push(
+    @bit_lib.IndexEntry::new("vendor/sub", submodule_commit, 0o160000, 0),
+  )
   @bit_lib.write_index_entries(fs, "/repo/.git", entries)
   ignore(
     @bit_lib.commit(
@@ -220,7 +265,14 @@ test "merge: fast-forward preserves initialized submodule on removal" {
     ),
   )
 
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=false)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=false,
+  )
   let remove_entries = @bit_lib.read_index_entries(fs, "/repo/.git")
   let remaining : Array[@bit_lib.IndexEntry] = []
   for entry in remove_entries {
@@ -256,9 +308,20 @@ test "merge: rename on one side, no conflict" {
   let fs = setup_repo_merge()
   fs.write_string("/repo/a.txt", "content\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   // Feature branch: rename a.txt -> b.txt
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
   let new_entries : Array[@bit_lib.IndexEntry] = []
   let mut a_entry : @bit_lib.IndexEntry? = None
@@ -270,7 +333,8 @@ test "merge: rename on one side, no conflict" {
     }
   }
   match a_entry {
-    Some(e) => new_entries.push(@bit_lib.IndexEntry::new("b.txt", e.id, e.mode, 0))
+    Some(e) =>
+      new_entries.push(@bit_lib.IndexEntry::new("b.txt", e.id, e.mode, 0))
     None => fail("a.txt not found in index")
   }
   @bit_lib.write_index_entries(fs, "/repo/.git", new_entries)
@@ -285,7 +349,11 @@ test "merge: rename on one side, no conflict" {
   @bit_lib.switch_branch(fs, fs, "/repo", "main", checkout_files=true)
   fs.write_string("/repo/c.txt", "other\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["c.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "add c", "Test <t@example.com>", 1700000002L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "add c", "Test <t@example.com>", 1700000002L,
+    ),
+  )
   // Merge
   let result = @bit_lib.merge(
     fs, fs, "/repo", feature_commit, "merge rename", "Test <t@example.com>", 1700000003L,
@@ -309,9 +377,20 @@ test "merge: rename on one side, modify on other (rename/modify)" {
   let fs = setup_repo_merge()
   fs.write_string("/repo/a.txt", "line1\nline2\nline3\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   // Feature branch: rename a.txt -> b.txt (same content)
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
   let new_entries : Array[@bit_lib.IndexEntry] = []
   let mut a_id : @bit.ObjectId? = None
@@ -323,7 +402,8 @@ test "merge: rename on one side, modify on other (rename/modify)" {
     }
   }
   match a_id {
-    Some(id) => new_entries.push(@bit_lib.IndexEntry::new("b.txt", id, 0o100644, 0))
+    Some(id) =>
+      new_entries.push(@bit_lib.IndexEntry::new("b.txt", id, 0o100644, 0))
     None => fail("a.txt not found")
   }
   @bit_lib.write_index_entries(fs, "/repo/.git", new_entries)
@@ -339,7 +419,9 @@ test "merge: rename on one side, modify on other (rename/modify)" {
   fs.write_string("/repo/a.txt", "line1\nmodified\nline3\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "modify a", "Test <t@example.com>", 1700000002L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "modify a", "Test <t@example.com>", 1700000002L,
+    ),
   )
   // Merge
   let result = @bit_lib.merge(
@@ -365,9 +447,20 @@ test "merge: rename on both sides to same target" {
   let fs = setup_repo_merge()
   fs.write_string("/repo/a.txt", "content\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   // Feature: rename a->b
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
   let new_entries : Array[@bit_lib.IndexEntry] = []
   let mut a_entry : @bit_lib.IndexEntry? = None
@@ -379,7 +472,8 @@ test "merge: rename on both sides to same target" {
     }
   }
   match a_entry {
-    Some(e) => new_entries.push(@bit_lib.IndexEntry::new("b.txt", e.id, e.mode, 0))
+    Some(e) =>
+      new_entries.push(@bit_lib.IndexEntry::new("b.txt", e.id, e.mode, 0))
     None => fail("a.txt not found")
   }
   @bit_lib.write_index_entries(fs, "/repo/.git", new_entries)
@@ -403,7 +497,8 @@ test "merge: rename on both sides to same target" {
     }
   }
   match a_entry2 {
-    Some(e) => new_entries2.push(@bit_lib.IndexEntry::new("b.txt", e.id, e.mode, 0))
+    Some(e) =>
+      new_entries2.push(@bit_lib.IndexEntry::new("b.txt", e.id, e.mode, 0))
     None => fail("a.txt not found")
   }
   @bit_lib.write_index_entries(fs, "/repo/.git", new_entries2)
@@ -412,7 +507,9 @@ test "merge: rename on both sides to same target" {
   }
   fs.write_string("/repo/b.txt", "content\n")
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "rename a->b", "Test <t@example.com>", 1700000002L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "rename a->b", "Test <t@example.com>", 1700000002L,
+    ),
   )
   // Merge
   let result = @bit_lib.merge(
@@ -434,9 +531,20 @@ test "merge: rename/add-source - rename a->b with new file at a" {
   let fs = setup_repo_merge()
   fs.write_string("/repo/a.txt", "line1\nline2\nline3\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "base", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   // Feature: rename a.txt -> b.txt, create new a.txt
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=true,
+  )
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
   let new_entries : Array[@bit_lib.IndexEntry] = []
   let mut a_id : @bit.ObjectId? = None
@@ -449,7 +557,8 @@ test "merge: rename/add-source - rename a->b with new file at a" {
   }
   // b.txt gets the original content (same OID as base a.txt)
   match a_id {
-    Some(id) => new_entries.push(@bit_lib.IndexEntry::new("b.txt", id, 0o100644, 0))
+    Some(id) =>
+      new_entries.push(@bit_lib.IndexEntry::new("b.txt", id, 0o100644, 0))
     None => fail("a.txt not found")
   }
   // New a.txt with completely different content
@@ -471,7 +580,11 @@ test "merge: rename/add-source - rename a->b with new file at a" {
   @bit_lib.switch_branch(fs, fs, "/repo", "main", checkout_files=true)
   fs.write_string("/repo/c.txt", "other\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["c.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "add c", "Test <t@example.com>", 1700000002L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "add c", "Test <t@example.com>", 1700000002L,
+    ),
+  )
   // Merge
   let result = @bit_lib.merge(
     fs, fs, "/repo", feature_commit, "merge", "Test <t@example.com>", 1700000003L,

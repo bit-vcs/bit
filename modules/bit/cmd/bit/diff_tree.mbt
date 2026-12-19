@@ -23,7 +23,7 @@ async fn handle_diff_tree(args : Array[String]) -> Unit raise Error {
   let mut show_root = false
   let mut suppress = false
   let mut stdin_mode = false
-  let mut abbrev : Int? = None
+  let mut abbrev : Int32? = None
   let mut diff_filter : String? = None
   let positional : Array[String] = []
   let mut i = 0
@@ -158,7 +158,7 @@ async fn diff_tree_process_commit(
   show_root : Bool,
   suppress : Bool,
   diff_filter : String?,
-  abbrev : Int?,
+  abbrev : Int32?,
 ) -> Unit raise Error {
   let commit_id = commit_tree_resolve_hex(fs, git_dir, commit_hex)
   let obj = db.get(fs, commit_id)
@@ -260,7 +260,7 @@ fn diff_tree_collect_entries(
     let is_tree = entry.mode == "40000" || entry.mode == "040000"
     if is_tree {
       if show_tree {
-        out[path] = { id: entry.id, mode: "040000" }
+        out[path] = { id: entry.id, mode: "040000", }
       }
       if recursive || show_tree {
         diff_tree_collect_entries(
@@ -273,16 +273,16 @@ fn diff_tree_collect_entries(
           out,
         )
       } else {
-        out[path] = { id: entry.id, mode: "040000" }
+        out[path] = { id: entry.id, mode: "040000", }
       }
     } else {
-      out[path] = { id: entry.id, mode: entry.mode }
+      out[path] = { id: entry.id, mode: entry.mode, }
     }
   }
 }
 
 ///|
-fn diff_tree_abbrev_hex(hex : String, abbrev : Int?) -> String {
+fn diff_tree_abbrev_hex(hex : String, abbrev : Int32?) -> String {
   @bitlib.diff_tree_abbrev_hex(hex, abbrev)
 }
 
@@ -299,7 +299,7 @@ async fn diff_tree_output(
   show_tree : Bool,
   diff_filter : String?,
   git_dir : String,
-  abbrev : Int?,
+  abbrev : Int32?,
 ) -> Unit raise Error {
   let old_entries : Map[String, DiffTreeEntry] = Map([])
   let new_entries : Map[String, DiffTreeEntry] = Map([])

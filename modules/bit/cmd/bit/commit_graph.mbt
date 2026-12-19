@@ -282,7 +282,7 @@ fn commit_graph_object_exists(
 fn commit_graph_repo_hash_version(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
-) -> Int {
+) -> Int32 {
   match
     @bitlib.read_config_value(
       rfs,

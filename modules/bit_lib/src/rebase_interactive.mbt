@@ -5,6 +5,7 @@
 // ============================================================================
 
 ///|
+#derive(Debug, Eq)
 pub enum TodoCommand {
   Pick
   Reword
@@ -17,7 +18,7 @@ pub enum TodoCommand {
   Label
   Reset
   Merge
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TodoCommand with Debug::{to_repr}
@@ -46,11 +47,12 @@ pub impl Show for TodoCommand with fn output(self, logger) {
 pub extend TodoCommand with Show::{to_string, output}
 
 ///|
+#derive(Debug, Eq)
 pub struct InteractiveTodoEntry {
   command : TodoCommand
   commit_hex : String
   subject : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend InteractiveTodoEntry with Debug::{to_repr}
@@ -116,11 +118,11 @@ fn parse_merge_todo_entry(after : String) -> InteractiveTodoEntry {
             )
           None => label_and_comment
         }
-        { command: TodoCommand::Merge, commit_hex: oid, subject: label }
+        { command: TodoCommand::Merge, commit_hex: oid, subject: label, }
       }
       None =>
         // Just "merge -C <oid>" with no label — shouldn't happen but handle it
-        { command: TodoCommand::Merge, commit_hex: rest, subject: "" }
+        { command: TodoCommand::Merge, commit_hex: rest, subject: "", }
     }
   } else {
     // merge <label> [# comment] — no -C flag, no original commit
@@ -131,7 +133,7 @@ fn parse_merge_todo_entry(after : String) -> InteractiveTodoEntry {
         )
       None => after
     }
-    { command: TodoCommand::Merge, commit_hex: "", subject: label }
+    { command: TodoCommand::Merge, commit_hex: "", subject: label, }
   }
 }
 
@@ -204,7 +206,7 @@ pub fn parse_interactive_todo(text : String) -> Array[InteractiveTodoEntry] {
           commit_hex: "",
           subject: "",
         })
-      Some(cmd) => entries.push({ command: cmd, commit_hex, subject })
+      Some(cmd) => entries.push({ command: cmd, commit_hex, subject, })
       None => ()
     }
   }
@@ -261,7 +263,7 @@ pub fn autosquash_interactive_todo(
   entries : Array[InteractiveTodoEntry],
 ) -> Array[InteractiveTodoEntry] {
   let normal : Array[InteractiveTodoEntry] = []
-  let fixups : Array[(Int, InteractiveTodoEntry)] = []
+  let fixups : Array[(Int32, InteractiveTodoEntry)] = []
   for entry in entries {
     let (prefix, new_cmd) = if entry.subject.has_prefix("fixup! ") {
       (
@@ -306,7 +308,7 @@ pub fn autosquash_interactive_todo(
       normal.push(entry)
     }
   }
-  let inserts : Map[Int, Array[InteractiveTodoEntry]] = Map([])
+  let inserts : Map[Int32, Array[InteractiveTodoEntry]] = Map([])
   for item in fixups {
     let (idx, entry) = item
     match inserts.get(idx) {
@@ -799,7 +801,7 @@ fn generate_rebase_merges_todo_text(
   // HEAD is always the main branch
   branch_tips.push((head_hex, ""))
   // Sort so that earlier commits in the topo order come first
-  let commit_order : Map[String, Int] = Map([])
+  let commit_order : Map[String, Int32] = Map([])
   for i, c in commits {
     commit_order[c.to_hex()] = i
   }
@@ -897,7 +899,7 @@ fn generate_rebase_merges_todo_text(
           }
           None => "???"
         }
-        entries.push({ command: TodoCommand::Pick, commit_hex: short, subject })
+        entries.push({ command: TodoCommand::Pick, commit_hex: short, subject, })
       }
     }
     // Add label at end if this branch is labeled
@@ -998,12 +1000,12 @@ pub async fn interactive_rebase_start(
   onto : @bit.ObjectId,
   sequence_editor : async (String) -> String?,
   message_editor : async (String) -> String?,
-  autosquash? : Bool = false,
-  exec_runner? : (async (String) -> Int)? = None,
-  exec_cmds? : Array[String] = [],
-  update_refs? : Bool = false,
-  root_mode? : Bool = false,
-  rebase_merges? : Bool = false,
+  autosquash~ : Bool = false,
+  exec_runner~ : (async (String) -> Int32)? = None,
+  exec_cmds~ : Array[String] = [],
+  update_refs~ : Bool = false,
+  root_mode~ : Bool = false,
+  rebase_merges~ : Bool = false,
 ) -> InteractiveRebaseResult raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   if is_rebase_in_progress(rfs, git_dir) {
@@ -1189,7 +1191,7 @@ pub struct InteractiveRebaseResult {
   status : InteractiveRebaseStatus
   commit_id : @bit.ObjectId?
   message : String
-  exit_code : Int
+  exit_code : Int32
 }
 
 ///|
@@ -1219,7 +1221,7 @@ pub async fn execute_interactive_todo(
   root : String,
   state : InteractiveRebaseState,
   message_editor : async (String) -> String?,
-  exec_runner? : (async (String) -> Int)? = None,
+  exec_runner~ : (async (String) -> Int32)? = None,
 ) -> InteractiveRebaseResult raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let db = ObjectDb::load(rfs, git_dir)
@@ -1605,7 +1607,7 @@ pub async fn execute_interactive_todo(
           let content_bytes = @utf8.encode(result.content)
           let (blob_id, compressed) = @bit.create_blob(content_bytes)
           write_object_bytes(fs, git_dir, blob_id, compressed)
-          merged[candidate.path] = { id: blob_id, mode: candidate.mode }
+          merged[candidate.path] = { id: blob_id, mode: candidate.mode, }
         }
       }
       if conflicts.length() > 0 {
@@ -1835,7 +1837,7 @@ fn interactive_cherry_pick(
   rebase_write_worktree(fs, db, rfs, root, git_dir, base_map)
   let entries = rebase_map_to_index(db, rfs, base_map)
   rebase_write_index(fs, rfs, git_dir, entries)
-  { status: IRBComplete, commit_id: Some(new_id), message: "", exit_code: 0 }
+  { status: IRBComplete, commit_id: Some(new_id), message: "", exit_code: 0, }
 }
 
 // ============================================================================
@@ -1979,7 +1981,7 @@ pub async fn interactive_rebase_continue_impl(
   rfs : &@bit.RepoFileSystem,
   root : String,
   message_editor : async (String) -> String?,
-  exec_runner? : (async (String) -> Int)? = None,
+  exec_runner~ : (async (String) -> Int32)? = None,
 ) -> InteractiveRebaseResult raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let state = load_interactive_rebase_state(rfs, git_dir)
@@ -2022,7 +2024,7 @@ pub async fn interactive_rebase_continue_impl(
       interactive_record_commit_mapping(s, rfs, git_dir, last_done.commit_hex)
     }
     // Clear amend flag and continue
-    let new_state : InteractiveRebaseState = { ..s, amend: false }
+    let new_state : InteractiveRebaseState = { ..s, amend: false, }
     save_interactive_rebase_state(fs, git_dir, new_state)
     return execute_interactive_todo(
       fs,
@@ -2077,7 +2079,7 @@ pub async fn interactive_rebase_skip_impl(
   rfs : &@bit.RepoFileSystem,
   root : String,
   message_editor : async (String) -> String?,
-  exec_runner? : (async (String) -> Int)? = None,
+  exec_runner~ : (async (String) -> Int32)? = None,
 ) -> InteractiveRebaseResult raise @bit.GitError {
   let git_dir = join_path(root, ".git")
   let state = load_interactive_rebase_state(rfs, git_dir)
@@ -2095,7 +2097,7 @@ pub async fn interactive_rebase_skip_impl(
   let entries = rebase_map_to_index(db, rfs, tree_map)
   rebase_write_index(fs, rfs, git_dir, entries)
   // Clear amend flag if set
-  let new_state : InteractiveRebaseState = { ..s, amend: false }
+  let new_state : InteractiveRebaseState = { ..s, amend: false, }
   save_interactive_rebase_state(fs, git_dir, new_state)
   execute_interactive_todo(
     fs,

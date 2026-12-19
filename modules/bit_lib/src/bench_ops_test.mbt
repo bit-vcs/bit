@@ -8,7 +8,7 @@
 let bench_ops_root : String = "/bench_ops"
 
 ///|
-fn setup_add_repo(file_count : Int) -> @bit.TestFs {
+fn setup_add_repo(file_count : Int32) -> @bit.TestFs {
   let fs = @bit.TestFs::new()
   ignore(@bit_lib.init_repo(fs, bench_ops_root)) catch {
     _ => ()
@@ -20,7 +20,7 @@ fn setup_add_repo(file_count : Int) -> @bit.TestFs {
 }
 
 ///|
-fn setup_commit_repo(file_count : Int) -> @bit.TestFs raise @bit.GitError {
+fn setup_commit_repo(file_count : Int32) -> @bit.TestFs raise @bit.GitError {
   let fs = @bit.TestFs::new()
   ignore(@bit_lib.init_repo(fs, bench_ops_root)) catch {
     _ => ()
@@ -33,7 +33,7 @@ fn setup_commit_repo(file_count : Int) -> @bit.TestFs raise @bit.GitError {
 }
 
 ///|
-fn setup_checkout_repo(file_count : Int) -> @bit.TestFs raise @bit.GitError {
+fn setup_checkout_repo(file_count : Int32) -> @bit.TestFs raise @bit.GitError {
   let fs = @bit.TestFs::new()
   ignore(@bit_lib.init_repo(fs, bench_ops_root)) catch {
     _ => ()

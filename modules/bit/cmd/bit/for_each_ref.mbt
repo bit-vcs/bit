@@ -5,7 +5,7 @@ async fn handle_for_each_ref(args : Array[String]) -> Unit raise Error {
   let fs = OsFs::new()
   let git_dir = find_git_dir(fs)
   let mut format = "%(objectname) %(objecttype)\t%(refname)"
-  let mut count : Int? = None
+  let mut count : Int32? = None
   let sort_keys : Array[String] = []
   let patterns : Array[String] = []
   let excludes : Array[String] = []
@@ -47,11 +47,7 @@ async fn handle_for_each_ref(args : Array[String]) -> Unit raise Error {
         sort_keys.push(String::unsafe_substring(arg, start=7, end=arg.length()))
       _ if arg.has_prefix("--count=") => {
         let val = String::unsafe_substring(arg, start=8, end=arg.length())
-        count = Some(
-          @string.parse_int(val) catch {
-            _ => 0
-          },
-        )
+        count = Some(@string.parse_int(val) catch { _ => 0 })
       }
       _ if arg.has_prefix("--points-at=") =>
         points_at.push(
@@ -160,11 +156,7 @@ async fn handle_for_each_ref(args : Array[String]) -> Unit raise Error {
       "--count" =>
         if i + 1 < args.length() {
           i += 1
-          count = Some(
-            @string.parse_int(args[i]) catch {
-              _ => 0
-            },
-          )
+          count = Some(@string.parse_int(args[i]) catch { _ => 0 })
         }
       _ if arg.has_prefix("-") => warn_unimplemented_arg("for-each-ref", arg)
       _ => patterns.push(arg)
@@ -1276,7 +1268,7 @@ fn for_each_ref_compare(
   b : (String, @bitcore.ObjectId),
   field : String,
   ignore_case : Bool,
-) -> Int {
+) -> Int32 {
   match field {
     "refname" | "refname:short" =>
       if ignore_case {
@@ -1350,7 +1342,7 @@ fn for_each_ref_get_contents_size(
   fs : OsFs,
   git_dir : String,
   id : @bitcore.ObjectId,
-) -> Int {
+) -> Int32 {
   let db = @bitlib.ObjectDb::load(fs, git_dir) catch { _ => return 0 }
   let obj = db.get(fs, id) catch { _ => return 0 }
   match obj {
@@ -1388,7 +1380,7 @@ fn for_each_ref_get_contents_size(
 }
 
 ///|
-fn bytes_compare(a : Bytes, b : Bytes) -> Int {
+fn bytes_compare(a : Bytes, b : Bytes) -> Int32 {
   let len = if a.length() < b.length() { a.length() } else { b.length() }
   let mut i = 0
   while i < len {
@@ -1703,7 +1695,7 @@ async fn for_each_ref_is_ancestor(
 }
 
 ///|
-fn lexicographic_compare(a : String, b : String) -> Int {
+fn lexicographic_compare(a : String, b : String) -> Int32 {
   let len = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<len {
     let ca = a[i].to_int()
@@ -1780,7 +1772,7 @@ fn for_each_ref_get_timestamp(
 }
 
 ///|
-fn for_each_ref_version_compare(a : String, b : String) -> Int {
+fn for_each_ref_version_compare(a : String, b : String) -> Int32 {
   // Simple version comparison - extract trailing version numbers
   a.compare(b)
 }
@@ -1874,7 +1866,7 @@ fn byte_buf_push_char(buf : Array[Byte], c : Char) -> Unit {
 ///|
 // Parse align args like "30", "middle,30", "30,right", "width=42,position=middle", etc.
 // Returns (width, position) where position: 0=left, 1=middle, 2=right
-fn for_each_ref_parse_align_args(args : String) -> (Int, Int) {
+fn for_each_ref_parse_align_args(args : String) -> (Int32, Int32) {
   let mut width = 0
   let mut position = 0 // left by default
   for part_view in args.split(",") {
@@ -2043,7 +2035,7 @@ async fn for_each_ref_format(
   // Scope stack for %(end) disambiguation: "if" or "align"
   let scope_stack : Array[String] = []
   // Alignment stack: (start_pos_in_out, width, position: 0=left, 1=middle, 2=right)
-  let align_stack : Array[(Int, Int, Int)] = []
+  let align_stack : Array[(Int32, Int32, Int32)] = []
   while i < len {
     if chars[i] == '%' && i + 1 < len && chars[i + 1] == '(' {
       // Find closing )
@@ -2449,7 +2441,7 @@ async fn for_each_ref_atom(
   refname : String,
   id : @bitcore.ObjectId,
   obj_type : String,
-  obj_size : Int,
+  obj_size : Int32,
   obj_data : Bytes,
   commit_data : Bytes,
   tag_data : Bytes,
@@ -2830,9 +2822,9 @@ async fn for_each_ref_atom(
 
 ///|
 fn for_each_ref_if_output_active(
-  if_state : Int,
+  if_state : Int32,
   if_result : Bool,
-  if_depth : Int,
+  if_depth : Int32,
 ) -> Bool {
   if if_depth > 0 {
     return false
@@ -3437,7 +3429,7 @@ fn for_each_ref_packed_ref_exists(
 }
 
 ///|
-fn for_each_ref_strip_refname(refname : String, count : Int) -> String {
+fn for_each_ref_strip_refname(refname : String, count : Int32) -> String {
   let mut result = refname
   for _ in 0..<count {
     match result.find("/") {
@@ -3454,7 +3446,7 @@ fn for_each_ref_strip_refname(refname : String, count : Int) -> String {
 }
 
 ///|
-fn for_each_ref_lstrip_negative(refname : String, keep : Int) -> String {
+fn for_each_ref_lstrip_negative(refname : String, keep : Int32) -> String {
   // lstrip=-N keeps rightmost N components
   let parts : Array[String] = []
   for sv in refname.split("/") {
@@ -3472,7 +3464,7 @@ fn for_each_ref_lstrip_negative(refname : String, keep : Int) -> String {
 }
 
 ///|
-fn for_each_ref_rstrip_n(refname : String, n : Int) -> String {
+fn for_each_ref_rstrip_n(refname : String, n : Int32) -> String {
   let parts : Array[String] = []
   for sv in refname.split("/") {
     parts.push(sv.to_owned())
@@ -3892,7 +3884,7 @@ fn for_each_ref_ahead_behind(
   db : @bitlib.ObjectDb,
   local_ref : String,
   upstream_ref : String,
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   // Resolve both refs to OIDs
   let local_opt = @bitrepo.rev_parse(fs, git_dir, local_ref) catch {
     _ => return (0, 0)
@@ -3917,7 +3909,7 @@ fn for_each_ref_ahead_behind_commits(
   db : @bitlib.ObjectDb,
   local_id : @bitcore.ObjectId,
   upstream_id : @bitcore.ObjectId,
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   if local_id.to_hex() == upstream_id.to_hex() {
     return (0, 0)
   }
@@ -4635,7 +4627,7 @@ fn for_each_ref_decode_hex_escapes(s : String) -> String {
       let hi = for_each_ref_hex_digit(chars[i + 2])
       let lo = for_each_ref_hex_digit(chars[i + 3])
       if hi >= 0 && lo >= 0 {
-        buf.write_char(Int::unsafe_to_char(hi * 16 + lo))
+        buf.write_char(Int32::unsafe_to_char(hi * 16 + lo))
         i = i + 4
         continue
       }
@@ -4647,7 +4639,7 @@ fn for_each_ref_decode_hex_escapes(s : String) -> String {
 }
 
 ///|
-fn for_each_ref_hex_digit(c : Char) -> Int {
+fn for_each_ref_hex_digit(c : Char) -> Int32 {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {
@@ -4977,7 +4969,7 @@ fn format_timestamp_strftime(ts : Int64, tz : String, fmt : String) -> String {
 }
 
 ///|
-fn day_of_year(year : Int, month : Int, day : Int) -> Int {
+fn day_of_year(year : Int32, month : Int32, day : Int32) -> Int32 {
   let days_in_months = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   let is_leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
   let mut yday = 0
@@ -5052,7 +5044,7 @@ fn for_each_ref_read_mailmap(
     let trimmed = line
     // Parse <email> occurrences
     let emails : Array[String] = []
-    let email_positions : Array[(Int, Int)] = [] // (start_lt, end_gt)
+    let email_positions : Array[(Int32, Int32)] = [] // (start_lt, end_gt)
     let mut pos = 0
     while pos < trimmed.length() {
       match

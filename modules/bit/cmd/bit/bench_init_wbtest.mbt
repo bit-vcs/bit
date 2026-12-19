@@ -14,7 +14,7 @@ let bench_status_root_base : String = "/tmp/bit_bench_startup_status_v2"
 let bench_status_repo_root : String = bench_status_root_base + "/repo"
 
 ///|
-let bench_startup_repeat : Int = 3
+let bench_startup_repeat : Int32 = 3
 
 ///|
 fn ensure_bench_dir(path : String) -> Unit {

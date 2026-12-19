@@ -144,12 +144,18 @@ test "git compat: zlib header" {
   let compressed = @zlib.zlib_compress_stored(data)
 
   // Zlib header: 0x78 0x01 (deflate, fastest)
-  inspect(compressed[0], content=(
-    #|120
-  ))
-  inspect(compressed[1], content=(
-    #|1
-  ))
+  inspect(
+    compressed[0],
+    content=(
+      #|120
+    ),
+  )
+  inspect(
+    compressed[1],
+    content=(
+      #|1
+    ),
+  )
 }
 
 // =============================================================================
@@ -162,46 +168,82 @@ test "git compat: packfile header" {
   let packfile = @pack.create_blob_packfile(content)
 
   // Magic: "PACK"
-  inspect(packfile[0], content=(
-    #|80
-  )) // 'P'
-  inspect(packfile[1], content=(
-    #|65
-  )) // 'A'
-  inspect(packfile[2], content=(
-    #|67
-  )) // 'C'
-  inspect(packfile[3], content=(
-    #|75
-  )) // 'K'
+  inspect(
+    packfile[0],
+    content=(
+      #|80
+    ),
+  ) // 'P'
+  inspect(
+    packfile[1],
+    content=(
+      #|65
+    ),
+  ) // 'A'
+  inspect(
+    packfile[2],
+    content=(
+      #|67
+    ),
+  ) // 'C'
+  inspect(
+    packfile[3],
+    content=(
+      #|75
+    ),
+  ) // 'K'
 
   // Version: 2 (big-endian)
-  inspect(packfile[4], content=(
-    #|0
-  ))
-  inspect(packfile[5], content=(
-    #|0
-  ))
-  inspect(packfile[6], content=(
-    #|0
-  ))
-  inspect(packfile[7], content=(
-    #|2
-  ))
+  inspect(
+    packfile[4],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[5],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[6],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[7],
+    content=(
+      #|2
+    ),
+  )
 
   // Object count: 1 (big-endian)
-  inspect(packfile[8], content=(
-    #|0
-  ))
-  inspect(packfile[9], content=(
-    #|0
-  ))
-  inspect(packfile[10], content=(
-    #|0
-  ))
-  inspect(packfile[11], content=(
-    #|1
-  ))
+  inspect(
+    packfile[8],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[9],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[10],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[11],
+    content=(
+      #|1
+    ),
+  )
 }
 
 ///|
@@ -223,18 +265,30 @@ test "git compat: packfile with 3 objects" {
   )
 
   // Object count should be 3 (blob, tree, commit)
-  inspect(packfile[8], content=(
-    #|0
-  ))
-  inspect(packfile[9], content=(
-    #|0
-  ))
-  inspect(packfile[10], content=(
-    #|0
-  ))
-  inspect(packfile[11], content=(
-    #|3
-  ))
+  inspect(
+    packfile[8],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[9],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[10],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[11],
+    content=(
+      #|3
+    ),
+  )
 }
 
 // =============================================================================
@@ -246,21 +300,36 @@ test "git compat: pktline encode" {
   // "hello\n" with 4-byte length prefix
   // Length = 6 + 4 = 10 = 0x000a
   let encoded = @protocol.pktline_encode("hello\n")
-  inspect(encoded[0], content=(
-    #|48
-  )) // '0'
-  inspect(encoded[1], content=(
-    #|48
-  )) // '0'
-  inspect(encoded[2], content=(
-    #|48
-  )) // '0'
-  inspect(encoded[3], content=(
-    #|97
-  )) // 'a'
-  inspect(encoded[4], content=(
-    #|104
-  )) // 'h'
+  inspect(
+    encoded[0],
+    content=(
+      #|48
+    ),
+  ) // '0'
+  inspect(
+    encoded[1],
+    content=(
+      #|48
+    ),
+  ) // '0'
+  inspect(
+    encoded[2],
+    content=(
+      #|48
+    ),
+  ) // '0'
+  inspect(
+    encoded[3],
+    content=(
+      #|97
+    ),
+  ) // 'a'
+  inspect(
+    encoded[4],
+    content=(
+      #|104
+    ),
+  ) // 'h'
 }
 
 ///|
@@ -268,18 +337,30 @@ test "git compat: pktline flush" {
   // Flush packet: 0000
   let flush = @protocol.pktline_flush()
   inspect(flush.length(), content="4")
-  inspect(flush[0], content=(
-    #|48
-  ))
-  inspect(flush[1], content=(
-    #|48
-  ))
-  inspect(flush[2], content=(
-    #|48
-  ))
-  inspect(flush[3], content=(
-    #|48
-  ))
+  inspect(
+    flush[0],
+    content=(
+      #|48
+    ),
+  )
+  inspect(
+    flush[1],
+    content=(
+      #|48
+    ),
+  )
+  inspect(
+    flush[2],
+    content=(
+      #|48
+    ),
+  )
+  inspect(
+    flush[3],
+    content=(
+      #|48
+    ),
+  )
 }
 
 ///|
@@ -287,18 +368,30 @@ test "git compat: pktline delim" {
   // Delimiter packet: 0001
   let delim = @protocol.pktline_delim()
   inspect(delim.length(), content="4")
-  inspect(delim[0], content=(
-    #|48
-  ))
-  inspect(delim[1], content=(
-    #|48
-  ))
-  inspect(delim[2], content=(
-    #|48
-  ))
-  inspect(delim[3], content=(
-    #|49
-  ))
+  inspect(
+    delim[0],
+    content=(
+      #|48
+    ),
+  )
+  inspect(
+    delim[1],
+    content=(
+      #|48
+    ),
+  )
+  inspect(
+    delim[2],
+    content=(
+      #|48
+    ),
+  )
+  inspect(
+    delim[3],
+    content=(
+      #|49
+    ),
+  )
 }
 
 // =============================================================================
@@ -624,7 +717,7 @@ test "git compat: blob hash all 256 byte values" {
 ///|
 /// Helper: parse header from raw loose object format "type size\0content"
 /// Returns (type_str, content_start_index)
-fn parse_loose_header(raw : Bytes) -> (String, Int) {
+fn parse_loose_header(raw : Bytes) -> (String, Int32) {
   let type_buf = StringBuilder()
   let mut i = 0
   // Read type until space
@@ -1127,7 +1220,7 @@ fn compat_hex_to_bytes(hex : String) -> Bytes {
 }
 
 ///|
-fn compat_hex_digit_to_int(code : UInt16) -> Int {
+fn compat_hex_digit_to_int(code : UInt16) -> Int32 {
   let c = code.to_int()
   if c >= '0'.to_int() && c <= '9'.to_int() {
     c - '0'.to_int()

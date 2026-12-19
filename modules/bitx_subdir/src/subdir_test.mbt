@@ -46,7 +46,9 @@ test "subdir: SubdirRepo::from_commit creates repo" {
     _ => return ()
   }
   // SubdirRepo を作成
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // 基本プロパティを確認
@@ -71,7 +73,9 @@ test "subdir: read file through Fs" {
     _ => return ()
   }
   // SubdirRepo を作成
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // サブディレクトリ内のファイルをルートからのパスで読む
@@ -96,7 +100,9 @@ test "subdir: write file to working layer" {
     _ => return ()
   }
   // SubdirRepo を作成
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // 最初は dirty ではない
@@ -126,7 +132,9 @@ test "subdir: error on non-existent subdir" {
     _ => return ()
   }
   // 存在しないサブディレクトリを指定 - エラーになるはず
-  let _ = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "nonexistent") catch {
+  let _ = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "nonexistent",
+  ) catch {
     SubdirNotFound(_) =>
       // 期待通りのエラー - テスト成功
       return ()
@@ -170,7 +178,9 @@ test "subdir: log returns commits that changed subdir" {
     _ => return ()
   }
   // SubdirRepo を作成してログを取得
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit3, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit3, "src/lib",
+  ) catch {
     _ => return ()
   }
   let history = subdir.log(fs) catch { _ => return () }
@@ -192,7 +202,9 @@ test "subdir: diff shows working changes" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // 変更前は空
@@ -221,7 +233,9 @@ test "subdir: commit changes to parent repo" {
     _ => return ()
   }
   // SubdirRepo を作成して変更を加える
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   subdir.fs().write_file("/foo.mbt", b"modified")
@@ -266,7 +280,9 @@ test "subdir: normalize path" {
     _ => return ()
   }
   // 様々なパス形式でテスト
-  let subdir1 = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir1 = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   let subdir2 = @bitx_subdir.SubdirRepo::from_commit(
@@ -295,7 +311,9 @@ test "subdir: init creates config and marker files" {
   fs.write_file("/repo/src/lib/foo.mbt", b"content")
   // 初期化
   let config = @bitx_subdir.SubdirInitConfig::new(create_wrapper=false)
-  let info = @bitx_subdir.init_subdir(fs, "/repo/.git", "/repo", "src/lib", config) catch {
+  let info = @bitx_subdir.init_subdir(
+    fs, "/repo/.git", "/repo", "src/lib", config,
+  ) catch {
     _ => return ()
   }
   // 結果を確認
@@ -443,7 +461,9 @@ test "subdir: get_subdir_info returns info for initialized subdir" {
   }
   fs.mkdir_p("/repo/src/lib")
   // 初期化前は None
-  let info_before = @bitx_subdir.get_subdir_info(fs, "/repo/.git", "/repo", "src/lib")
+  let info_before = @bitx_subdir.get_subdir_info(
+    fs, "/repo/.git", "/repo", "src/lib",
+  )
   assert_true(info_before is None)
   // 初期化
   let config = @bitx_subdir.SubdirInitConfig::default()
@@ -451,7 +471,9 @@ test "subdir: get_subdir_info returns info for initialized subdir" {
     _ => return ()
   }
   // 初期化後は Some
-  let info_after = @bitx_subdir.get_subdir_info(fs, "/repo/.git", "/repo", "src/lib")
+  let info_after = @bitx_subdir.get_subdir_info(
+    fs, "/repo/.git", "/repo", "src/lib",
+  )
   match info_after {
     Some(info) => {
       @test.assert_eq(info.path, "src/lib")
@@ -602,7 +624,9 @@ test "subdir: init with SubdirRepo integration" {
     _ => return ()
   }
   // SubdirRepo も正常に作成できる
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // ファイルが読める
@@ -799,7 +823,9 @@ test "subdir: commit creates new commit in parent repo" {
     _ => return ()
   }
   // SubdirRepo を作成して変更
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   // ワーキング層に変更を加える
@@ -819,7 +845,9 @@ test "subdir: commit creates new commit in parent repo" {
   // 新しいコミットが作成された
   assert_true(commit2 != commit1)
   // 新しいコミットからファイルを読める
-  let subdir2 = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit2, "src/lib") catch {
+  let subdir2 = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit2, "src/lib",
+  ) catch {
     _ => return ()
   }
   let content = subdir2.fs().read_file(fs, "/foo.mbt") catch { _ => return () }
@@ -852,13 +880,17 @@ test "subdir: checkout retrieves files from specific commit" {
     _ => return ()
   }
   // commit1 のサブディレクトリを取得
-  let subdir1 = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir1 = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   let content1 = subdir1.fs().read_file(fs, "/foo.mbt") catch { _ => return () }
   @test.assert_eq(content1, b"version 1")
   // commit2 のサブディレクトリを取得
-  let subdir2 = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit2, "src/lib") catch {
+  let subdir2 = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit2, "src/lib",
+  ) catch {
     _ => return ()
   }
   let content2 = subdir2.fs().read_file(fs, "/foo.mbt") catch { _ => return () }
@@ -883,7 +915,9 @@ test "subdir: commit preserves files outside subdirectory" {
     _ => return ()
   }
   // SubdirRepo で変更してコミット
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   subdir.fs().write_file("/foo.mbt", b"modified lib")
@@ -924,7 +958,9 @@ test "error: SubdirRepo from non-existent subdir" {
     _ => return ()
   }
   // 存在しないサブディレクトリ - エラーになるはず
-  let _ = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "nonexistent") catch {
+  let _ = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "nonexistent",
+  ) catch {
     SubdirNotFound(_) => return () // 期待通り
     _ => {
       assert_true(false) // 予期しないエラー
@@ -948,7 +984,9 @@ test "error: commit without changes" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // 変更なしでコミット試行
@@ -997,7 +1035,9 @@ test "edge: empty subdirectory" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // 空でも正常に作成される
@@ -1019,7 +1059,9 @@ test "edge: very deep nesting (5 levels)" {
     _ => return ()
   }
   // 深いネストでも正常動作
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, deep_path) catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, deep_path,
+  ) catch {
     _ => return ()
   }
   @test.assert_eq(subdir.path(), deep_path)
@@ -1066,7 +1108,9 @@ test "edge: path normalization variants" {
   // 様々なパス形式
   let paths = ["src/lib", "/src/lib", "src/lib/", "/src/lib/", "./src/lib"]
   for path in paths {
-    let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, path) catch {
+    let subdir = @bitx_subdir.SubdirRepo::from_commit(
+      fs, "/repo/.git", commit_id, path,
+    ) catch {
       _ => continue
     }
     @test.assert_eq(subdir.path(), "src/lib")
@@ -1086,7 +1130,9 @@ test "edge: single file in subdirectory" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   let files = subdir.fs().readdir(fs, "/") catch { _ => return () }
@@ -1119,7 +1165,9 @@ test "workflow: init -> commit -> checkout -> deinit" {
   }
   assert_true(@bitx_subdir.is_module_initialized(fs, "/repo/.git", "src/lib"))
   // 3. SubdirRepo で変更してコミット
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   subdir.fs().write_file("/foo.mbt", b"v2")
@@ -1133,7 +1181,9 @@ test "workflow: init -> commit -> checkout -> deinit" {
     _ => return ()
   }
   // 4. 古いコミットをチェックアウト
-  let subdir_old = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir_old = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   let old_content = subdir_old.fs().read_file(fs, "/foo.mbt") catch {
@@ -1141,7 +1191,9 @@ test "workflow: init -> commit -> checkout -> deinit" {
     }
   @test.assert_eq(old_content, b"v1")
   // 5. 新しいコミットを確認
-  let subdir_new = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit2, "src/lib") catch {
+  let subdir_new = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit2, "src/lib",
+  ) catch {
     _ => return ()
   }
   let new_content = subdir_new.fs().read_file(fs, "/foo.mbt") catch {
@@ -1271,7 +1323,9 @@ test "parallel: commit to one module preserves others" {
     _ => return ()
   }
   // pkg/a だけ変更してコミット
-  let subdir_a = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "pkg/a") catch {
+  let subdir_a = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "pkg/a",
+  ) catch {
     _ => return ()
   }
   subdir_a.fs().write_file("/file.mbt", b"a modified")
@@ -1285,7 +1339,9 @@ test "parallel: commit to one module preserves others" {
     _ => return ()
   }
   // pkg/b は変更されていない
-  let subdir_b = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit2, "pkg/b") catch {
+  let subdir_b = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit2, "pkg/b",
+  ) catch {
     _ => return ()
   }
   let b_content = subdir_b.fs().read_file(fs, "/file.mbt") catch {
@@ -1293,7 +1349,9 @@ test "parallel: commit to one module preserves others" {
     }
   @test.assert_eq(b_content, b"b original")
   // pkg/a は変更されている
-  let subdir_a2 = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit2, "pkg/a") catch {
+  let subdir_a2 = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit2, "pkg/a",
+  ) catch {
     _ => return ()
   }
   let a_content = subdir_a2.fs().read_file(fs, "/file.mbt") catch {
@@ -1364,7 +1422,9 @@ test "misc: log filters commits correctly" {
     _ => return ()
   }
   // lib の履歴を取得
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit3, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit3, "src/lib",
+  ) catch {
     _ => return ()
   }
   let history = subdir.log(fs) catch { _ => return () }
@@ -1386,7 +1446,9 @@ test "misc: diff shows only subdirectory changes" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // 複数のファイルを変更
@@ -1414,7 +1476,9 @@ test "misc: multiple files in subdirectory" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   let files = subdir.fs().readdir(fs, "/") catch { _ => return () }
@@ -1436,7 +1500,9 @@ test "misc: subdirectory with nested directories" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit_id, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit_id, "src/lib",
+  ) catch {
     _ => return ()
   }
   // ネストしたディレクトリも読める
@@ -1461,7 +1527,9 @@ test "misc: commit with delete file" {
   ) catch {
     _ => return ()
   }
-  let subdir = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit1, "src/lib") catch {
+  let subdir = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit1, "src/lib",
+  ) catch {
     _ => return ()
   }
   // ファイルを削除
@@ -1476,7 +1544,9 @@ test "misc: commit with delete file" {
     _ => return ()
   }
   // 削除後のコミットを確認
-  let subdir2 = @bitx_subdir.SubdirRepo::from_commit(fs, "/repo/.git", commit2, "src/lib") catch {
+  let subdir2 = @bitx_subdir.SubdirRepo::from_commit(
+    fs, "/repo/.git", commit2, "src/lib",
+  ) catch {
     _ => return ()
   }
   let files = subdir2.fs().readdir(fs, "/") catch { _ => return () }
@@ -1519,7 +1589,9 @@ test "sparse: init_module_sparse enables sparse checkout" {
     _ => return ()
   }
   // 有効になっていることを確認
-  assert_true(@bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "src/lib"))
+  assert_true(
+    @bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "src/lib"),
+  )
 }
 
 ///|
@@ -1571,11 +1643,15 @@ test "sparse: write and read patterns" {
   }
   // パターンを書き込み
   let patterns = ["*.mbt", "*.mbti", "!*_test.mbt"]
-  @bitx_subdir.write_module_sparse_patterns(fs, "/repo/.git", "src/lib", patterns) catch {
+  @bitx_subdir.write_module_sparse_patterns(
+    fs, "/repo/.git", "src/lib", patterns,
+  ) catch {
     _ => return ()
   }
   // パターンを読み取り
-  let read_patterns = @bitx_subdir.read_module_sparse_patterns(fs, "/repo/.git", "src/lib")
+  let read_patterns = @bitx_subdir.read_module_sparse_patterns(
+    fs, "/repo/.git", "src/lib",
+  )
   @test.assert_eq(read_patterns.length(), 3)
   @test.assert_eq(read_patterns[0], "*.mbt")
   @test.assert_eq(read_patterns[1], "*.mbti")
@@ -1599,15 +1675,21 @@ test "sparse: set_module_sparse_patterns replaces existing" {
     _ => return ()
   }
   // 最初のパターンを設定
-  @bitx_subdir.set_module_sparse_patterns(fs, fs, "/repo/.git", "src/lib", ["*.mbt"]) catch {
+  @bitx_subdir.set_module_sparse_patterns(fs, fs, "/repo/.git", "src/lib", [
+    "*.mbt",
+  ]) catch {
     _ => return ()
   }
   // 新しいパターンで置換
-  @bitx_subdir.set_module_sparse_patterns(fs, fs, "/repo/.git", "src/lib", ["*.txt", "*.md"]) catch {
+  @bitx_subdir.set_module_sparse_patterns(fs, fs, "/repo/.git", "src/lib", [
+    "*.txt", "*.md",
+  ]) catch {
     _ => return ()
   }
   // 読み取り
-  let patterns = @bitx_subdir.read_module_sparse_patterns(fs, "/repo/.git", "src/lib")
+  let patterns = @bitx_subdir.read_module_sparse_patterns(
+    fs, "/repo/.git", "src/lib",
+  )
   @test.assert_eq(patterns.length(), 2)
   @test.assert_eq(patterns[0], "*.txt")
   @test.assert_eq(patterns[1], "*.md")
@@ -1630,7 +1712,9 @@ test "sparse: add_module_sparse_patterns appends without duplicates" {
     _ => return ()
   }
   // 初期パターン
-  @bitx_subdir.set_module_sparse_patterns(fs, fs, "/repo/.git", "src/lib", ["*.mbt"]) catch {
+  @bitx_subdir.set_module_sparse_patterns(fs, fs, "/repo/.git", "src/lib", [
+    "*.mbt",
+  ]) catch {
     _ => return ()
   }
   // パターンを追加（重複を含む）
@@ -1640,7 +1724,9 @@ test "sparse: add_module_sparse_patterns appends without duplicates" {
     _ => return ()
   }
   // 読み取り
-  let patterns = @bitx_subdir.read_module_sparse_patterns(fs, "/repo/.git", "src/lib")
+  let patterns = @bitx_subdir.read_module_sparse_patterns(
+    fs, "/repo/.git", "src/lib",
+  )
   @test.assert_eq(patterns.length(), 2) // *.mbt は重複しない
   @test.assert_eq(patterns[0], "*.mbt")
   @test.assert_eq(patterns[1], "*.mbti")
@@ -1665,12 +1751,16 @@ test "sparse: disable_module_sparse disables sparse checkout" {
   @bitx_subdir.init_module_sparse(fs, fs, "/repo/.git", "src/lib") catch {
     _ => return ()
   }
-  assert_true(@bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "src/lib"))
+  assert_true(
+    @bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "src/lib"),
+  )
   // 無効化
   @bitx_subdir.disable_module_sparse(fs, fs, "/repo/.git", "src/lib") catch {
     _ => return ()
   }
-  assert_false(@bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "src/lib"))
+  assert_false(
+    @bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "src/lib"),
+  )
 }
 
 ///|
@@ -1702,7 +1792,9 @@ test "sparse: matches_module_sparse with double star" {
   let patterns = ["**/test*.mbt"]
   assert_true(@bitx_subdir.matches_module_sparse("test_foo.mbt", patterns))
   assert_true(@bitx_subdir.matches_module_sparse("src/test_bar.mbt", patterns))
-  assert_true(@bitx_subdir.matches_module_sparse("src/lib/test_baz.mbt", patterns))
+  assert_true(
+    @bitx_subdir.matches_module_sparse("src/lib/test_baz.mbt", patterns),
+  )
   assert_false(@bitx_subdir.matches_module_sparse("foo.mbt", patterns))
 }
 
@@ -1746,7 +1838,9 @@ test "sparse: read patterns from non-existent module returns empty" {
     _ => ()
   }
   // 存在しないモジュールのパターンを読み取り
-  let patterns = @bitx_subdir.read_module_sparse_patterns(fs, "/repo/.git", "nonexistent")
+  let patterns = @bitx_subdir.read_module_sparse_patterns(
+    fs, "/repo/.git", "nonexistent",
+  )
   @test.assert_eq(patterns.length(), 0)
 }
 
@@ -1756,7 +1850,9 @@ test "sparse: is_module_sparse_enabled returns false for non-existent" {
   @lib.init_repo(fs, "/repo") catch {
     _ => ()
   }
-  assert_false(@bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "nonexistent"))
+  assert_false(
+    @bitx_subdir.is_module_sparse_enabled(fs, "/repo/.git", "nonexistent"),
+  )
 }
 
 // ============================================

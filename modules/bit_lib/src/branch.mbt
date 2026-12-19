@@ -101,7 +101,7 @@ pub fn list_branches(
       Branch(n) => n == name
       Detached(_) => false
     }
-    branches.push({ name, id, current })
+    branches.push({ name, id, current, })
   }
   branches.sort_by((a, b) => String::compare(a.name, b.name))
   (head, branches)
@@ -197,7 +197,7 @@ fn extract_commit_subject(data : Bytes) -> String {
 }
 
 ///|
-fn pad_right(s : String, width : Int) -> String {
+fn pad_right(s : String, width : Int32) -> String {
   if s.length() >= width {
     return s
   }
@@ -314,11 +314,11 @@ pub fn create_branch(
   rfs : &@bit.RepoFileSystem,
   root : String,
   name : String,
-  start_point? : String? = None,
-  author? : String = "unknown",
-  email? : String = "unknown",
-  timestamp? : Int64 = 0L,
-  timezone? : String = "+0000",
+  start_point~ : String? = None,
+  author~ : String = "unknown",
+  email~ : String = "unknown",
+  timestamp~ : Int64 = 0L,
+  timezone~ : String = "+0000",
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_worktree_git_dir(rfs, root)
   let refname = branch_ref_name(name)
@@ -361,11 +361,11 @@ pub fn create_branch_at(
   root : String,
   name : String,
   commit_id : @bit.ObjectId,
-  start_point? : String? = None,
-  author? : String = "unknown",
-  email? : String = "unknown",
-  timestamp? : Int64 = 0L,
-  timezone? : String = "+0000",
+  start_point~ : String? = None,
+  author~ : String = "unknown",
+  email~ : String = "unknown",
+  timestamp~ : Int64 = 0L,
+  timezone~ : String = "+0000",
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_worktree_git_dir(rfs, root)
   let refname = branch_ref_name(name)
@@ -430,7 +430,7 @@ pub fn delete_branch(
   rfs : &@bit.RepoFileSystem,
   root : String,
   name : String,
-  force? : Bool = false,
+  force~ : Bool = false,
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_worktree_git_dir(rfs, root)
   match branch_checked_out_path(rfs, root, name) {
@@ -498,11 +498,11 @@ pub fn rename_branch(
   root : String,
   old_name : String,
   new_name : String,
-  force? : Bool = false,
-  author? : String = "Unknown",
-  email? : String = "unknown@localhost",
-  timestamp? : Int64 = 0L,
-  timezone? : String = "+0000",
+  force~ : Bool = false,
+  author~ : String = "Unknown",
+  email~ : String = "unknown@localhost",
+  timestamp~ : Int64 = 0L,
+  timezone~ : String = "+0000",
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_worktree_git_dir(rfs, root)
   let old_ref = branch_ref_name(old_name)
@@ -740,8 +740,8 @@ pub fn switch_branch(
   rfs : &@bit.RepoFileSystem,
   root : String,
   name : String,
-  create? : Bool = false,
-  checkout_files? : Bool = true,
+  create~ : Bool = false,
+  checkout_files~ : Bool = true,
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_worktree_git_dir(rfs, root)
   let refname = branch_ref_name(name)
@@ -807,7 +807,7 @@ fn resolve_ref_inner(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
   refname : String,
-  depth : Int,
+  depth : Int32,
 ) -> @bit.ObjectId? raise @bit.GitError {
   let refname = normalize_repo_path(refname) catch { _ => return None }
   if depth > 8 {
@@ -1137,7 +1137,7 @@ pub fn create_annotated_tag(
   message : String,
   tagger : String,
   timestamp : Int64,
-  timezone? : String = "+0000",
+  timezone~ : String = "+0000",
 ) -> Unit raise @bit.GitError {
   // Tags are shared refs: the common dir, also from a linked worktree.
   let git_dir = resolve_common_git_dir(rfs, git_dir)

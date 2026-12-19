@@ -733,7 +733,7 @@ fn js_prepare_commit(
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> JsPreparedCommit raise @bit.GitError {
   let actual_git_dir = js_resolve_git_dir(fs, root)
   let parent = resolve_head_commit(fs, actual_git_dir)
@@ -881,7 +881,7 @@ fn js_signature_lines(signature : String) -> Array[String] raise @bit.GitError {
 }
 
 ///|
-fn js_find_commit_header_end(payload : Bytes) -> Int raise @bit.GitError {
+fn js_find_commit_header_end(payload : Bytes) -> Int32 raise @bit.GitError {
   let mut i = 0
   while i + 1 < payload.length() {
     if payload[i] == b'\n' && payload[i + 1] == b'\n' {
@@ -895,8 +895,8 @@ fn js_find_commit_header_end(payload : Bytes) -> Int raise @bit.GitError {
 ///|
 fn js_bytes_starts_with(
   data : Bytes,
-  start : Int,
-  end_ : Int,
+  start : Int32,
+  end_ : Int32,
   prefix : String,
 ) -> Bool {
   let prefix_bytes = @utf8.encode(prefix)
@@ -912,8 +912,8 @@ fn js_bytes_starts_with(
 }
 
 ///|
-fn js_collect_line_ranges(data : Bytes) -> Array[(Int, Int, Bool)] {
-  let lines : Array[(Int, Int, Bool)] = []
+fn js_collect_line_ranges(data : Bytes) -> Array[(Int32, Int32, Bool)] {
+  let lines : Array[(Int32, Int32, Bool)] = []
   if data.length() == 0 {
     return lines
   }
@@ -937,7 +937,7 @@ fn js_collect_line_ranges(data : Bytes) -> Array[(Int, Int, Bool)] {
 fn js_copy_line_range(
   data : Bytes,
   out : Array[Byte],
-  line : (Int, Int, Bool),
+  line : (Int32, Int32, Bool),
 ) -> Unit {
   for b in data[line.0:line.1] {
     out.push(b)
@@ -1182,7 +1182,7 @@ fn js_finalize_commit(
 ///|
 #export_name("init")
 pub fn js_git_init(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   default_branch : String,
 ) -> Result[Unit, String] {
@@ -1194,7 +1194,7 @@ pub fn js_git_init(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("add")
 pub fn js_add_paths(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   paths : FixedArray[String],
 ) -> Result[Unit, String] {
@@ -1203,7 +1203,7 @@ pub fn js_add_paths(
 
 ///|
 fn js_add_paths_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   paths : Array[String],
 ) -> Result[Unit, String] {
@@ -1214,12 +1214,12 @@ fn js_add_paths_impl(
 ///|
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("status")
-pub fn js_status(host_id : Int, root : String) -> Result[JsStatus, String] {
+pub fn js_status(host_id : Int32, root : String) -> Result[JsStatus, String] {
   js_status_impl(host_id, root).map(JsStatus::from_status)
 }
 
 ///|
-fn js_status_impl(host_id : Int, root : String) -> Result[Status, String] {
+fn js_status_impl(host_id : Int32, root : String) -> Result[Status, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
     let git_dir = js_resolve_git_dir(fs, root)
@@ -1292,7 +1292,7 @@ fn js_status_impl(host_id : Int, root : String) -> Result[Status, String] {
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("statusPorcelain")
 pub fn js_status_porcelain(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
   js_status_porcelain_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -1300,7 +1300,7 @@ pub fn js_status_porcelain(
 
 ///|
 fn js_status_porcelain_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   match js_status_impl(host_id, root) {
@@ -1311,7 +1311,7 @@ fn js_status_porcelain_impl(
 
 ///|
 pub async fn js_status_text(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[String, String] {
   let fs = js_make_host_fs(host_id)
@@ -1323,7 +1323,7 @@ pub async fn js_status_text(
 ///|
 #export_name("statusText")
 pub fn js_status_text_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> @js_async.Promise[Result[String, String]] {
   js_export_promise(async fn() { js_status_text(host_id, root) })
@@ -1332,11 +1332,11 @@ pub fn js_status_text_promise(
 ///|
 #export_name("commit")
 pub fn js_commit(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> Result[String, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1348,13 +1348,13 @@ pub fn js_commit(
 ///|
 #export_name("commitAmend")
 pub fn js_commit_amend(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  author_timestamp_secs : Int,
+  author_timestamp_secs : Int32,
   committer : String,
-  committer_timestamp_secs : Int,
+  committer_timestamp_secs : Int32,
   timezone : String,
   encoding : String,
   author_timezone : String,
@@ -1382,11 +1382,11 @@ pub fn js_commit_amend(
 ///|
 #export_name("buildCommitPayload")
 pub fn js_build_commit_payload(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> Result[String, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1398,11 +1398,11 @@ pub fn js_build_commit_payload(
 ///|
 #export_name("commitSigned")
 pub fn js_commit_signed(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
   signature : String,
 ) -> Result[String, String] {
   let fs = js_make_host_fs(host_id)
@@ -1417,11 +1417,11 @@ pub fn js_commit_signed(
 ///|
 #export_name("commitSignedChecked")
 pub fn js_commit_signed_checked(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
   expected_payload : String,
   signature : String,
 ) -> Result[String, String] {
@@ -1502,7 +1502,7 @@ pub fn js_verify_git_payload_ssh_ed25519_promise(
 
 ///|
 pub async fn js_verify_commit_ssh_ed25519(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   spec : String,
   public_key : String,
@@ -1537,7 +1537,7 @@ pub async fn js_verify_commit_ssh_ed25519(
 ///|
 #export_name("verifyCommitSshEd25519")
 pub fn js_verify_commit_ssh_ed25519_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   spec : String,
   public_key : String,
@@ -1551,18 +1551,18 @@ pub fn js_verify_commit_ssh_ed25519_promise(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("log")
 pub fn js_log(
-  host_id : Int,
+  host_id : Int32,
   root : String,
-  max_count : Int,
+  max_count : Int32,
 ) -> Result[FixedArray[JsLogEntry], String] {
   js_log_impl(host_id, root, max_count).map(a => FixedArray::from_array(a))
 }
 
 ///|
 fn js_log_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
-  max_count : Int,
+  max_count : Int32,
 ) -> Result[Array[JsLogEntry], String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1585,18 +1585,20 @@ fn js_log_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("logOneline")
 pub fn js_log_oneline(
-  host_id : Int,
+  host_id : Int32,
   root : String,
-  max_count : Int,
+  max_count : Int32,
 ) -> Result[FixedArray[String], String] {
-  js_log_oneline_impl(host_id, root, max_count).map(a => FixedArray::from_array(a))
+  js_log_oneline_impl(host_id, root, max_count).map(a => {
+    FixedArray::from_array(a)
+  })
 }
 
 ///|
 fn js_log_oneline_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
-  max_count : Int,
+  max_count : Int32,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1608,7 +1610,7 @@ fn js_log_oneline_impl(
 ///|
 #export_name("revParse")
 pub fn js_rev_parse(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   spec : String,
 ) -> Result[String, String] {
@@ -1626,7 +1628,7 @@ pub fn js_rev_parse(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("showRef")
 pub fn js_show_ref(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[JsRefInfo], String] {
   js_show_ref_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -1634,7 +1636,7 @@ pub fn js_show_ref(
 
 ///|
 fn js_show_ref_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[JsRefInfo], String] {
   let fs = js_make_host_fs(host_id)
@@ -1644,7 +1646,7 @@ fn js_show_ref_impl(
     let result : Array[JsRefInfo] = []
     for item in refs {
       let (name, id) = item
-      result.push({ name, id: id.to_hex() })
+      result.push({ name, id: id.to_hex(), })
     }
     result
   })
@@ -1654,7 +1656,7 @@ fn js_show_ref_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("reflog")
 pub fn js_reflog(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   refname : String,
 ) -> Result[FixedArray[JsReflogEntry], String] {
@@ -1663,7 +1665,7 @@ pub fn js_reflog(
 
 ///|
 fn js_reflog_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   refname : String,
 ) -> Result[Array[JsReflogEntry], String] {
@@ -1689,7 +1691,7 @@ fn js_reflog_impl(
 
 ///|
 #export_name("gc")
-pub fn js_gc(host_id : Int, root : String) -> Result[JsGcResult, String] {
+pub fn js_gc(host_id : Int32, root : String) -> Result[JsGcResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
     let gc_result = gc_repo(fs, fs, root)
@@ -1705,14 +1707,20 @@ pub fn js_gc(host_id : Int, root : String) -> Result[JsGcResult, String] {
           pack_bytes: pack.pack_bytes,
           dangling: FixedArray::from_array(dangling),
         }
-      None => { pack_id: "", object_count: 0, pack_bytes: 0, dangling: FixedArray::from_array(dangling) }
+      None =>
+        {
+          pack_id: "",
+          object_count: 0,
+          pack_bytes: 0,
+          dangling: FixedArray::from_array(dangling),
+        }
     }
   })
 }
 
 ///|
 #export_name("fsck")
-pub fn js_fsck(host_id : Int, root : String) -> Result[JsFsckResult, String] {
+pub fn js_fsck(host_id : Int32, root : String) -> Result[JsFsckResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
     let git_dir = js_resolve_git_dir(fs, root)
@@ -1741,7 +1749,7 @@ pub fn js_fsck(host_id : Int, root : String) -> Result[JsFsckResult, String] {
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("worktreeList")
 pub fn js_worktree_list(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[JsWorktreeInfo], String] {
   js_worktree_list_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -1749,7 +1757,7 @@ pub fn js_worktree_list(
 
 ///|
 fn js_worktree_list_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[JsWorktreeInfo], String] {
   let fs = js_make_host_fs(host_id)
@@ -1776,12 +1784,12 @@ fn js_worktree_list_impl(
 ///|
 #export_name("merge")
 pub fn js_merge(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   target : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> Result[JsMergeResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -1803,17 +1811,19 @@ pub fn js_merge(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("mergeBase")
 pub fn js_merge_base(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   a_spec : String,
   b_spec : String,
 ) -> Result[FixedArray[String], String] {
-  js_merge_base_impl(host_id, root, a_spec, b_spec).map(a => FixedArray::from_array(a))
+  js_merge_base_impl(host_id, root, a_spec, b_spec).map(a => {
+    FixedArray::from_array(a)
+  })
 }
 
 ///|
 fn js_merge_base_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   a_spec : String,
   b_spec : String,
@@ -1836,7 +1846,7 @@ fn js_merge_base_impl(
 ///|
 #export_name("isAncestor")
 pub fn js_merge_base_is_ancestor(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   ancestor_spec : String,
   descendant_spec : String,
@@ -1854,7 +1864,7 @@ pub fn js_merge_base_is_ancestor(
 ///|
 #export_name("checkout")
 pub fn js_checkout(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   target : String,
 ) -> Result[Unit, String] {
@@ -1865,7 +1875,7 @@ pub fn js_checkout(
 ///|
 #export_name("checkoutB")
 pub fn js_checkout_b(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   branch_name : String,
 ) -> Result[Unit, String] {
@@ -1879,7 +1889,7 @@ pub fn js_checkout_b(
 ///|
 #export_name("switchBranch")
 pub fn js_switch_branch(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
   create : Bool,
@@ -1895,7 +1905,7 @@ pub fn js_switch_branch(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("restore")
 pub fn js_restore_paths(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   paths : FixedArray[String],
 ) -> Result[Unit, String] {
@@ -1904,7 +1914,7 @@ pub fn js_restore_paths(
 
 ///|
 fn js_restore_paths_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   paths : Array[String],
 ) -> Result[Unit, String] {
@@ -1916,7 +1926,7 @@ fn js_restore_paths_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("branchList")
 pub fn js_branch_list(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[JsBranchInfo], String] {
   js_branch_list_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -1924,7 +1934,7 @@ pub fn js_branch_list(
 
 ///|
 fn js_branch_list_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[JsBranchInfo], String] {
   let fs = js_make_host_fs(host_id)
@@ -1946,7 +1956,7 @@ fn js_branch_list_impl(
 ///|
 #export_name("branchCreate")
 pub fn js_branch_create(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
 ) -> Result[Unit, String] {
@@ -1957,7 +1967,7 @@ pub fn js_branch_create(
 ///|
 #export_name("branchDelete")
 pub fn js_branch_delete(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
 ) -> Result[Unit, String] {
@@ -1968,14 +1978,14 @@ pub fn js_branch_delete(
 ///|
 #export_name("branchRename")
 pub fn js_branch_rename(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   old_name : String,
   new_name : String,
   force : Bool,
   author : String,
   email : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
   timezone : String,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
@@ -1999,7 +2009,7 @@ pub fn js_branch_rename(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("tagList")
 pub fn js_tag_list(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
   js_tag_list_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -2007,7 +2017,7 @@ pub fn js_tag_list(
 
 ///|
 fn js_tag_list_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2017,7 +2027,7 @@ fn js_tag_list_impl(
 ///|
 #export_name("tagDelete")
 pub fn js_tag_delete(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
 ) -> Result[Unit, String] {
@@ -2028,7 +2038,7 @@ pub fn js_tag_delete(
 ///|
 #export_name("tagCreateLightweight")
 pub fn js_tag_create_lightweight(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
   target : String,
@@ -2044,13 +2054,13 @@ pub fn js_tag_create_lightweight(
 ///|
 #export_name("tagCreateAnnotated")
 pub fn js_tag_create_annotated(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
   target : String,
   message : String,
   tagger : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => {
@@ -2072,7 +2082,7 @@ pub fn js_tag_create_annotated(
 ///|
 #export_name("rebaseStart")
 pub async fn js_rebase_start(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   upstream : String,
 ) -> Result[JsRebaseResult, String] {
@@ -2086,7 +2096,7 @@ pub async fn js_rebase_start(
 ///|
 #export_name("rebaseStartWithOnto")
 pub async fn js_rebase_start_with_onto(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   onto : String,
   upstream : String,
@@ -2104,7 +2114,7 @@ pub async fn js_rebase_start_with_onto(
 ///|
 #export_name("rebaseContinue")
 pub async fn js_rebase_continue(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[JsRebaseResult, String] {
   let fs = js_make_host_fs(host_id)
@@ -2116,7 +2126,7 @@ pub async fn js_rebase_continue(
 ///|
 #export_name("rebaseAbort")
 pub async fn js_rebase_abort(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
@@ -2128,7 +2138,7 @@ pub async fn js_rebase_abort(
 ///|
 #export_name("rebaseSkip")
 pub async fn js_rebase_skip(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[JsRebaseResult, String] {
   let fs = js_make_host_fs(host_id)
@@ -2140,7 +2150,7 @@ pub async fn js_rebase_skip(
 ///|
 #export_name("reset")
 pub fn js_reset(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   spec : String,
   mode : String,
@@ -2155,7 +2165,7 @@ pub fn js_reset(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("stashList")
 pub fn js_stash_list(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[JsStashEntry], String] {
   js_stash_list_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -2163,7 +2173,7 @@ pub fn js_stash_list(
 
 ///|
 fn js_stash_list_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[JsStashEntry], String] {
   let fs = js_make_host_fs(host_id)
@@ -2172,7 +2182,7 @@ fn js_stash_list_impl(
     let entries = stash_list(fs, git_dir)
     let result : Array[JsStashEntry] = []
     for entry in entries {
-      result.push({ id: entry.id.to_hex(), message: entry.message })
+      result.push({ id: entry.id.to_hex(), message: entry.message, })
     }
     result
   })
@@ -2180,11 +2190,11 @@ fn js_stash_list_impl(
 
 ///|
 pub async fn js_stash_push(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> Result[String, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error_async(async fn() -> String raise @bit.GitError {
@@ -2198,11 +2208,11 @@ pub async fn js_stash_push(
 ///|
 #export_name("stashPush")
 pub fn js_stash_push_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   message : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
 ) -> @js_async.Promise[Result[String, String]] {
   js_export_promise(async fn() {
     js_stash_push(host_id, root, message, author, timestamp_secs)
@@ -2212,9 +2222,9 @@ pub fn js_stash_push_promise(
 ///|
 #export_name("stashApply")
 pub fn js_stash_apply(
-  host_id : Int,
+  host_id : Int32,
   root : String,
-  index : Int,
+  index : Int32,
   drop : Bool,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
@@ -2224,9 +2234,9 @@ pub fn js_stash_apply(
 ///|
 #export_name("stashDrop")
 pub fn js_stash_drop(
-  host_id : Int,
+  host_id : Int32,
   root : String,
-  index : Int,
+  index : Int32,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error(() => stash_drop(fs, fs, root, index))
@@ -2235,11 +2245,11 @@ pub fn js_stash_drop(
 ///|
 #export_name("cherryPick")
 pub fn js_cherry_pick(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   target : String,
   author : String,
-  timestamp_secs : Int,
+  timestamp_secs : Int32,
   no_commit : Bool,
   message_suffix : String,
   signoff_committer : String,
@@ -2265,7 +2275,7 @@ pub fn js_cherry_pick(
 
 ///|
 pub async fn js_diff_worktree(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2277,7 +2287,7 @@ pub async fn js_diff_worktree(
 ///|
 #export_name("diffWorktree")
 pub fn js_diff_worktree_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> @js_async.Promise[Result[FixedArray[String], String]] {
   js_export_promise(async fn() {
@@ -2287,7 +2297,7 @@ pub fn js_diff_worktree_promise(
 
 ///|
 pub async fn js_diff_worktree_stat(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2299,7 +2309,7 @@ pub async fn js_diff_worktree_stat(
 ///|
 #export_name("diffWorktreeStat")
 pub fn js_diff_worktree_stat_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> @js_async.Promise[Result[FixedArray[String], String]] {
   js_export_promise(async fn() {
@@ -2311,7 +2321,7 @@ pub fn js_diff_worktree_stat_promise(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("diffIndex")
 pub fn js_diff_index(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
   js_diff_index_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -2319,7 +2329,7 @@ pub fn js_diff_index(
 
 ///|
 fn js_diff_index_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2330,7 +2340,7 @@ fn js_diff_index_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("diffIndexStat")
 pub fn js_diff_index_stat(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
   js_diff_index_stat_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -2338,7 +2348,7 @@ pub fn js_diff_index_stat(
 
 ///|
 fn js_diff_index_stat_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2349,7 +2359,7 @@ fn js_diff_index_stat_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("listRemotes")
 pub fn js_list_remotes(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
   js_list_remotes_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -2357,7 +2367,7 @@ pub fn js_list_remotes(
 
 ///|
 fn js_list_remotes_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2368,7 +2378,7 @@ fn js_list_remotes_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("listRemotesVerbose")
 pub fn js_list_remotes_verbose(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[JsRemoteVerboseEntry], String] {
   js_list_remotes_verbose_impl(host_id, root).map(a => FixedArray::from_array(a))
@@ -2376,7 +2386,7 @@ pub fn js_list_remotes_verbose(
 
 ///|
 fn js_list_remotes_verbose_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[JsRemoteVerboseEntry], String] {
   let fs = js_make_host_fs(host_id)
@@ -2385,7 +2395,7 @@ fn js_list_remotes_verbose_impl(
     let result : Array[JsRemoteVerboseEntry] = []
     for item in entries {
       let (name, value) = item
-      result.push({ name, value })
+      result.push({ name, value, })
     }
     result
   })
@@ -2394,7 +2404,7 @@ fn js_list_remotes_verbose_impl(
 ///|
 #export_name("getRemoteUrl")
 pub fn js_get_remote_url(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   name : String,
 ) -> Result[String, String] {
@@ -2407,7 +2417,7 @@ pub fn js_get_remote_url(
 ///|
 #export_name("sparseCheckoutInit")
 pub fn js_sparse_checkout_init(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   cone : Bool,
 ) -> Result[Unit, String] {
@@ -2419,7 +2429,7 @@ pub fn js_sparse_checkout_init(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("sparseCheckoutSet")
 pub fn js_sparse_checkout_set(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   patterns : FixedArray[String],
 ) -> Result[Unit, String] {
@@ -2428,7 +2438,7 @@ pub fn js_sparse_checkout_set(
 
 ///|
 fn js_sparse_checkout_set_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   patterns : Array[String],
 ) -> Result[Unit, String] {
@@ -2440,7 +2450,7 @@ fn js_sparse_checkout_set_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("sparseCheckoutAdd")
 pub fn js_sparse_checkout_add(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   patterns : FixedArray[String],
 ) -> Result[Unit, String] {
@@ -2449,7 +2459,7 @@ pub fn js_sparse_checkout_add(
 
 ///|
 fn js_sparse_checkout_add_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   patterns : Array[String],
 ) -> Result[Unit, String] {
@@ -2460,7 +2470,7 @@ fn js_sparse_checkout_add_impl(
 ///|
 #export_name("sparseCheckoutDisable")
 pub fn js_sparse_checkout_disable(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
@@ -2470,7 +2480,7 @@ pub fn js_sparse_checkout_disable(
 ///|
 #export_name("sparseCheckoutReapply")
 pub fn js_sparse_checkout_reapply(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Unit, String] {
   let fs = js_make_host_fs(host_id)
@@ -2480,7 +2490,7 @@ pub fn js_sparse_checkout_reapply(
 ///|
 #export_name("sparseCheckoutEnabled")
 pub fn js_sparse_checkout_enabled(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Bool, String] {
   let fs = js_make_host_fs(host_id)
@@ -2492,7 +2502,7 @@ pub fn js_sparse_checkout_enabled(
 ///|
 #export_name("sparseCheckoutConeEnabled")
 pub fn js_sparse_checkout_cone_enabled(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Bool, String] {
   let fs = js_make_host_fs(host_id)
@@ -2505,15 +2515,17 @@ pub fn js_sparse_checkout_cone_enabled(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("sparseCheckoutPatterns")
 pub fn js_sparse_checkout_patterns(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
-  js_sparse_checkout_patterns_impl(host_id, root).map(a => FixedArray::from_array(a))
+  js_sparse_checkout_patterns_impl(host_id, root).map(a => {
+    FixedArray::from_array(a)
+  })
 }
 
 ///|
 fn js_sparse_checkout_patterns_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2524,15 +2536,17 @@ fn js_sparse_checkout_patterns_impl(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("sparseCheckoutDisplayPatterns")
 pub fn js_sparse_checkout_display_patterns(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[FixedArray[String], String] {
-  js_sparse_checkout_display_patterns_impl(host_id, root).map(a => FixedArray::from_array(a))
+  js_sparse_checkout_display_patterns_impl(host_id, root).map(a => {
+    FixedArray::from_array(a)
+  })
 }
 
 ///|
 fn js_sparse_checkout_display_patterns_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
 ) -> Result[Array[String], String] {
   let fs = js_make_host_fs(host_id)
@@ -2805,12 +2819,12 @@ fn js_write_clone_remote_tracking_ref(
 
 ///|
 pub async fn js_clone_remote(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   remote_url : String,
-  transport_id : Int,
+  transport_id : Int32,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
 ) -> Result[JsCloneResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error_async(async fn() -> JsCloneResult raise @bit.GitError {
@@ -2911,12 +2925,12 @@ pub async fn js_clone_remote(
 ///|
 #export_name("clone")
 pub fn js_clone_remote_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   remote_url : String,
-  transport_id : Int,
+  transport_id : Int32,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
 ) -> @js_async.Promise[Result[JsCloneResult, String]] {
   js_export_promise(async fn() {
     js_clone_remote(host_id, root, remote_url, transport_id, prefer_v2, depth)
@@ -2925,13 +2939,13 @@ pub fn js_clone_remote_promise(
 
 ///|
 pub async fn js_fetch_remote(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   remote_url : String,
-  transport_id : Int,
+  transport_id : Int32,
   refspec : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
 ) -> Result[JsFetchResult, String] {
   let fs = js_make_host_fs(host_id)
   js_wrap_error_async(async fn() -> JsFetchResult raise @bit.GitError {
@@ -2954,7 +2968,7 @@ pub async fn js_fetch_remote(
       },
     )
     match js_select_fetch_target(refs, symrefs, refspec) {
-      None => { status: "empty", commit_id: "", refname: "", remote_ref: "" }
+      None => { status: "empty", commit_id: "", refname: "", remote_ref: "", }
       Some((refname, commit_id)) => {
         let result = @bitnative.fetch_pack_with_http_result(
           remote_url,
@@ -3018,13 +3032,13 @@ pub async fn js_fetch_remote(
 ///|
 #export_name("fetch")
 pub fn js_fetch_remote_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   remote_url : String,
-  transport_id : Int,
+  transport_id : Int32,
   refspec : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
 ) -> @js_async.Promise[Result[JsFetchResult, String]] {
   js_export_promise(async fn() {
     js_fetch_remote(
@@ -3035,10 +3049,10 @@ pub fn js_fetch_remote_promise(
 
 ///|
 pub async fn js_push_remote(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   remote_url : String,
-  transport_id : Int,
+  transport_id : Int32,
   refname : String,
   force : Bool,
 ) -> Result[String, String] {
@@ -3106,10 +3120,10 @@ pub async fn js_push_remote(
 ///|
 #export_name("push")
 pub fn js_push_remote_promise(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   remote_url : String,
-  transport_id : Int,
+  transport_id : Int32,
   refname : String,
   force : Bool,
 ) -> @js_async.Promise[Result[String, String]] {
@@ -3122,7 +3136,7 @@ pub fn js_push_remote_promise(
 /// JS boundary: arrays cross as `FixedArray` (a plain JS array).
 #export_name("rm")
 pub fn js_rm_paths(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   paths : FixedArray[String],
   cached : Bool,
@@ -3132,7 +3146,7 @@ pub fn js_rm_paths(
 
 ///|
 fn js_rm_paths_impl(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   paths : Array[String],
   cached : Bool,
@@ -3144,7 +3158,7 @@ fn js_rm_paths_impl(
 ///|
 #export_name("mv")
 pub fn js_mv_path(
-  host_id : Int,
+  host_id : Int32,
   root : String,
   source : String,
   dest : String,

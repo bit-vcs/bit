@@ -62,7 +62,14 @@ test "branch: switch branch updates head" {
   fs.write_string(
     "/repo/.git/refs/heads/main", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
   )
-  @bit_lib.switch_branch(fs, fs, "/repo", "feature", create=true, checkout_files=false)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "feature",
+    create=true,
+    checkout_files=false,
+  )
   let head = fs.read_string("/repo/.git/HEAD")
   assert_true(head.has_prefix("ref: refs/heads/feature"))
   let feature = fs.read_string("/repo/.git/refs/heads/feature")
@@ -81,7 +88,14 @@ test "branch: create branch in unborn repo does not create empty ref file" {
 test "branch: switching unborn branches does not fail on empty refs" {
   let fs = setup_branch_fs()
   fs.write_string("/repo/.git/HEAD", "ref: refs/heads/main\n")
-  @bit_lib.switch_branch(fs, fs, "/repo", "main", create=true, checkout_files=false)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "main",
+    create=true,
+    checkout_files=false,
+  )
   @bit_lib.switch_branch(
     fs,
     fs,
@@ -102,7 +116,9 @@ test "branch: resolve_ref follows linked worktree commondir" {
   fs.write_string(
     "/repo/.git/refs/heads/new-wt", "cccccccccccccccccccccccccccccccccccccccc\n",
   )
-  let resolved = @bit_lib.resolve_ref(fs, "/repo/.git/worktrees/wt", "refs/heads/new-wt")
+  let resolved = @bit_lib.resolve_ref(
+    fs, "/repo/.git/worktrees/wt", "refs/heads/new-wt",
+  )
   match resolved {
     Some(id) =>
       assert_eq(id.to_hex(), "cccccccccccccccccccccccccccccccccccccccc")
@@ -532,7 +548,11 @@ test "branch: create_annotated_tag uses storage hash and records compat mapping"
   )
   let tag_id = @bit_lib.resolve_ref(fs, "/repo/.git", "refs/tags/v1").unwrap()
   assert_true(fs.is_file(worktree_test_object_path("/repo/.git", tag_id)))
-  let compat = @bit_lib.compat_lookup_loose_object_idx(fs, "/repo/.git", tag_id.to_hex())
+  let compat = @bit_lib.compat_lookup_loose_object_idx(
+    fs,
+    "/repo/.git",
+    tag_id.to_hex(),
+  )
   assert_true(compat is Some(_))
   assert_true(compat.unwrap().length() == 40)
 }

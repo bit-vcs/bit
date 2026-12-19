@@ -14,7 +14,5 @@ import {
 } for "test"
 
 options(
-  "allow-experimental-packages": [
-    "moonbitlang/core/async",
-  ],
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
 )

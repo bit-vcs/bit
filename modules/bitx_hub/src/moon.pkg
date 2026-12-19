@@ -25,11 +25,7 @@ import {
 } for "wbtest"
 
 options(
-  link: {
-    "js": {
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
   targets: {
     "js_hub_exports.mbt": [ "js" ],
     "js_hub_host_bridge.mbt": [ "js" ],

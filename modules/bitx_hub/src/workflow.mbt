@@ -1,12 +1,13 @@
 ///| PR workflow records and merge-gate integration.
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PrWorkflowStatus {
   Pending
   Running
   Success
   Failed
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend PrWorkflowStatus with Eq::{not_equal, equal}
@@ -63,8 +64,8 @@ pub fn PrWorkflowResult::new(
   workspace_fingerprint : String,
   author : String,
   updated_at : Int64,
-  txn_id? : String? = None,
-  summary? : String = "",
+  txn_id~ : String? = None,
+  summary~ : String = "",
 ) -> PrWorkflowResult {
   {
     pr_id,
@@ -244,8 +245,8 @@ pub fn Hub::record_pr_workflow(
   status : PrWorkflowStatus,
   workspace_fingerprint : String,
   author : String,
-  txn_id? : String? = None,
-  summary? : String = "",
+  txn_id~ : String? = None,
+  summary~ : String = "",
 ) -> PrWorkflowResult raise @bit.GitError {
   if task.length() == 0 {
     raise @bit.GitError::InvalidObject("PR workflow task is required")

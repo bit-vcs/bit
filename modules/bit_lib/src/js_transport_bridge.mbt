@@ -28,7 +28,7 @@ fn js_transport_headers_to_arrays(
 }
 
 ///|
-fn js_transport_b64_decode_char(c : Char) -> Int {
+fn js_transport_b64_decode_char(c : Char) -> Int32 {
   if c >= 'A' && c <= 'Z' {
     c.to_int() - 'A'.to_int()
   } else if c >= 'a' && c <= 'z' {
@@ -47,7 +47,7 @@ fn js_transport_b64_decode_char(c : Char) -> Int {
 ///|
 fn js_transport_base64_decode(b64 : String) -> Bytes {
   let out : Array[Byte] = []
-  let chars : Array[Int] = []
+  let chars : Array[Int32] = []
   for c in b64 {
     if c == '=' {
       break
@@ -103,7 +103,7 @@ fn js_transport_parse_response(
 
 ///|
 extern "js" fn lib_js_transport_get(
-  transport_id : Int,
+  transport_id : Int32,
   url : String,
   header_names : FixedArray[String],
   header_values : FixedArray[String],
@@ -143,7 +143,7 @@ extern "js" fn lib_js_transport_get(
 
 ///|
 extern "js" fn lib_js_transport_post(
-  transport_id : Int,
+  transport_id : Int32,
   url : String,
   body : FixedArray[Byte],
   header_names : FixedArray[String],
@@ -184,7 +184,7 @@ extern "js" fn lib_js_transport_post(
 
 ///|
 async fn js_transport_get(
-  transport_id : Int,
+  transport_id : Int32,
   url : String,
   headers : Map[String, String],
 ) -> (@bit.HttpResponse, Bytes) raise @bit.GitError {
@@ -197,7 +197,7 @@ async fn js_transport_get(
 
 ///|
 async fn js_transport_post(
-  transport_id : Int,
+  transport_id : Int32,
   url : String,
   body : Bytes,
   headers : Map[String, String],

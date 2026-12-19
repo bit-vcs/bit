@@ -12,8 +12,8 @@ pub fn ObjectId::new(bytes : FixedArray[Byte]) -> ObjectId {
 }
 
 ///|
-pub fn ObjectId::zero(algo? : HashAlgorithm = Sha1) -> ObjectId {
-  { bytes: FixedArray::make(algo.hash_size(), b'\x00') }
+pub fn ObjectId::zero(algo~ : HashAlgorithm = Sha1) -> ObjectId {
+  { bytes: FixedArray::make(algo.hash_size(), b'\x00'), }
 }
 
 ///|
@@ -29,7 +29,7 @@ pub fn ObjectId::is_zero(self : ObjectId) -> Bool {
 
 ///|
 /// Return the byte length of this ObjectId (20 for SHA-1, 32 for SHA-256).
-pub fn ObjectId::hash_size(self : ObjectId) -> Int {
+pub fn ObjectId::hash_size(self : ObjectId) -> Int32 {
   self.bytes.length()
 }
 
@@ -58,8 +58,8 @@ pub fn ObjectId::from_bytes(data : Bytes) -> ObjectId raise GitError {
 /// Reads `hash_size` bytes (default 20 for SHA-1).
 pub fn ObjectId::from_bytes_at(
   data : Bytes,
-  offset : Int,
-  hash_size? : Int = 20,
+  offset : Int32,
+  hash_size~ : Int32 = 20,
 ) -> ObjectId {
   let bytes = FixedArray::make(hash_size, b'\x00')
   for i in 0..<hash_size {
@@ -85,7 +85,7 @@ pub fn ObjectId::from_hex(hex : String) -> ObjectId raise GitError {
 }
 
 ///|
-fn hex_char_to_int(c : Char) -> Int raise GitError {
+fn hex_char_to_int(c : Char) -> Int32 raise GitError {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {
@@ -110,7 +110,7 @@ pub fn ObjectId::to_hex(self : ObjectId) -> String {
 }
 
 ///|
-fn int_to_hex_char(i : Int) -> Char {
+fn int_to_hex_char(i : Int32) -> Char {
   if i < 10 {
     (i + '0'.to_int()).unsafe_to_char()
   } else {
@@ -171,12 +171,13 @@ pub extend ObjectId with Hash::{hash, hash_combine}
 
 ///|
 /// Git object types
+#derive(Eq, Debug)
 pub(all) enum ObjectType {
   Blob
   Tree
   Commit
   Tag
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ObjectType with Eq::{not_equal, equal}
@@ -195,7 +196,7 @@ pub fn ObjectType::to_string(self : ObjectType) -> String {
 }
 
 ///|
-pub fn ObjectType::to_packfile_type(self : ObjectType) -> Int {
+pub fn ObjectType::to_packfile_type(self : ObjectType) -> Int32 {
   match self {
     Commit => 1
     Tree => 2
@@ -214,13 +215,14 @@ pub extend ObjectType with Show::{output}
 
 ///|
 /// Git operation errors
+#derive(Debug, Eq)
 pub(all) suberror GitError {
   InvalidObject(String)
   HashMismatch(String, String)
   PackfileError(String)
   ProtocolError(String)
   IoError(String)
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend GitError with @debug.Debug::{to_repr}
@@ -292,7 +294,7 @@ pub struct TreeEntry {
 
 ///|
 pub fn TreeEntry::new(mode : String, name : String, id : ObjectId) -> TreeEntry {
-  { mode, name, id }
+  { mode, name, id, }
 }
 
 ///|
@@ -322,8 +324,8 @@ pub fn Commit::new(
   commit_time : Int64,
   committer_tz : String,
   message : String,
-  encoding? : String = "UTF-8",
-  verbatim_message? : Bool = false,
+  encoding~ : String = "UTF-8",
+  verbatim_message~ : Bool = false,
 ) -> Commit {
   {
     tree,
@@ -347,8 +349,8 @@ pub struct PackObject {
   data : Bytes // Uncompressed object content (without header)
   // Cached metadata for performance (computed during pack parsing)
   id : ObjectId // Object hash (cached)
-  offset : Int // Offset in packfile (-1 if not from pack)
-  crc32 : UInt // CRC32 of compressed data (0 if not computed)
+  offset : Int32 // Offset in packfile (-1 if not from pack)
+  crc32 : UInt32 // CRC32 of compressed data (0 if not computed)
 }
 
 ///|
@@ -369,7 +371,7 @@ pub(all) enum PackCompression {
 ///|
 pub fn PackObject::new(obj_type : ObjectType, data : Bytes) -> PackObject {
   let id = hash_object_content(obj_type, data)
-  { obj_type, data, id, offset: -1, crc32: 0U }
+  { obj_type, data, id, offset: -1, crc32: 0U, }
 }
 
 ///|
@@ -377,8 +379,8 @@ pub fn PackObject::with_metadata(
   obj_type : ObjectType,
   data : Bytes,
   id : ObjectId,
-  offset : Int,
-  crc32 : UInt,
+  offset : Int32,
+  crc32 : UInt32,
 ) -> PackObject {
-  { obj_type, data, id, offset, crc32 }
+  { obj_type, data, id, offset, crc32, }
 }

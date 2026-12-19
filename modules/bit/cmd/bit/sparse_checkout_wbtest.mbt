@@ -17,7 +17,11 @@ async fn sparse_checkout_wbtest_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
 }
 
@@ -34,7 +38,11 @@ async fn sparse_checkout_wbtest_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""
@@ -54,7 +62,11 @@ async fn sparse_checkout_wbtest_shell_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   @test.assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""
@@ -122,7 +134,7 @@ fn sparse_checkout_wbtest_strip_moon_warnings(text : String) -> String {
 async fn sparse_checkout_wbtest_collect_shim_git_output(
   cwd : String,
   args : Array[String],
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   sparse_checkout_wbtest_shim_lock.acquire()
   defer sparse_checkout_wbtest_shim_lock.release()
   let repo_root = wbtest_resolve_repo_root()
@@ -147,7 +159,11 @@ async fn sparse_checkout_wbtest_collect_shim_git_output(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout_text = @utf8.decode(stdout) catch { _ => "" }
   let stderr_text = sparse_checkout_wbtest_strip_moon_warnings(
     @utf8.decode(stderr) catch {
@@ -183,7 +199,7 @@ async fn sparse_checkout_wbtest_run_shim_git(
 async fn sparse_checkout_wbtest_collect_shim_git_shell_output(
   cwd : String,
   script : String,
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   sparse_checkout_wbtest_shim_lock.acquire()
   defer sparse_checkout_wbtest_shim_lock.release()
   let repo_root = wbtest_resolve_repo_root()
@@ -208,7 +224,11 @@ async fn sparse_checkout_wbtest_collect_shim_git_shell_output(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout_text = @utf8.decode(stdout) catch { _ => "" }
   let stderr_text = sparse_checkout_wbtest_strip_moon_warnings(
     @utf8.decode(stderr) catch {

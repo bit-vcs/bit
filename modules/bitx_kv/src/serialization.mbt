@@ -9,7 +9,7 @@
 ///|
 /// Serialized snapshot for cold storage
 pub(all) struct SerializedSnapshot {
-  version : Int // format version
+  version : Int32 // format version
   node_id : String
   head : Bytes // 20 bytes SHA1
   clock : Array[(String, Int64)] // vector clock entries
@@ -20,7 +20,7 @@ pub(all) struct SerializedSnapshot {
 /// Serialized git object
 pub(all) struct SerializedObject {
   id : Bytes // 20 bytes SHA1
-  obj_type : Int // 1=commit, 2=tree, 3=blob, 4=tag
+  obj_type : Int32 // 1=commit, 2=tree, 3=blob, 4=tag
   data : Bytes
 }
 
@@ -43,12 +43,12 @@ fn object_id_to_bytes(id : @bit.ObjectId) -> Bytes {
 
 ///|
 /// Deserialize bytes to ObjectId - now uses direct byte access
-fn _bytes_to_object_id(bytes : Bytes, offset : Int) -> @bit.ObjectId {
+fn _bytes_to_object_id(bytes : Bytes, offset : Int32) -> @bit.ObjectId {
   @bit.ObjectId::from_bytes_at(bytes, offset)
 }
 
 ///|
-fn object_type_to_int(t : @bit.ObjectType) -> Int {
+fn object_type_to_int(t : @bit.ObjectType) -> Int32 {
   match t {
     Commit => 1
     Tree => 2
@@ -58,7 +58,7 @@ fn object_type_to_int(t : @bit.ObjectType) -> Int {
 }
 
 ///|
-fn _int_to_object_type(n : Int) -> @bit.ObjectType {
+fn _int_to_object_type(n : Int32) -> @bit.ObjectType {
   match n {
     1 => @bit.ObjectType::Commit
     2 => @bit.ObjectType::Tree
@@ -68,7 +68,7 @@ fn _int_to_object_type(n : Int) -> @bit.ObjectType {
 }
 
 ///|
-fn snapshot_mode_to_int(mode : SnapshotMode) -> Int {
+fn snapshot_mode_to_int(mode : SnapshotMode) -> Int32 {
   match mode {
     FullHistory => 1
     HeadState => 2
@@ -143,7 +143,7 @@ fn Kv::serialize_snapshot_uncached(
 /// Reuses cached value while the tree is clean and head/clock are unchanged.
 pub fn Kv::serialize_snapshot(
   self : Kv,
-  mode? : SnapshotMode = FullHistory,
+  mode~ : SnapshotMode = FullHistory,
 ) -> SerializedSnapshot {
   if self.is_dirty() {
     return self.serialize_snapshot_uncached(mode)
@@ -166,7 +166,7 @@ pub fn Kv::serialize_snapshot(
 /// Reuses cached bytes while the tree is clean and head/clock are unchanged.
 pub fn Kv::serialize_snapshot_bytes(
   self : Kv,
-  mode? : SnapshotMode = FullHistory,
+  mode~ : SnapshotMode = FullHistory,
 ) -> Bytes {
   if self.is_dirty() {
     return self.serialize_snapshot_uncached(mode).to_bytes()
@@ -393,13 +393,13 @@ pub fn SerializedSnapshot::from_bytes(data : Bytes) -> SerializedSnapshot {
     // Use slice for object data
     let obj_data = data[pos:pos + data_len].to_owned()
     pos += data_len
-    objects.push({ id, obj_type, data: obj_data })
+    objects.push({ id, obj_type, data: obj_data, })
   }
-  { version, node_id, head, clock, objects }
+  { version, node_id, head, clock, objects, }
 }
 
 ///|
-fn read_u32_le(data : Bytes, pos : Int) -> Int {
+fn read_u32_le(data : Bytes, pos : Int32) -> Int32 {
   data[pos].to_int() |
   (data[pos + 1].to_int() << 8) |
   (data[pos + 2].to_int() << 16) |
@@ -407,7 +407,7 @@ fn read_u32_le(data : Bytes, pos : Int) -> Int {
 }
 
 ///|
-fn read_i64_le(data : Bytes, pos : Int) -> Int64 {
+fn read_i64_le(data : Bytes, pos : Int32) -> Int64 {
   let mut result = 0L
   for i in 0..<8 {
     result = result | (data[pos + i].to_int64() << (i * 8))
@@ -416,7 +416,7 @@ fn read_i64_le(data : Bytes, pos : Int) -> Int64 {
 }
 
 ///|
-fn read_string(data : Bytes, pos : Int) -> (String, Int) {
+fn read_string(data : Bytes, pos : Int32) -> (String, Int32) {
   let len = read_u32_le(data, pos)
   let view = data[pos + 4:pos + 4 + len]
   (@utf8.decode_lossy(view), pos + 4 + len)
@@ -424,7 +424,7 @@ fn read_string(data : Bytes, pos : Int) -> (String, Int) {
 
 ///|
 /// Calculate total serialized size
-pub fn SerializedSnapshot::byte_size(self : SerializedSnapshot) -> Int {
+pub fn SerializedSnapshot::byte_size(self : SerializedSnapshot) -> Int32 {
   let mut size = 0
   size += 4 // version
   size += 4 + self.node_id.length() // node_id
@@ -443,12 +443,12 @@ pub fn SerializedSnapshot::byte_size(self : SerializedSnapshot) -> Int {
 ///|
 /// Statistics about serialized data
 pub(all) struct SerializationStats {
-  total_bytes : Int
-  object_count : Int
-  commit_count : Int
-  tree_count : Int
-  blob_count : Int
-  blob_bytes : Int
+  total_bytes : Int32
+  object_count : Int32
+  commit_count : Int32
+  tree_count : Int32
+  blob_count : Int32
+  blob_bytes : Int32
 }
 
 ///|

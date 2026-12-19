@@ -480,9 +480,9 @@ fn rm_wildcard_match(path : String, pattern : String) -> Bool {
 ///|
 fn rm_wildcard_match_impl(
   pattern : Array[Char],
-  pi : Int,
+  pi : Int32,
   text : Array[Char],
-  ti : Int,
+  ti : Int32,
 ) -> Bool {
   if pi >= pattern.length() {
     return ti >= text.length()
@@ -536,8 +536,8 @@ fn rm_wildcard_match_impl(
 ///|
 fn rm_parse_char_class(
   pattern : Array[Char],
-  start : Int,
-) -> (Int, Bool, Array[Char])? {
+  start : Int32,
+) -> (Int32, Bool, Array[Char])? {
   if start + 1 >= pattern.length() {
     return None
   }

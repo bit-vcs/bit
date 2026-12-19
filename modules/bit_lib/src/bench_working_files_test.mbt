@@ -38,7 +38,11 @@ fn ensure_dir(path : String) -> Unit {
 }
 
 ///|
-fn ensure_bench_repo(root : String, file_count : Int, dir_count : Int) -> Unit {
+fn ensure_bench_repo(
+  root : String,
+  file_count : Int32,
+  dir_count : Int32,
+) -> Unit {
   let marker = join_path(root, ".bench_ready")
   if @fs.path_exists(marker) {
     return

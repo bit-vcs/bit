@@ -61,7 +61,15 @@ pub async fn fast_forward_to(
   let db = ObjectDb::load(rfs, git_dir)
   let tree_map = rebase_tree_map(db, rfs, target)
   rebase_update_head(fs, rfs, git_dir, target)
-  rebase_write_worktree_filtered(fs, db, rfs, root, git_dir, tree_map, run_filter_cmd?)
+  rebase_write_worktree_filtered(
+    fs,
+    db,
+    rfs,
+    root,
+    git_dir,
+    tree_map,
+    run_filter_cmd?,
+  )
   let entries = rebase_map_to_index(db, rfs, tree_map)
   rebase_write_index(fs, rfs, git_dir, entries)
 }
@@ -118,7 +126,15 @@ pub async fn rebase_onto(
         parent = new_id
       }
       rebase_update_head(fs, rfs, git_dir, parent)
-      rebase_write_worktree_filtered(fs, db, rfs, root, git_dir, base_map, run_filter_cmd?)
+      rebase_write_worktree_filtered(
+        fs,
+        db,
+        rfs,
+        root,
+        git_dir,
+        base_map,
+        run_filter_cmd?,
+      )
       let entries = rebase_map_to_index(db, rfs, base_map)
       rebase_write_index(fs, rfs, git_dir, entries)
       parent
@@ -142,7 +158,7 @@ priv struct RebaseCommitInfo {
 ///|
 priv struct TreeEntryInfo {
   id : @bit.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -400,7 +416,7 @@ fn rebase_collect_tree(
           rebase_collect_tree(db, fs, entry.id, path, out)
         } else {
           let mode = rebase_parse_octal(entry.mode)
-          out[path] = { id: entry.id, mode }
+          out[path] = { id: entry.id, mode, }
         }
       }
     }
@@ -425,12 +441,12 @@ fn rebase_diff_maps(
   for path in list {
     match (parent_map.get(path), commit_map.get(path)) {
       (None, Some(e)) =>
-        changes.push({ path, kind: ChangeKind::Added, entry: Some(e) })
+        changes.push({ path, kind: ChangeKind::Added, entry: Some(e), })
       (Some(_), None) =>
-        changes.push({ path, kind: ChangeKind::Deleted, entry: None })
+        changes.push({ path, kind: ChangeKind::Deleted, entry: None, })
       (Some(p), Some(c)) =>
         if p.id != c.id || p.mode != c.mode {
-          changes.push({ path, kind: ChangeKind::Modified, entry: Some(c) })
+          changes.push({ path, kind: ChangeKind::Modified, entry: Some(c), })
         }
       _ => ()
     }
@@ -591,7 +607,7 @@ fn rebase_write_index(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   entries : Array[IndexEntry],
-  except? : Array[String] = [],
+  except~ : Array[String] = [],
 ) -> Unit raise @bit.GitError {
   guard rebase_sparse_patterns(rfs, git_dir) is Some(patterns) else {
     write_index_entries(fs, git_dir, entries)
@@ -603,8 +619,7 @@ fn rebase_write_index(
   }
   let skip : Map[String, Bool] = Map([])
   for e in entries {
-    if !except_set.contains(e.path) &&
-      !matches_sparse_pattern(e.path, patterns) {
+    if !except_set.contains(e.path) && !matches_sparse_pattern(e.path, patterns) {
       skip[e.path] = true
     }
   }
@@ -623,7 +638,7 @@ fn rebase_write_worktree(
 ) -> Unit raise @bit.GitError {
   let files : Map[String, TreeFileEntry] = Map([])
   for path, info in map {
-    files[path] = { id: info.id, mode: info.mode }
+    files[path] = { id: info.id, mode: info.mode, }
   }
   tree_ops_remove_missing_paths(fs, rfs, root, git_dir, files, false)
   rebase_write_worktree_except(fs, db, rfs, root, git_dir, map, [])
@@ -701,11 +716,18 @@ async fn rebase_write_worktree_filtered(
 ) -> Unit raise @bit.GitError {
   let files : Map[String, TreeFileEntry] = Map([])
   for path, info in map {
-    files[path] = { id: info.id, mode: info.mode }
+    files[path] = { id: info.id, mode: info.mode, }
   }
   tree_ops_remove_missing_paths(fs, rfs, root, git_dir, files, false)
   rebase_write_worktree_except_filtered(
-    fs, db, rfs, root, git_dir, map, [], run_filter_cmd?,
+    fs,
+    db,
+    rfs,
+    root,
+    git_dir,
+    map,
+    [],
+    run_filter_cmd?,
   )
 }
 
@@ -761,7 +783,12 @@ async fn rebase_write_worktree_except_filtered(
         fs.mkdir_p(dir)
         let attrs = resolve_eol_attrs(rfs, root, path)
         let filtered = apply_filter_smudge(
-          rfs, o.data, attrs, root, git_dir, run_filter_cmd,
+          rfs,
+          o.data,
+          attrs,
+          root,
+          git_dir,
+          run_filter_cmd,
         )
         let output = smudge_for_checkout(filtered, attrs, autocrlf, core_eol~)
         fs.write_file(full, output)
@@ -1013,7 +1040,7 @@ fn rebase_split_first(path : String) -> (String, String?) {
 }
 
 ///|
-fn rebase_mode_to_string(mode : Int) -> String {
+fn rebase_mode_to_string(mode : Int32) -> String {
   @string_utils.mode_to_string(mode)
 }
 
@@ -1023,7 +1050,7 @@ fn rebase_is_tree_mode(mode : String) -> Bool {
 }
 
 ///|
-fn rebase_parse_octal(s : String) -> Int {
+fn rebase_parse_octal(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c < '0' || c > '7' {
@@ -1105,9 +1132,9 @@ fn save_rebase_state(
   // Write rewritten-list: "<old sha> <new sha>" per line, matching git's
   // own on-disk format (used to drive notes.rewrite.rebase copying).
   if state.rewritten.length() > 0 {
-    let rewritten_lines = state.rewritten.map(pair => pair.0.to_hex() +
-      " " +
-      pair.1.to_hex())
+    let rewritten_lines = state.rewritten.map(pair => {
+      pair.0.to_hex() + " " + pair.1.to_hex()
+    })
     fs.write_string(
       join_path(state_dir, "rewritten-list"),
       rewritten_lines.join("\n") + "\n",
@@ -1143,8 +1170,8 @@ pub fn load_rebase_state(
   }
   let rewritten_list_path = join_path(state_dir, "rewritten-list")
   let rewritten : Array[(@bit.ObjectId, @bit.ObjectId)] = if fs.is_file(
-    rewritten_list_path,
-  ) {
+      rewritten_list_path,
+    ) {
     let content = @utf8.decode_lossy(fs.read_file(rewritten_list_path)[:])
     let out : Array[(@bit.ObjectId, @bit.ObjectId)] = []
     for line_view in content.split("\n") {
@@ -1292,7 +1319,7 @@ pub async fn rebase_start_with_onto(
   root : String,
   onto : @bit.ObjectId,
   upstream : @bit.ObjectId,
-  force_rebase? : Bool = false,
+  force_rebase~ : Bool = false,
   run_filter_cmd? : FilterCmd,
 ) -> RebaseResult raise @bit.GitError {
   let git_dir = rebase_resolve_git_dir(rfs, root)
@@ -1367,7 +1394,15 @@ pub async fn rebase_start_with_onto(
       save_rebase_state(fs, git_dir, state)
       // Move HEAD to the new base before applying commits.
       rebase_update_head(fs, rfs, git_dir, onto)
-      rebase_write_worktree_filtered(fs, db, rfs, root, git_dir, onto_map, run_filter_cmd?)
+      rebase_write_worktree_filtered(
+        fs,
+        db,
+        rfs,
+        root,
+        git_dir,
+        onto_map,
+        run_filter_cmd?,
+      )
       let entries = rebase_map_to_index(db, rfs, onto_map)
       rebase_write_index(fs, rfs, git_dir, entries)
       // Start applying commits
@@ -1472,7 +1507,15 @@ pub async fn rebase_abort(
   // Restore worktree to original HEAD
   let db = ObjectDb::load(rfs, git_dir)
   let tree_map = rebase_tree_map(db, rfs, s.orig_head)
-  rebase_write_worktree_filtered(fs, db, rfs, root, git_dir, tree_map, run_filter_cmd?) catch {
+  rebase_write_worktree_filtered(
+    fs,
+    db,
+    rfs,
+    root,
+    git_dir,
+    tree_map,
+    run_filter_cmd?,
+  ) catch {
     _ => ()
   }
   let entries = rebase_map_to_index(db, rfs, tree_map) catch { _ => [] }
@@ -1525,7 +1568,15 @@ pub async fn rebase_skip(
     raise @bit.GitError::InvalidObject("No HEAD commit")
   }
   let tree_map = rebase_tree_map(db, rfs, h)
-  rebase_write_worktree_filtered(fs, db, rfs, root, git_dir, tree_map, run_filter_cmd?)
+  rebase_write_worktree_filtered(
+    fs,
+    db,
+    rfs,
+    root,
+    git_dir,
+    tree_map,
+    run_filter_cmd?,
+  )
   let entries = rebase_map_to_index(db, rfs, tree_map)
   rebase_write_index(fs, rfs, git_dir, entries)
   // Continue with next commits
@@ -1777,7 +1828,15 @@ async fn rebase_apply_next(
       raise @bit.GitError::InvalidObject("No HEAD after rebase")
     }
     let final_tree_map = rebase_tree_map(db, rfs, final_id)
-    rebase_write_worktree_filtered(fs, db, rfs, root, git_dir, final_tree_map, run_filter_cmd?)
+    rebase_write_worktree_filtered(
+      fs,
+      db,
+      rfs,
+      root,
+      git_dir,
+      final_tree_map,
+      run_filter_cmd?,
+    )
     let final_entries = rebase_map_to_index(db, rfs, final_tree_map)
     rebase_write_index(fs, rfs, git_dir, final_entries)
     clear_rebase_state(fs, rfs, git_dir)
@@ -1852,7 +1911,14 @@ async fn rebase_apply_next(
     save_rebase_state(fs, git_dir, new_state)
     // Write partially merged state to worktree and index (skip conflicting files)
     rebase_write_worktree_except_filtered(
-      fs, db, rfs, root, git_dir, base_map, conflicts, run_filter_cmd?,
+      fs,
+      db,
+      rfs,
+      root,
+      git_dir,
+      base_map,
+      conflicts,
+      run_filter_cmd?,
     )
     let entries = rebase_map_to_index(db, rfs, base_map)
     rebase_write_index(fs, rfs, git_dir, entries, except=conflicts)
@@ -2021,7 +2087,7 @@ fn rebase_apply_changes_with_conflicts(
                     blob_id,
                     compressed,
                   )
-                  base[path] = { id: blob_id, mode: entry.mode }
+                  base[path] = { id: blob_id, mode: entry.mode, }
                 }
               }
             } else {

@@ -9,41 +9,41 @@
 pub struct MemStore {
   objects : Map[String, Bytes]
   /// Number of subsequent writes to answer `Unknown` without applying them.
-  mut fail_puts_unknown : Int
+  mut fail_puts_unknown : Int32
   /// Number of subsequent writes to apply and *then* answer `Unknown`, which
   /// is the harder half of the indeterminate case: the data landed but the
   /// caller was never told.
-  mut silent_puts : Int
+  mut silent_puts : Int32
   /// Cap on entries returned per `list` page, to exercise pagination.
-  mut page_size : Int
+  mut page_size : Int32
 }
 
 ///|
 pub fn MemStore::new() -> MemStore {
-  { objects: Map([]), fail_puts_unknown: 0, silent_puts: 0, page_size: 1000 }
+  { objects: Map([]), fail_puts_unknown: 0, silent_puts: 0, page_size: 1000, }
 }
 
 ///|
 /// Answer the next `n` writes with `Unknown` without applying them.
-pub fn MemStore::fail_next_puts(self : MemStore, n : Int) -> Unit {
+pub fn MemStore::fail_next_puts(self : MemStore, n : Int32) -> Unit {
   self.fail_puts_unknown = n
 }
 
 ///|
 /// Apply the next `n` writes but answer `Unknown`, simulating a response lost
 /// after the store committed.
-pub fn MemStore::silence_next_puts(self : MemStore, n : Int) -> Unit {
+pub fn MemStore::silence_next_puts(self : MemStore, n : Int32) -> Unit {
   self.silent_puts = n
 }
 
 ///|
 /// Force short listing pages so callers must handle continuation.
-pub fn MemStore::set_page_size(self : MemStore, n : Int) -> Unit {
+pub fn MemStore::set_page_size(self : MemStore, n : Int32) -> Unit {
   self.page_size = if n < 1 { 1 } else { n }
 }
 
 ///|
-pub fn MemStore::len(self : MemStore) -> Int {
+pub fn MemStore::len(self : MemStore) -> Int32 {
   self.objects.length()
 }
 
@@ -156,10 +156,10 @@ pub impl ObjectStore for MemStore with fn list(self, prefix, after) {
   for i in 0..<limit {
     let key = keys[i]
     let body = self.objects.get(key).unwrap()
-    entries.push({ key, size: body.length().to_int64(), etag: mem_etag(body) })
+    entries.push({ key, size: body.length().to_int64(), etag: mem_etag(body), })
   }
   let next = if keys.length() > limit { Some(keys[limit - 1]) } else { None }
-  { entries, next }
+  { entries, next, }
 }
 
 ///|
@@ -168,4 +168,12 @@ pub impl ObjectStore for MemStore with fn supports_cas(_self) {
 }
 
 ///|
-pub extend MemStore with ObjectStore::{get_if_none_match, put, list, get_range, get, delete, supports_cas}
+pub extend MemStore with ObjectStore::{
+  get_if_none_match,
+  put,
+  list,
+  get_range,
+  get,
+  delete,
+  supports_cas,
+}

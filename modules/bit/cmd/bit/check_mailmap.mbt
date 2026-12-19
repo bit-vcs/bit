@@ -127,7 +127,7 @@ fn check_mailmap_parse_file(
     }
     // Parse <email> occurrences
     let emails : Array[String] = []
-    let email_positions : Array[(Int, Int)] = []
+    let email_positions : Array[(Int32, Int32)] = []
     let mut pos = 0
     while pos < line.length() {
       match

@@ -27,7 +27,7 @@ extern "js" fn js_fetch_post(
   #| }
 
 ///|
-fn parse_fetch_response(result_json : String) -> (Int, Bytes) raise Error {
+fn parse_fetch_response(result_json : String) -> (Int32, Bytes) raise Error {
   let parsed = @json.parse(result_json) catch {
     _ =>
       raise @bitcore.GitError::ProtocolError("Failed to parse fetch response")
@@ -62,7 +62,7 @@ fn headers_to_json(headers : Map[String, String]) -> String {
 async fn serve_http_get(
   url : String,
   headers : Map[String, String],
-) -> (Int, Bytes) raise Error {
+) -> (Int32, Bytes) raise Error {
   let headers_json = headers_to_json(headers)
   let result = js_fetch_get(url, headers_json).wait()
   parse_fetch_response(result)
@@ -73,7 +73,7 @@ async fn serve_http_post(
   url : String,
   body : Bytes,
   headers : Map[String, String],
-) -> (Int, Bytes) raise Error {
+) -> (Int32, Bytes) raise Error {
   let headers_json = headers_to_json(headers)
   let body_b64 = serve_base64_encode(body)
   let result = js_fetch_post(url, body_b64, headers_json).wait()

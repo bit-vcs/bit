@@ -16,16 +16,16 @@ pub struct Wal[S] {
   mut etag : String
   /// Whether `image`/`etag` reflect a completed read.
   mut loaded : Bool
-  max_attempts : Int
-  max_image_bytes : Int
+  max_attempts : Int32
+  max_image_bytes : Int32
 }
 
 ///|
 pub fn[S] Wal::new(
   store : S,
   prefix : String,
-  max_attempts? : Int = DEFAULT_MAX_ATTEMPTS,
-  max_image_bytes? : Int = DEFAULT_MAX_IMAGE_BYTES,
+  max_attempts~ : Int32 = DEFAULT_MAX_ATTEMPTS,
+  max_image_bytes~ : Int32 = DEFAULT_MAX_IMAGE_BYTES,
 ) -> Wal[S] {
   {
     store,
@@ -301,7 +301,8 @@ pub async fn[S : @objstore.ObjectStore] Wal::set_settings(
     } else {
       @objstore.PutCondition::IfMatch(self.etag)
     }
-    match self.store.put(self.image_key(), encode_image(next_image), condition) {
+    match
+      self.store.put(self.image_key(), encode_image(next_image), condition) {
       Applied(new_etag) => {
         self.image = next_image
         self.etag = new_etag

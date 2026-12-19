@@ -64,9 +64,15 @@ test "ObjectId zero" {
 
 ///|
 test "ObjectId equality" {
-  let id1 = @bit_object.ObjectId::from_hex("ce013625030ba8dba906f756967f9e9ca394464a")
-  let id2 = @bit_object.ObjectId::from_hex("ce013625030ba8dba906f756967f9e9ca394464a")
-  let id3 = @bit_object.ObjectId::from_hex("da39a3ee5e6b4b0d3255bfef95601890afd80709")
+  let id1 = @bit_object.ObjectId::from_hex(
+    "ce013625030ba8dba906f756967f9e9ca394464a",
+  )
+  let id2 = @bit_object.ObjectId::from_hex(
+    "ce013625030ba8dba906f756967f9e9ca394464a",
+  )
+  let id3 = @bit_object.ObjectId::from_hex(
+    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  )
   assert_true(id1 == id2)
   assert_true(id1 != id3)
 }

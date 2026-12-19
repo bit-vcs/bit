@@ -263,7 +263,7 @@ fn hash_object_resolve_algo(
 async fn hash_object_validate_content(
   obj_type : @bitcore.ObjectType,
   content : Bytes,
-  algo? : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
+  algo~ : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
 ) -> Unit raise Error {
   match obj_type {
     @bitcore.ObjectType::Commit => hash_object_validate_commit(content, algo)
@@ -280,12 +280,12 @@ async fn hash_object_validate_content(
 /// the trailing newline) on success. Test contract: `t1451`.
 async fn hash_object_check_id_line(
   content : Bytes,
-  start : Int,
+  start : Int32,
   prefix : String,
   missing_token : String,
   bad_sha_token : String,
   algo : @bitobject.HashAlgorithm,
-) -> Int {
+) -> Int32 {
   let len = content.length()
   // Does the buffer have enough room for "prefix"?
   for i in 0..<prefix.length() {
@@ -328,9 +328,9 @@ async fn hash_object_check_id_line(
 /// missingSpaceBeforeDate / badDate / badTimezone.
 async fn hash_object_check_ident_line(
   content : Bytes,
-  start : Int,
+  start : Int32,
   prefix : String, // "author " or "committer " or "tagger "
-) -> Int {
+) -> Int32 {
   let len = content.length()
   if start + prefix.length() > len {
     eprint_line("error: missingEmail: ident missing")
@@ -539,7 +539,7 @@ async fn hash_object_validate_tag(
 /// risks losing information needed by the validator.
 fn hash_object_bytes_have_prefix(
   content : Bytes,
-  start : Int,
+  start : Int32,
   prefix : String,
 ) -> Bool {
   if start + prefix.length() > content.length() {

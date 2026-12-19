@@ -6,7 +6,7 @@ fn io_error(err : @fs.IOError) -> @bitcore.GitError {
 }
 
 ///|
-fn collect_args(args : Array[String], start : Int) -> Array[String] {
+fn collect_args(args : Array[String], start : Int32) -> Array[String] {
   let out : Array[String] = []
   for i in start..<args.length() {
     out.push(args[i])
@@ -27,12 +27,12 @@ fn parent_dir(path : String) -> String {
 }
 
 ///|
-fn string_slice_from(text : String, start : Int) -> String {
+fn string_slice_from(text : String, start : Int32) -> String {
   String::unsafe_substring(text, start~, end=text.length())
 }
 
 ///|
-fn string_slice_to(text : String, end : Int) -> String {
+fn string_slice_to(text : String, end : Int32) -> String {
   let base = string_slice_from(text, 0)
   String::unsafe_substring(base, start=0, end~)
 }

@@ -2,7 +2,7 @@
 /// Runs on the js target against an in-memory host.
 
 ///|
-fn hf_commit(host : Int, msg : String, ts : Int) -> String {
+fn hf_commit(host : Int32, msg : String, ts : Int32) -> String {
   match js_commit(host, "/repo", msg, "T <t@e.com>", ts) {
     Ok(id) => id
     Err(e) => abort("commit \{msg}: \{e}")
@@ -10,7 +10,7 @@ fn hf_commit(host : Int, msg : String, ts : Int) -> String {
 }
 
 ///|
-fn hf_write(host : Int, path : String, content : String) -> Unit {
+fn hf_write(host : Int32, path : String, content : String) -> Unit {
   guard js_host_write_string(host, path, content) is Ok(_) else {
     abort("write \{path}")
   }
@@ -75,7 +75,7 @@ test "history fixup: full CLI flow (tip) replicates end to end" {
 
   // Step 3: history_fixup produces an update for main.
   let tips : Array[HistoryRefUpdate] = [
-    { refname: "refs/heads/main", old_id: head, new_id: head },
+    { refname: "refs/heads/main", old_id: head, new_id: head, },
   ]
   let result = history_fixup(
     db,
@@ -102,15 +102,17 @@ test "history fixup: full CLI flow (tip) replicates end to end" {
 }
 
 ///|
-fn hf_add(host : Int, paths : Array[String]) -> Unit {
-  guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else { abort("add") }
+fn hf_add(host : Int32, paths : Array[String]) -> Unit {
+  guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else {
+    abort("add")
+  }
 }
 
 ///|
 /// Run history_fixup on `/repo` folding the current index into `target_spec`,
 /// updating only the `main` branch (HEAD). Returns (result, fs, git_dir, db).
 fn hf_run(
-  host : Int,
+  host : Int32,
   target_spec : String,
   empty : HistoryEmptyAction,
 ) -> (HistoryFixupResult, LibJsHostFs, String, ObjectDb) raise @bit.GitError {
@@ -133,7 +135,7 @@ fn hf_run(
     }
   }
   let tips : Array[HistoryRefUpdate] = [
-    { refname: "refs/heads/main", old_id: main_tip, new_id: main_tip },
+    { refname: "refs/heads/main", old_id: main_tip, new_id: main_tip, },
   ]
   let result = history_fixup(
     db,

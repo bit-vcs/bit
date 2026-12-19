@@ -55,7 +55,7 @@ pub(all) struct VectorClock {
 
 ///|
 pub fn VectorClock::new() -> VectorClock {
-  { clocks: Map([]) }
+  { clocks: Map([]), }
 }
 
 ///|
@@ -86,7 +86,7 @@ pub fn VectorClock::merge(
 
 ///|
 /// Compare vector clocks: -1 = before, 0 = concurrent, 1 = after
-pub fn VectorClock::compare(self : VectorClock, other : VectorClock) -> Int {
+pub fn VectorClock::compare(self : VectorClock, other : VectorClock) -> Int32 {
   let mut dominated = false
   let mut dominates = false
   // Check all keys from both clocks
@@ -183,7 +183,7 @@ pub(all) struct PeerSyncState {
   cursor : Int64?
   last_sync_at : Int64?
   last_attempt_at : Int64?
-  retry_count : Int
+  retry_count : Int32
   next_retry_at : Int64
 }
 
@@ -203,22 +203,22 @@ pub struct Kv {
   mut head : @bit.ObjectId
   sync_engine : SyncEngine
   pending_objects : Map[String, GitObject] // object_id hex -> object
-  snapshot_cache : Map[Int, SerializedSnapshot] // mode -> snapshot
-  snapshot_bytes_cache : Map[Int, Bytes] // mode -> bytes
+  snapshot_cache : Map[Int32, SerializedSnapshot] // mode -> snapshot
+  snapshot_bytes_cache : Map[Int32, Bytes] // mode -> bytes
 }
 
 ///|
 /// Configuration for Kv
 pub(all) struct KvConfig {
   node_id : NodeId
-  max_peers : Int
-  gossip_interval_ms : Int
-  sync_batch_size : Int
+  max_peers : Int32
+  gossip_interval_ms : Int32
+  sync_batch_size : Int32
 }
 
 ///|
 pub fn KvConfig::default(node_id : NodeId) -> KvConfig {
-  { node_id, max_peers: 32, gossip_interval_ms: 5000, sync_batch_size: 100 }
+  { node_id, max_peers: 32, gossip_interval_ms: 5000, sync_batch_size: 100, }
 }
 
 ///|
@@ -235,8 +235,8 @@ pub(all) enum MergeStrategy {
 ///|
 /// Result of a sync operation
 pub(all) struct SyncResult {
-  objects_sent : Int
-  objects_received : Int
+  objects_sent : Int32
+  objects_received : Int32
   conflicts : Array[String] // paths with conflicts
   new_head : @bit.ObjectId
 }
@@ -244,10 +244,10 @@ pub(all) struct SyncResult {
 ///|
 /// Result of one anti-entropy sync round
 pub(all) struct SyncRoundResult {
-  selected : Int
-  attempted : Int
-  succeeded : Int
-  failed : Int
-  messages_sent : Int
-  messages_received : Int
+  selected : Int32
+  attempted : Int32
+  succeeded : Int32
+  failed : Int32
+  messages_sent : Int32
+  messages_received : Int32
 }

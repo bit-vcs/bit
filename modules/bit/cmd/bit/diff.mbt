@@ -205,16 +205,16 @@ async fn diff_run_external(
     }
     // Run external diff program; exit code is ignored (git behavior)
     let _code = @process.run(
-      external_cmd,
-      [
-        path, old_tmp, old_hex_arg, old_mode_arg, new_tmp, new_hex_arg, new_mode_arg,
-      ],
-      inherit_env=true,
-      cwd=root,
-      stdin=Stdin,
-      stdout=Stdout,
-      stderr=Stderr,
-    ).exit_code
+        external_cmd,
+        [
+          path, old_tmp, old_hex_arg, old_mode_arg, new_tmp, new_hex_arg, new_mode_arg,
+        ],
+        inherit_env=true,
+        cwd=root,
+        stdin=Stdin,
+        stdout=Stdout,
+        stderr=Stderr,
+      ).exit_code
     // Clean up temp files
     if old_tmp != "/dev/null" {
       @fs.remove_file(old_tmp) catch {
@@ -415,7 +415,7 @@ fn diff_order_pattern_matches(pattern : String, path : String) -> Bool {
 }
 
 ///|
-fn diff_order_rank(patterns : Array[String], path : String) -> Int {
+fn diff_order_rank(patterns : Array[String], path : String) -> Int32 {
   for i in 0..<patterns.length() {
     if diff_order_pattern_matches(patterns[i], path) {
       return i
@@ -432,7 +432,7 @@ fn diff_apply_orderfile_patterns(
   if patterns.length() == 0 || files.length() <= 1 {
     return files
   }
-  let ranked : Array[(Int, Int, @bitdiff.DiffFile)] = []
+  let ranked : Array[(Int32, Int32, @bitdiff.DiffFile)] = []
   for i in 0..<files.length() {
     ranked.push((diff_order_rank(patterns, files[i].path), i, files[i]))
   }
@@ -445,7 +445,7 @@ fn diff_apply_orderfile_patterns(
 }
 
 ///|
-fn diff_compare_path(a : String, b : String) -> Int {
+fn diff_compare_path(a : String, b : String) -> Int32 {
   let ac = a.to_array()
   let bc = b.to_array()
   let n = if ac.length() < bc.length() { ac.length() } else { bc.length() }
@@ -473,7 +473,7 @@ fn diff_find_rotate_index_for_paths(
   paths : Array[String],
   target : String,
   strict : Bool,
-) -> Int? {
+) -> Int32? {
   for i in 0..<paths.length() {
     let cmp = diff_compare_path(paths[i], target)
     if cmp == 0 {
@@ -499,7 +499,7 @@ fn diff_apply_rotate_skip_files(
   files : Array[@bitdiff.DiffFile],
   rotate_to : String?,
   skip_to : String?,
-  strict? : Bool = true,
+  strict~ : Bool = true,
 ) -> Array[@bitdiff.DiffFile]? {
   let target = diff_rotate_skip_target(rotate_to, skip_to)
   guard target is Some(target) else { return Some(files) }
@@ -769,7 +769,7 @@ fn diff_filter_ignore_all_space(
 ///|
 struct DiffCheckIssue {
   path : String
-  line : Int
+  line : Int32
   message : String
 }
 
@@ -823,7 +823,7 @@ fn diff_conflict_marker_size(
   fs : &@bitcore.RepoFileSystem,
   root : String,
   path : String,
-) -> Int {
+) -> Int32 {
   let attr_path = root + "/.gitattributes"
   if !fs.is_file(attr_path) {
     return 7
@@ -865,7 +865,7 @@ fn diff_conflict_marker_size(
 fn diff_is_conflict_marker_line(
   line : String,
   marker : UInt16,
-  size : Int,
+  size : Int32,
 ) -> Bool {
   let body = diff_trim_trailing_newline(line)
   if body.length() < size {
@@ -944,8 +944,8 @@ fn diff_collect_check_issues(
 ///|
 priv enum DiffLineEditOp {
   Keep
-  Delete(Int)
-  Insert(Int)
+  Delete(Int32)
+  Insert(Int32)
 }
 
 ///|
@@ -989,8 +989,8 @@ fn diff_myers_lines(
   }
   let max = n + m
   let size = 2 * max + 1
-  let v : Array[Int] = Array::make(size, 0)
-  let traces : Array[Array[Int]] = []
+  let v : Array[Int32] = Array::make(size, 0)
+  let traces : Array[Array[Int32]] = []
   let mut found = false
   let mut final_d = 0
   for d = 0; d <= max; d = d + 1 {
@@ -1054,12 +1054,12 @@ fn diff_myers_lines(
 }
 
 ///|
-fn diff_line_byte_length(line : String) -> Int {
+fn diff_line_byte_length(line : String) -> Int32 {
   @utf8.encode(line[:]).length()
 }
 
 ///|
-fn diff_count_changed_line_bytes(old : Bytes?, new : Bytes?) -> (Int, Int) {
+fn diff_count_changed_line_bytes(old : Bytes?, new : Bytes?) -> (Int32, Int32) {
   let old_lines = match old {
     Some(data) => diff_split_lines_preserve_newline(data)
     None => []
@@ -1084,7 +1084,7 @@ fn diff_count_changed_line_bytes(old : Bytes?, new : Bytes?) -> (Int, Int) {
 }
 
 ///|
-fn diff_count_line_changes(old : Bytes?, new : Bytes?) -> (Int, Int) {
+fn diff_count_line_changes(old : Bytes?, new : Bytes?) -> (Int32, Int32) {
   let old_lines = match old {
     Some(data) => diff_split_lines_preserve_newline(data)
     None => []
@@ -1187,7 +1187,7 @@ fn diff_format_stat_label(
 ///|
 fn diff_format_stat(
   files : Array[@bitdiff.DiffFile],
-  compact_summary? : Bool = false,
+  compact_summary~ : Bool = false,
 ) -> Array[String] {
   let lines : Array[String] = []
   let mut max_name_len = 0
@@ -1261,7 +1261,7 @@ fn diff_dirstat_dirs(path : String, cumulative : Bool) -> Array[String] {
 }
 
 ///|
-fn diff_format_dirstat_percent(value : Int, total : Int) -> String {
+fn diff_format_dirstat_percent(value : Int32, total : Int32) -> String {
   if total <= 0 {
     return "   0.0"
   }
@@ -1279,11 +1279,11 @@ fn diff_format_dirstat_percent(value : Int, total : Int) -> String {
 ///|
 fn diff_format_dirstat(
   files : Array[@bitdiff.DiffFile],
-  by_file? : Bool = false,
-  cumulative? : Bool = false,
+  by_file~ : Bool = false,
+  cumulative~ : Bool = false,
 ) -> Array[String] {
   let lines : Array[String] = []
-  let weights : Map[String, Int] = Map([])
+  let weights : Map[String, Int32] = Map([])
   let mut total = 0
   for file in files {
     let file_weight = if by_file {
@@ -1313,7 +1313,7 @@ fn diff_format_dirstat(
   if total <= 0 {
     return lines
   }
-  let items : Array[(String, Int)] = []
+  let items : Array[(String, Int32)] = []
   for dir, weight in weights {
     let percent_tenths = (weight * 1000 + total / 2) / total
     if percent_tenths < 30 {
@@ -1339,7 +1339,7 @@ fn diff_format_dirstat(
 fn diff_collect_output_lines(
   files : Array[@bitdiff.DiffFile],
   output : DiffOutputSelection,
-  context_lines : Int,
+  context_lines : Int32,
   extra_name_only_paths : Array[String],
 ) -> Array[String] {
   let lines : Array[String] = []
@@ -1440,7 +1440,7 @@ fn diff_extra_unmerged_name_only_paths(
 }
 
 ///|
-fn is_gitlink_mode_for_diff(mode : Int) -> Bool {
+fn is_gitlink_mode_for_diff(mode : Int32) -> Bool {
   mode == 0o160000
 }
 
@@ -1525,7 +1525,7 @@ fn diff_extract_leading_revisions(
   root : String,
   git_dir : String,
   args : Array[String],
-  max_revs : Int,
+  max_revs : Int32,
 ) -> (Array[String], Array[String]) raise Error {
   let revs : Array[String] = []
   let rest : Array[String] = []
@@ -2391,7 +2391,7 @@ async fn handle_diff_index(args : Array[String]) -> Unit raise Error {
 
 ///|
 priv struct DiffWorktreeObserved {
-  mode : Int?
+  mode : Int32?
   id : @bitcore.ObjectId?
 }
 
@@ -2399,14 +2399,14 @@ priv struct DiffWorktreeObserved {
 priv struct DiffRawWorktreeChange {
   path : String
   status : String
-  old_mode : Int?
+  old_mode : Int32?
   old_id : @bitcore.ObjectId?
-  new_mode : Int?
+  new_mode : Int32?
   new_id : @bitcore.ObjectId?
 }
 
 ///|
-fn diff_mode_kind(mode : Int) -> Int {
+fn diff_mode_kind(mode : Int32) -> Int32 {
   if mode == 0o120000 {
     0o120000
   } else if mode == 0o160000 {
@@ -2419,7 +2419,7 @@ fn diff_mode_kind(mode : Int) -> Int {
 ///|
 fn diff_raw_worktree_change(
   path : String,
-  old_mode : Int?,
+  old_mode : Int32?,
   old_id : @bitcore.ObjectId?,
   observed : DiffWorktreeObserved,
 ) -> DiffRawWorktreeChange? {
@@ -2758,7 +2758,7 @@ fn diff_path_matches_filters(path : String, filters : Array[String]) -> Bool {
 ///|
 fn format_diff_index_line_from_diff_file(
   file : @bitdiff.DiffFile,
-  worktree_compare? : Bool = false,
+  worktree_compare~ : Bool = false,
 ) -> String {
   let status = match file.kind {
     @bitdiff.DiffKind::Added => "A"
@@ -2799,7 +2799,7 @@ fn diff_index_zero_oid_hex() -> String {
 }
 
 ///|
-fn diff_index_mode_string(mode : Int?) -> String {
+fn diff_index_mode_string(mode : Int32?) -> String {
   match mode {
     Some(value) => {
       let octal = diff_index_to_octal(value)
@@ -2814,7 +2814,7 @@ fn diff_index_mode_string(mode : Int?) -> String {
 }
 
 ///|
-fn diff_index_to_octal(value : Int) -> String {
+fn diff_index_to_octal(value : Int32) -> String {
   if value == 0 {
     return "0"
   }
@@ -3512,7 +3512,7 @@ fn diff_apply_relative_no_index_entries(
 ///|
 fn diff_no_index_patch_lines(
   entries : Array[DiffNoIndexEntry],
-  context_lines : Int,
+  context_lines : Int32,
   no_prefix : Bool,
 ) -> Array[String] {
   let lines : Array[String] = []
@@ -3577,7 +3577,7 @@ fn diff_no_index_patch_lines(
 fn diff_collect_no_index_output_lines(
   entries : Array[DiffNoIndexEntry],
   output : DiffOutputSelection,
-  context_lines : Int,
+  context_lines : Int32,
   no_prefix : Bool,
 ) -> Array[String] {
   let files : Array[@bitdiff.DiffFile] = []
@@ -3661,10 +3661,10 @@ async fn diff_no_index_is_named_pipe(abs_path : String) -> Bool {
     return false
   }
   let code = @process.run(
-    "sh",
-    ["-c", "test -p \"$1\"", "sh", abs_path],
-    inherit_env=true,
-  ).exit_code
+      "sh",
+      ["-c", "test -p \"$1\"", "sh", abs_path],
+      inherit_env=true,
+    ).exit_code
   code == 0
 }
 
@@ -3878,7 +3878,7 @@ async fn diff_no_index(
 }
 
 ///|
-fn diff_no_index_file_mode(fs : OsFs, abs_path : String) -> Int {
+fn diff_no_index_file_mode(fs : OsFs, abs_path : String) -> Int32 {
   if abs_path == "-" || abs_path == "/dev/null" {
     return 0o100644
   }
@@ -3901,9 +3901,9 @@ fn diff_no_index_push_file(
   content_b : Bytes,
   display_a : String,
   display_b : String,
-  mode_a : Int,
-  mode_b : Int,
-  suppress_index? : Bool = false,
+  mode_a : Int32,
+  mode_b : Int32,
+  suppress_index~ : Bool = false,
 ) -> Unit {
   let id_a = @bitcore.hash_blob(content_a)
   let id_b = @bitcore.hash_blob(content_b)

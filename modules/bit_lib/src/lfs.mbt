@@ -1,10 +1,11 @@
 ///| LFS pointer file parsing and utilities
 
 ///|
+#derive(Debug, Eq)
 pub struct LfsPointer {
   oid : String
   size : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LfsPointer with Debug::{to_repr}
@@ -22,7 +23,7 @@ let lfs_oid_prefix : String = "oid sha256:"
 let lfs_size_prefix : String = "size "
 
 ///|
-let lfs_max_pointer_size : Int = 1024
+let lfs_max_pointer_size : Int32 = 1024
 
 ///|
 fn lfs_sha256_hex(data : Bytes) -> String {
@@ -82,7 +83,7 @@ pub fn parse_lfs_pointer(content : Bytes) -> LfsPointer? {
   match (oid, size) {
     (Some(o), Some(s)) =>
       if o.length() == 64 && @bithash.is_hex_string(o) {
-        Some({ oid: o, size: s })
+        Some({ oid: o, size: s, })
       } else {
         None
       }
@@ -172,9 +173,9 @@ fn lfs_clean_content(
 /// Resolve LFS server URL from pre-read config values.
 /// Priority: lfs.url > remote.<name>.lfsurl > derive from remote URL.
 pub fn resolve_lfs_url_from_config(
-  lfs_url? : String = "",
-  remote_lfs_url? : String = "",
-  remote_url? : String = "",
+  lfs_url~ : String = "",
+  remote_lfs_url~ : String = "",
+  remote_url~ : String = "",
 ) -> String {
   if lfs_url.length() > 0 {
     return lfs_url

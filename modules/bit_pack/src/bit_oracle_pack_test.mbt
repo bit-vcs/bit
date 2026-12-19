@@ -5,7 +5,7 @@ async fn run_git(
   args : Array[String],
   stdin_data : Bytes?,
   cwd : String?,
-) -> (Int, Bytes, Bytes) {
+) -> (Int32, Bytes, Bytes) {
   let stdout_file = @tempfile.Builder::new()
     .prefix("git-stdout-")
     .suffix(".out")
@@ -42,7 +42,14 @@ async fn run_git(
   let code = match cwd {
     None =>
       match stdin {
-        None => @process.run("git", args, inherit_env=true, stdout=ToFile(stdout_path), stderr=ToFile(stderr_path)).exit_code
+        None =>
+          @process.run(
+            "git",
+            args,
+            inherit_env=true,
+            stdout=ToFile(stdout_path),
+            stderr=ToFile(stderr_path),
+          ).exit_code
         Some(input) =>
           @process.run(
             "git",
@@ -56,7 +63,14 @@ async fn run_git(
     Some(dir) =>
       match stdin {
         None =>
-          @process.run("git", args, inherit_env=true, stdout=ToFile(stdout_path), stderr=ToFile(stderr_path), cwd=dir).exit_code
+          @process.run(
+            "git",
+            args,
+            inherit_env=true,
+            stdout=ToFile(stdout_path),
+            stderr=ToFile(stderr_path),
+            cwd=dir,
+          ).exit_code
         Some(input) =>
           @process.run(
             "git",
@@ -69,8 +83,12 @@ async fn run_git(
           ).exit_code
       }
   }
-  let out = @fs.read_file_to_bytes(stdout_path) catch { _ => Default::default() }
-  let err = @fs.read_file_to_bytes(stderr_path) catch { _ => Default::default() }
+  let out = @fs.read_file_to_bytes(stdout_path) catch {
+    _ => Default::default()
+  }
+  let err = @fs.read_file_to_bytes(stderr_path) catch {
+    _ => Default::default()
+  }
   // Cleanup temp files
   stdout_file.cleanup() catch {
     _ => ()
@@ -122,7 +140,10 @@ async fn remove_dir_recursive(path : String) -> Unit {
 }
 
 ///|
-async fn bit_stdout_trim(args : Array[String], cwd : String?) -> (Int, String) {
+async fn bit_stdout_trim(
+  args : Array[String],
+  cwd : String?,
+) -> (Int32, String) {
   let (code, out, _) = run_git(args, None, cwd)
   (code, String::trim(bytes_to_string_lossy(out)).to_owned())
 }
@@ -474,7 +495,9 @@ async test "git oracle: verify packfile with commit+tree+blob" {
     "+0000",
     "Test commit\n",
   )
-  let (_, pack) = @bit_pack.create_commit_packfile(blob_content, "hello.txt", commit)
+  let (_, pack) = @bit_pack.create_commit_packfile(
+    blob_content, "hello.txt", commit,
+  )
   let pack_path = "\{temp_dir}/full.pack"
   let idx_path = "\{temp_dir}/full.idx"
   @fs.write_bytes_to_file(pack_path, pack) catch {
@@ -1101,10 +1124,10 @@ async test "git oracle: executable file mode 100755" {
   }
   // Make executable
   let chmod_code = @process.run(
-    "chmod",
-    ["+x", "\{repo_dir}/script.sh"],
-    inherit_env=true,
-  ).exit_code
+      "chmod",
+      ["+x", "\{repo_dir}/script.sh"],
+      inherit_env=true,
+    ).exit_code
   if chmod_code != 0 {
     // chmod might not be available or fail on some systems
     remove_dir_recursive(repo_dir)
@@ -1185,10 +1208,10 @@ async test "git oracle: symlink mode 120000" {
   }
   // Create symlink
   let symlink_code = @process.run(
-    "ln",
-    ["-s", "target.txt", "\{repo_dir}/link.txt"],
-    inherit_env=true,
-  ).exit_code
+      "ln",
+      ["-s", "target.txt", "\{repo_dir}/link.txt"],
+      inherit_env=true,
+    ).exit_code
   if symlink_code != 0 {
     remove_dir_recursive(repo_dir)
     return ()

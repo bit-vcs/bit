@@ -610,9 +610,16 @@ async fn handle_pull(args : Array[String]) -> Unit raise Error {
         pull_apply_autostash(fs, fs, git_dir, root, autostash_state, quiet)
       }
     } else {
-      let filter_cmd = @bitlib.FilterCmd::{ run: @bitlibnative.run_filter_command }
+      let filter_cmd = @bitlib.FilterCmd::{
+        run: @bitlibnative.run_filter_command,
+      }
       let result = @bitlib.rebase_start_with_onto(
-        fs, fs, root, tid, rebase_upstream, run_filter_cmd=filter_cmd,
+        fs,
+        fs,
+        root,
+        tid,
+        rebase_upstream,
+        run_filter_cmd=filter_cmd,
       )
       match result.status {
         @bitlib.RebaseStatus::Complete =>
@@ -1032,7 +1039,7 @@ fn pull_update_checked_out_head_worktree(
 }
 
 ///|
-fn pull_merge_status_exit_code(status : @bitlib.MergeStatus) -> Int {
+fn pull_merge_status_exit_code(status : @bitlib.MergeStatus) -> Int32 {
   match status {
     @bitlib.MergeStatus::Conflicted => 1
     _ => 0
@@ -1042,7 +1049,7 @@ fn pull_merge_status_exit_code(status : @bitlib.MergeStatus) -> Int {
 ///|
 fn pull_can_fast_forward_checked_out_head(
   status : @bitlib.Status,
-  target_modes : Map[String, Int],
+  target_modes : Map[String, Int32],
 ) -> Bool {
   status.staged_added.length() == 0 &&
   status.staged_modified.length() == 0 &&
@@ -1150,7 +1157,7 @@ fn pull_parse_explicit_refspec(spec : String?) -> PullExplicitRefspec {
 ///|
 fn pull_collect_initial_conflicting_paths(
   status : @bitlib.Status,
-  target_modes : Map[String, Int],
+  target_modes : Map[String, Int32],
 ) -> Array[String] {
   let conflicts : Map[String, Bool] = Map([])
   for path in status.untracked {
@@ -1191,7 +1198,7 @@ fn pull_collect_initial_conflicting_paths(
 ///|
 fn pull_collect_initial_preserved_index_entries(
   entries : Array[@bitlib.IndexEntry],
-  target_modes : Map[String, Int],
+  target_modes : Map[String, Int32],
 ) -> Array[@bitlib.IndexEntry] {
   let preserved : Array[@bitlib.IndexEntry] = []
   for entry in entries {
@@ -2238,7 +2245,7 @@ fn parse_push_refspecs_with_presence(
     }
     let has_explicit_destination = value.find(":") is Some(_)
     let (src, dst) = @bitlib.parse_refspec_pair(value)
-    out.push({ force, src, dst, has_explicit_destination })
+    out.push({ force, src, dst, has_explicit_destination, })
   }
   out
 }
@@ -2246,7 +2253,7 @@ fn parse_push_refspecs_with_presence(
 ///|
 fn ensure_matching_refspec_has_candidates(
   parsed_specs : Array[PushParsedRefspec],
-  plan_count : Int,
+  plan_count : Int32,
 ) -> Unit raise @bitcore.GitError {
   if plan_count > 0 {
     return ()
@@ -2554,7 +2561,7 @@ fn resolve_ref_canonical_name_inner(
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,
   refname : String,
-  depth : Int,
+  depth : Int32,
 ) -> String {
   if depth > 8 {
     return refname
@@ -2688,7 +2695,7 @@ async fn run_push_hook_with_stdin(
   git_dir : String,
   hook_name : String,
   lines : Array[String],
-) -> Int {
+) -> Int32 {
   let hook_git_dir = resolve_push_hook_git_dir(git_dir)
   let hook_path = hook_git_dir + "/hooks/" + hook_name
   if !fs.is_file(hook_path) {
@@ -2705,14 +2712,14 @@ async fn run_push_hook_with_stdin(
     _ => return 1
   }
   let code = @process.run(
-    hook_path,
-    [],
-    inherit_env=true,
-    stdin=FromFile(stdin_path),
-    cwd=hook_git_dir,
-  ).exit_code catch {
-    _ => 1
-  }
+      hook_path,
+      [],
+      inherit_env=true,
+      stdin=FromFile(stdin_path),
+      cwd=hook_git_dir,
+    ).exit_code catch {
+      _ => 1
+    }
   fs.remove_file(stdin_path) catch {
     _ => ()
   }
@@ -2725,7 +2732,7 @@ async fn run_push_hook_with_args(
   git_dir : String,
   hook_name : String,
   args : Array[String],
-) -> Int {
+) -> Int32 {
   let hook_git_dir = resolve_push_hook_git_dir(git_dir)
   run_hook(fs, hook_git_dir, hook_git_dir, hook_name, hook_git_dir, args~)
 }
@@ -2776,7 +2783,7 @@ async fn run_push_to_checkout_hook(
   git_dir : String,
   worktree_path : String,
   new_id : @bitcore.ObjectId,
-) -> Int {
+) -> Int32 {
   let hook_git_dir = resolve_push_hook_git_dir(git_dir)
   let hook_path = hook_git_dir + "/hooks/push-to-checkout"
   if !fs.is_file(hook_path) {
@@ -2793,14 +2800,14 @@ async fn run_push_to_checkout_hook(
   extra_env["GIT_WORK_TREE"] = worktree_path
   extra_env["GIT_COMMON_DIR"] = hook_git_dir
   let code = @process.run(
-    hook_path,
-    [new_id.to_hex()],
-    extra_env~,
-    inherit_env=true,
-    cwd=worktree_path,
-  ).exit_code catch {
-    _ => 1
-  }
+      hook_path,
+      [new_id.to_hex()],
+      extra_env~,
+      inherit_env=true,
+      cwd=worktree_path,
+    ).exit_code catch {
+      _ => 1
+    }
   code
 }
 

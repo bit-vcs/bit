@@ -3,7 +3,7 @@
 ///|
 priv struct MergeTreeEntry {
   id : @bitcore.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -91,7 +91,7 @@ async fn handle_merge_tree(args : Array[String]) -> Unit raise Error {
     if merge_tree_is_binary(ours_data) || merge_tree_is_binary(theirs_data) {
       conflicts.push(candidate.path)
       // For binary conflicts, keep ours side in result tree
-      merged[candidate.path] = { id: candidate.ours_id, mode: candidate.mode }
+      merged[candidate.path] = { id: candidate.ours_id, mode: candidate.mode, }
       continue
     }
     let result = @diff3.content_merge(
@@ -105,14 +105,14 @@ async fn handle_merge_tree(args : Array[String]) -> Unit raise Error {
       let content_bytes = @utf8.encode(result.content)
       let (blob_id, compressed) = @bitcore.create_blob(content_bytes)
       @bitlib.write_object_bytes(fs, git_dir, blob_id, compressed)
-      merged[candidate.path] = { id: blob_id, mode: candidate.mode }
+      merged[candidate.path] = { id: blob_id, mode: candidate.mode, }
       conflicts.push(candidate.path)
     } else {
       // Clean merge - create new blob
       let content_bytes = @utf8.encode(result.content)
       let (blob_id, compressed) = @bitcore.create_blob(content_bytes)
       @bitlib.write_object_bytes(fs, git_dir, blob_id, compressed)
-      merged[candidate.path] = { id: blob_id, mode: candidate.mode }
+      merged[candidate.path] = { id: blob_id, mode: candidate.mode, }
     }
   }
   // Build result tree from merged files
@@ -148,7 +148,7 @@ fn merge_tree_convert_files(
 ) -> Map[String, MergeTreeEntry] {
   let out : Map[String, MergeTreeEntry] = Map([])
   for path, entry in files {
-    out[path] = { id: entry.id, mode: entry.mode }
+    out[path] = { id: entry.id, mode: entry.mode, }
   }
   out
 }
@@ -245,7 +245,7 @@ priv struct MergeTreeContentCandidate {
   base_id : @bitcore.ObjectId?
   ours_id : @bitcore.ObjectId
   theirs_id : @bitcore.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -311,7 +311,7 @@ fn merge_tree_merge_files(
       }
     }
   }
-  { merged, conflicts, needs_content_merge }
+  { merged, conflicts, needs_content_merge, }
 }
 
 ///|
@@ -413,6 +413,6 @@ fn merge_tree_write_tree(
 }
 
 ///|
-fn merge_tree_mode_to_string(mode : Int) -> String {
+fn merge_tree_mode_to_string(mode : Int32) -> String {
   @string_utils.mode_to_string(mode)
 }

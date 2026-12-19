@@ -1,12 +1,13 @@
 ///| LFS Batch API client, object download, and cache management
 
 ///|
+#derive(Debug, Eq)
 pub struct LfsDownloadAction {
   oid : String
   size : Int64
   href : String
   headers : Map[String, String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LfsDownloadAction with Debug::{to_repr}
@@ -15,11 +16,12 @@ pub extend LfsDownloadAction with Debug::{to_repr}
 pub extend LfsDownloadAction with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct LfsDownloadError {
   oid : String
-  code : Int
+  code : Int32
   message : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LfsDownloadError with Debug::{to_repr}
@@ -28,12 +30,13 @@ pub extend LfsDownloadError with Debug::{to_repr}
 pub extend LfsDownloadError with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct LfsUploadAction {
   oid : String
   size : Int64
   href : String
   headers : Map[String, String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LfsUploadAction with Debug::{to_repr}
@@ -42,11 +45,12 @@ pub extend LfsUploadAction with Debug::{to_repr}
 pub extend LfsUploadAction with Eq::{not_equal, equal}
 
 ///|
+#derive(Debug, Eq)
 pub struct LfsUploadError {
   oid : String
-  code : Int
+  code : Int32
   message : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend LfsUploadError with Debug::{to_repr}
@@ -120,7 +124,7 @@ pub fn lfs_parse_batch_response(
           Some(Json::String(s)) => s
           _ => ""
         }
-        errors.push({ oid, code, message })
+        errors.push({ oid, code, message, })
         continue
       }
       _ => ()
@@ -143,7 +147,7 @@ pub fn lfs_parse_batch_response(
         }
       _ => ()
     }
-    actions.push({ oid, size, href, headers })
+    actions.push({ oid, size, href, headers, })
   }
   (actions, errors)
 }
@@ -179,7 +183,7 @@ pub fn lfs_parse_upload_batch_response(
           Some(Json::String(s)) => s
           _ => ""
         }
-        errors.push({ oid, code, message })
+        errors.push({ oid, code, message, })
         continue
       }
       _ => ()
@@ -201,7 +205,7 @@ pub fn lfs_parse_upload_batch_response(
         }
       _ => ()
     }
-    actions.push({ oid, size, href, headers })
+    actions.push({ oid, size, href, headers, })
   }
   (actions, errors)
 }
@@ -531,7 +535,7 @@ fn lfs_upload_url_for_remote(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   remote_url : String,
-  remote_name? : String = "",
+  remote_name~ : String = "",
 ) -> String {
   let config_path = git_dir + "/config"
   let lfs_url = match
@@ -562,7 +566,7 @@ pub async fn lfs_upload_pack_objects(
   git_dir : String,
   remote_url : String,
   objects : Array[@bit.PackObject],
-  remote_name? : String = "",
+  remote_name~ : String = "",
 ) -> Array[LfsUploadError] raise @bit.GitError {
   let pointers = lfs_collect_upload_pointers_from_pack_objects(objects)
   if pointers.length() == 0 {

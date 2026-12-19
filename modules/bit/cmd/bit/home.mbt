@@ -169,7 +169,7 @@ async fn load_home_manifest(
     err => {
       eprint_line("fatal: \{err.message()}")
       @sys.exit(128)
-      { repos: [] }
+      { repos: [], }
     }
   }
 }
@@ -177,7 +177,11 @@ async fn load_home_manifest(
 ///|
 fn home_repo_abs(root : String, repo : @home.HomeRepo) -> String {
   normalize_path(
-    @home.resolve_repo_path(repo.path, home=home_user_dir(), home_repo_root=root),
+    @home.resolve_repo_path(
+      repo.path,
+      home=home_user_dir(),
+      home_repo_root=root,
+    ),
   )
 }
 
@@ -193,7 +197,9 @@ async fn home_select_repos(
   }
   for name in names {
     if manifest.find(name) is None {
-      eprint_line("fatal: no repository named '\{name}' in \{@home.manifest_file_name}")
+      eprint_line(
+        "fatal: no repository named '\{name}' in \{@home.manifest_file_name}",
+      )
       @sys.exit(128)
     }
   }
@@ -207,7 +213,7 @@ async fn home_run_captured(
   args : Array[String],
   cwd : String,
   env : Map[String, String],
-) -> (Int, Bytes, Bytes) {
+) -> (Int32, Bytes, Bytes) {
   let result = @process.run(
     cmd,
     args[:],
@@ -224,7 +230,11 @@ async fn home_run_captured(
 
 ///|
 /// Run `task(0..n)` with at most `jobs` running at once.
-async fn home_parallel(jobs : Int, n : Int, task : async (Int) -> Unit) -> Unit {
+async fn home_parallel(
+  jobs : Int32,
+  n : Int32,
+  task : async (Int32) -> Unit,
+) -> Unit {
   let width = if jobs < 1 { 1 } else { jobs }
   let mut start = 0
   while start < n {
@@ -241,10 +251,10 @@ async fn home_parallel(jobs : Int, n : Int, task : async (Int) -> Unit) -> Unit 
 
 ///|
 /// Split `-j N` / `-jN` / `--jobs N` / `--jobs=N` out of `args`.
-async fn home_take_jobs(args : Array[String]) -> (Int, Array[String]) {
+async fn home_take_jobs(args : Array[String]) -> (Int32, Array[String]) {
   let rest : Array[String] = []
   let mut jobs = 1
-  let parse = async fn(v : String) -> Int {
+  let parse = async fn(v : String) -> Int32 {
     let n = @string.parse_int(v) catch { _ => 0 }
     if n < 1 {
       eprint_line("fatal: --jobs expects a positive number, got '\{v}'")
@@ -284,7 +294,9 @@ async fn home_write_bytes(out : Bytes, err : Bytes) -> Unit {
 /// Worktrees of a clone from `worktree list --porcelain`, the main one
 /// first: (absolute path, branch or None when detached).
 async fn home_worktrees(abs : String) -> Array[(String, String?)] {
-  let (code, out) = home_capture_bit(["-C", abs, "worktree", "list", "--porcelain"])
+  let (code, out) = home_capture_bit([
+    "-C", abs, "worktree", "list", "--porcelain",
+  ])
   let result : Array[(String, String?)] = []
   if code != 0 {
     return result
@@ -370,7 +382,13 @@ async fn handle_home_init(fs : OsFs, args : Array[String]) -> Unit raise Error {
   let manifest = load_home_manifest(fs, root)
   let had_agents = rfs.is_file(root + "/AGENTS.md")
   if home_render_agents(fs, root, manifest, write=true) {
-    print_line(if had_agents { "updated AGENTS.md" } else { "created AGENTS.md" })
+    print_line(
+      if had_agents {
+        "updated AGENTS.md"
+      } else {
+        "created AGENTS.md"
+      },
+    )
   }
   let claude_path = root + "/CLAUDE.md"
   if !rfs.is_file(claude_path) {
@@ -407,7 +425,12 @@ async fn handle_home_add(fs : OsFs, args : Array[String]) -> Unit raise Error {
       }
     }
     match arg {
-      "--path" | "--name" | "--description" | "--branch" | "--subdir" | "--notes" => {
+      "--path"
+      | "--name"
+      | "--description"
+      | "--branch"
+      | "--subdir"
+      | "--notes" => {
         guard value() is Some(v) else {
           eprint_line("fatal: \{arg} requires a value")
           @sys.exit(129)
@@ -513,7 +536,7 @@ async fn handle_home_rm(fs : OsFs, args : Array[String]) -> Unit raise Error {
       let prev = chunks[chunks.length() - 1]
       let moved : Array[String] = []
       while prev.length() > 0 &&
-        prev[prev.length() - 1].trim(chars=" \t").has_prefix("#") {
+            prev[prev.length() - 1].trim(chars=" \t").has_prefix("#") {
         moved.push(prev.unsafe_pop())
       }
       moved.rev_in_place()
@@ -526,11 +549,7 @@ async fn handle_home_rm(fs : OsFs, args : Array[String]) -> Unit raise Error {
   let kept : Array[String] = []
   for idx, chunk in chunks {
     let drop = idx > 0 &&
-      (
-        @home.parse_manifest(chunk.join("\n")) catch {
-          _ => { repos: [] }
-        }
-      ).repos
+      (@home.parse_manifest(chunk.join("\n")) catch { _ => { repos: [], } }).repos
       .iter()
       .any(r => removed.iter().any(x => x.name == r.name))
     if !drop {
@@ -546,7 +565,9 @@ async fn handle_home_rm(fs : OsFs, args : Array[String]) -> Unit raise Error {
     }
   }
   if next.repos.length() != manifest.repos.length() - removed.length() {
-    eprint_line("fatal: could not remove the entries cleanly; edit \{@home.manifest_file_name} by hand")
+    eprint_line(
+      "fatal: could not remove the entries cleanly; edit \{@home.manifest_file_name} by hand",
+    )
     @sys.exit(128)
   }
   fs.write_string(manifest_path, updated)
@@ -559,7 +580,10 @@ async fn handle_home_rm(fs : OsFs, args : Array[String]) -> Unit raise Error {
 }
 
 ///|
-async fn handle_home_render(fs : OsFs, args : Array[String]) -> Unit raise Error {
+async fn handle_home_render(
+  fs : OsFs,
+  args : Array[String],
+) -> Unit raise Error {
   let root = require_home_root(fs)
   let manifest = load_home_manifest(fs, root)
   let check = args.contains("--check")
@@ -582,7 +606,7 @@ async fn handle_home_render(fs : OsFs, args : Array[String]) -> Unit raise Error
 ///|
 /// Run this bit binary as a child process and capture stdout (status
 /// output cannot be captured from the in-process command runner).
-async fn home_capture_bit(args : Array[String]) -> (Int, String) {
+async fn home_capture_bit(args : Array[String]) -> (Int32, String) {
   let exe = @env.args()[0]
   let result = @process.run(
     exe,
@@ -600,7 +624,7 @@ async fn home_capture_bit(args : Array[String]) -> (Int, String) {
 /// Run this bit binary as a child process with the terminal's stdio.
 /// A child (rather than the in-process runner) supports every command and
 /// keeps each repository's environment separate.
-async fn home_run_bit(args : Array[String]) -> Int {
+async fn home_run_bit(args : Array[String]) -> Int32 {
   let exe = @env.args()[0]
   let result = @process.run(
     exe,
@@ -640,16 +664,22 @@ async fn home_repo_status(abs : String) -> @home.RepoStatus? {
   let status = @home.parse_porcelain_status(out)
   guard status.branch is Some(branch) else { return Some(status) }
   let remote = home_capture_trimmed([
-    "-C", abs, "config", "branch.\{branch}.remote",
+    "-C",
+    abs,
+    "config",
+    "branch.\{branch}.remote",
   ])
   let merge = home_capture_trimmed([
-    "-C", abs, "config", "branch.\{branch}.merge",
+    "-C",
+    abs,
+    "config",
+    "branch.\{branch}.merge",
   ])
   guard (remote, merge) is (Some(r), Some(m)) &&
     @home.upstream_from_config(r, m) is Some((name, upstream_ref)) else {
     return Some(status)
   }
-  let count = async fn(range : String) -> Int? {
+  let count = async fn(range : String) -> Int32? {
     match home_capture_trimmed(["-C", abs, "rev-list", "--count", range]) {
       Some(v) => Some(@string.parse_int(v) catch { _ => 0 })
       None => None
@@ -657,9 +687,9 @@ async fn home_repo_status(abs : String) -> @home.RepoStatus? {
   }
   match (count(upstream_ref + "..HEAD"), count("HEAD.." + upstream_ref)) {
     (Some(ahead), Some(behind)) =>
-      Some({ ..status, upstream: Some(name), ahead, behind })
+      Some({ ..status, upstream: Some(name), ahead, behind, })
     // The upstream ref does not exist (never fetched, or deleted).
-    _ => Some({ ..status, upstream: Some(name + " (gone)") })
+    _ => Some({ ..status, upstream: Some(name + " (gone)"), })
   }
 }
 
@@ -672,15 +702,14 @@ fn home_is_git_worktree(fs : OsFs, abs : String) -> Bool {
 ///|
 /// Apply (or re-apply) the cone-mode sparse checkout of `subdir`.
 async fn home_apply_sparse(abs : String, subdir : String) -> Bool {
-  home_run_bit(["-C", abs, "sparse-checkout", "init", "--cone"]) ==
-  0 &&
+  home_run_bit(["-C", abs, "sparse-checkout", "init", "--cone"]) == 0 &&
   // Cone mode takes directories, not patterns: git rejects "/dir/".
   home_run_bit(["-C", abs, "sparse-checkout", "set", "--", subdir]) == 0
 }
 
 ///|
 /// Number of tracked (staged or unstaged) changes, untracked files aside.
-async fn home_tracked_changes(abs : String) -> Int? {
+async fn home_tracked_changes(abs : String) -> Int32? {
   let (code, out) = home_capture_bit([
     "-C", abs, "status", "--porcelain", "--untracked-files=no",
   ])
@@ -717,7 +746,9 @@ async fn home_sync_one(
   let rfs : &@bitcore.RepoFileSystem = fs
   if !rfs.is_dir(abs) {
     guard url is Some(clone_url) else {
-      eprint_line("\{name}: missing at \{contract_path_hq(abs)} and no `url` to clone from")
+      eprint_line(
+        "\{name}: missing at \{contract_path_hq(abs)} and no `url` to clone from",
+      )
       return false
     }
     print_line("\{name}: cloning \{clone_url} -> \{contract_path_hq(abs)}")
@@ -746,7 +777,9 @@ async fn home_sync_one(
     return true
   }
   if !home_is_git_worktree(fs, abs) {
-    eprint_line("\{name}: \{contract_path_hq(abs)} exists but is not a git repository")
+    eprint_line(
+      "\{name}: \{contract_path_hq(abs)} exists but is not a git repository",
+    )
     return false
   }
   // Only tracked changes block a sync (untracked files are left alone and
@@ -798,8 +831,7 @@ async fn home_sync_one(
           print_line("\{name}: no upstream branch; fetching only")
           home_run_bit(["-C", abs, "fetch", "-q"]) == 0
         }
-      } else if home_run_bit(["-C", abs, "pull", "-q", "--ff-only"]) ==
-        0 {
+      } else if home_run_bit(["-C", abs, "pull", "-q", "--ff-only"]) == 0 {
         print_line("\{name}: up to date")
         true
       } else {
@@ -867,13 +899,18 @@ async fn handle_home_sync(fs : OsFs, args : Array[String]) -> Unit raise Error {
     @sys.exit(1)
   }
   if failed > 0 {
-    eprint_line("bit home sync: \{failed} repositor\{if failed == 1 { "y" } else { "ies" }} failed")
+    eprint_line(
+      "bit home sync: \{failed} repositor\{if failed == 1 { "y" } else { "ies" }} failed",
+    )
     @sys.exit(1)
   }
 }
 
 ///|
-async fn handle_home_status(fs : OsFs, args : Array[String]) -> Unit raise Error {
+async fn handle_home_status(
+  fs : OsFs,
+  args : Array[String],
+) -> Unit raise Error {
   let root = require_home_root(fs)
   let manifest = load_home_manifest(fs, root)
   let (jobs, args) = home_take_jobs(args)
@@ -965,7 +1002,10 @@ async fn home_status_entry(
 }
 
 ///|
-fn home_status_fields(record : Map[String, Json], st : @home.RepoStatus) -> Unit {
+fn home_status_fields(
+  record : Map[String, Json],
+  st : @home.RepoStatus,
+) -> Unit {
   record["branch"] = home_json_opt(st.branch)
   record["upstream"] = home_json_opt(st.upstream)
   record["ahead"] = Json::number(st.ahead.to_double())
@@ -1006,7 +1046,7 @@ async fn home_print_table(rows : Array[(String, String, String)]) -> Unit {
       path_w = row.1.length()
     }
   }
-  let pad = fn(s : String, w : Int) -> String {
+  let pad = fn(s : String, w : Int32) -> String {
     let sb = StringBuilder()
     sb.write_string(s)
     for _ in s.length()..<w {
@@ -1082,7 +1122,9 @@ async fn handle_home_wt(fs : OsFs, args : Array[String]) -> Unit raise Error {
         }
         i += 1
       }
-      let (names, feature) = home_wt_targets(positional, all, "add", "[--base <ref>]")
+      let (names, feature) = home_wt_targets(
+        positional, all, "add", "[--base <ref>]",
+      )
       let repos = home_select_repos(manifest, names)
       let mut failed = 0
       for repo in repos {
@@ -1092,7 +1134,9 @@ async fn handle_home_wt(fs : OsFs, args : Array[String]) -> Unit raise Error {
       }
       if failed > 0 {
         if repos.length() > 1 {
-          eprint_line("bit home wt add: \{failed} of \{repos.length()} repositories failed")
+          eprint_line(
+            "bit home wt add: \{failed} of \{repos.length()} repositories failed",
+          )
         }
         @sys.exit(128)
       }
@@ -1159,7 +1203,9 @@ async fn handle_home_wt(fs : OsFs, args : Array[String]) -> Unit raise Error {
         }
       }
       let positional = rest.filter(a => !a.has_prefix("-"))
-      let (names, feature) = home_wt_targets(positional, all, "remove", "[--force]")
+      let (names, feature) = home_wt_targets(
+        positional, all, "remove", "[--force]",
+      )
       let repos = home_select_repos(manifest, names)
       let mut failed = 0
       let mut removed = 0
@@ -1176,7 +1222,9 @@ async fn handle_home_wt(fs : OsFs, args : Array[String]) -> Unit raise Error {
         }
       }
       if all && removed == 0 && failed == 0 {
-        eprint_line("bit home wt remove: no repository has a worktree '\{feature}'")
+        eprint_line(
+          "bit home wt remove: no repository has a worktree '\{feature}'",
+        )
         @sys.exit(128)
       }
       if failed > 0 {
@@ -1243,7 +1291,9 @@ async fn home_wt_add_one(
   let rfs : &@bitcore.RepoFileSystem = fs
   let abs = home_repo_abs(root, repo)
   if !home_is_git_worktree(fs, abs) {
-    eprint_line("\{repo.name}: not cloned yet (run `bit home sync \{repo.name}`)")
+    eprint_line(
+      "\{repo.name}: not cloned yet (run `bit home sync \{repo.name}`)",
+    )
     return false
   }
   let wt = @home.worktree_path(abs, feature)
@@ -1279,12 +1329,16 @@ async fn home_wt_add_one(
   match repo.subdir {
     Some(dir) =>
       if !home_apply_sparse(wt, dir) {
-        eprint_line("\{repo.name}: sparse checkout of \{dir}/ in the worktree failed")
+        eprint_line(
+          "\{repo.name}: sparse checkout of \{dir}/ in the worktree failed",
+        )
         return false
       }
     None => ()
   }
-  print_line("\{repo.name}: worktree \{contract_path_hq(wt)} on branch \{feature}")
+  print_line(
+    "\{repo.name}: worktree \{contract_path_hq(wt)} on branch \{feature}",
+  )
   true
 }
 
@@ -1399,7 +1453,9 @@ async fn handle_home_exec(fs : OsFs, args : Array[String]) -> Unit raise Error {
         }
       }
       if targets.length() == 0 {
-        eprint_line("fatal: no repository has a worktree '\{f}' (see `bit home wt list`)")
+        eprint_line(
+          "fatal: no repository has a worktree '\{f}' (see `bit home wt list`)",
+        )
         @sys.exit(128)
       }
     }
@@ -1461,17 +1517,17 @@ async fn handle_home_exec(fs : OsFs, args : Array[String]) -> Unit raise Error {
         print_line("== \{name} (\{contract_path_hq(abs)})")
       }
       let code = @process.run(
-        "/bin/sh",
-        sh_args[:],
-        extra_env=env_for(name, abs),
-        inherit_env=true,
-        stdin=Stdin,
-        stdout=Stdout,
-        stderr=Stderr,
-        cwd=abs,
-      ).exit_code catch {
-        _ => 127
-      }
+          "/bin/sh",
+          sh_args[:],
+          extra_env=env_for(name, abs),
+          inherit_env=true,
+          stdin=Stdin,
+          stdout=Stdout,
+          stderr=Stderr,
+          cwd=abs,
+        ).exit_code catch {
+          _ => 127
+        }
       if code != 0 {
         eprint_line("== \{name}: exit \{code}")
         failed.push(name)

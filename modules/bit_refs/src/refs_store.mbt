@@ -180,11 +180,12 @@ pub fn list_refs_with_ids(
 
 ///|
 /// A single packed-refs entry with its optional peeled (`^<oid>`) line.
+#derive(Debug, Eq)
 pub(all) struct PackedRefEntry {
   refname : String
   oid : String
   peeled : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend PackedRefEntry with Debug::{to_repr}
@@ -280,7 +281,7 @@ pub fn rewrite_packed_refs(
   for e in entries {
     match transform(e.refname) {
       Some(new_ref) =>
-        kept.push({ refname: new_ref, oid: e.oid, peeled: e.peeled })
+        kept.push({ refname: new_ref, oid: e.oid, peeled: e.peeled, })
       None => ()
     }
   }

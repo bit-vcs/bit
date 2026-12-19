@@ -129,7 +129,7 @@ async fn handle_hub_work_item(args : Array[String]) -> Unit raise Error {
 struct HubWorkItemListOptions {
   state : @hub.WorkItemState?
   kind : @hub.WorkItemKind?
-  limit : Int?
+  limit : Int32?
 }
 
 ///|
@@ -162,7 +162,7 @@ fn parse_hub_list_options(
 ) -> HubWorkItemListOptions raise @bitcore.GitError {
   let mut state : @hub.WorkItemState? = None
   let mut kind : @hub.WorkItemKind? = None
-  let mut limit : Int? = None
+  let mut limit : Int32? = None
   let mut i = 0
   while i < args.length() {
     let arg = args[i]
@@ -264,7 +264,7 @@ fn parse_hub_list_options(
     }
     i += 1
   }
-  { state, kind, limit }
+  { state, kind, limit, }
 }
 
 ///|
@@ -282,8 +282,8 @@ fn parse_hub_work_item_list_options(
 }
 
 ///|
-fn build_issue_child_counts(issues : Array[@hub.Issue]) -> Map[String, Int] {
-  let counts : Map[String, Int] = Map([])
+fn build_issue_child_counts(issues : Array[@hub.Issue]) -> Map[String, Int32] {
+  let counts : Map[String, Int32] = Map([])
   for issue in issues {
     match issue.parent_id {
       Some(pid) => counts[pid] = counts.get(pid).unwrap_or(0) + 1
@@ -312,7 +312,7 @@ fn build_issue_children_map(
 }
 
 ///|
-fn issue_tree_indent(depth : Int) -> String {
+fn issue_tree_indent(depth : Int32) -> String {
   let sb = StringBuilder()
   let mut i = 0
   while i < depth {
@@ -326,9 +326,9 @@ fn issue_tree_indent(depth : Int) -> String {
 fn append_issue_tree_lines(
   lines : Array[String],
   issue : @hub.Issue,
-  child_counts : Map[String, Int],
+  child_counts : Map[String, Int32],
   children_map : Map[String, Array[@hub.Issue]],
-  depth : Int,
+  depth : Int32,
 ) -> Unit {
   let child_count = child_counts.get(issue.id()).unwrap_or(0)
   lines.push(
@@ -1532,7 +1532,7 @@ async fn handle_hub_issue_unclaim(args : Array[String]) -> Unit raise Error {
 async fn handle_hub_issue_claims(args : Array[String]) -> Unit raise Error {
   let mut remote_url : String? = None
   let mut auth_token : String? = None
-  let mut stale_hours : Int = 24
+  let mut stale_hours : Int32 = 24
   let mut i = 0
   while i < args.length() {
     let arg = args[i]
@@ -1623,7 +1623,7 @@ fn format_claim_timestamp(ts : Int64) -> String {
 async fn handle_hub_issue_watch(args : Array[String]) -> Unit raise Error {
   let mut remote_url : String? = None
   let mut auth_token : String? = None
-  let mut stale_hours : Int = 24
+  let mut stale_hours : Int32 = 24
   let mut i = 0
   while i < args.length() {
     let arg = args[i]

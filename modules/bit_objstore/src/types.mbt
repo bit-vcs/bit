@@ -12,6 +12,7 @@
 /// The backing store maps these onto its own primitive:
 /// S3 / R2 use `If-None-Match: *` and `If-Match: <etag>`; GCS uses
 /// `ifGenerationMatch=0` and `ifGenerationMatch=<generation>`.
+#derive(Eq, Debug)
 pub(all) enum PutCondition {
   /// Overwrite unconditionally. Only safe for content-addressed keys.
   Unconditional
@@ -19,7 +20,7 @@ pub(all) enum PutCondition {
   IfNotExists
   /// Compare-and-swap against a known version.
   IfMatch(String)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend PutCondition with Eq::{not_equal, equal}
@@ -33,6 +34,7 @@ pub extend PutCondition with Debug::{to_repr}
 /// `Unknown` is not an error and must not be retried blindly: the write may
 /// or may not have landed. The caller re-reads and reconciles. Collapsing it
 /// into failure is how a WAL corrupts itself.
+#derive(Eq, Debug)
 pub(all) enum PutOutcome {
   /// The write landed. Carries the new version tag.
   Applied(String)
@@ -40,7 +42,7 @@ pub(all) enum PutOutcome {
   NotApplied
   /// Indeterminate (timeout, 5xx). State must be reconciled by reading.
   Unknown
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend PutOutcome with Eq::{not_equal, equal}
@@ -50,6 +52,7 @@ pub extend PutOutcome with Debug::{to_repr}
 
 ///|
 /// Result of a read.
+#derive(Eq, Debug)
 pub(all) enum GetOutcome {
   /// Body plus the version tag it was read at.
   Found(Bytes, String)
@@ -57,7 +60,7 @@ pub(all) enum GetOutcome {
   NotModified
   /// No such key.
   Missing
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GetOutcome with Eq::{not_equal, equal}
@@ -67,11 +70,12 @@ pub extend GetOutcome with Debug::{to_repr}
 
 ///|
 /// One entry in a listing.
+#derive(Eq, Debug)
 pub(all) struct ObjEntry {
   key : String
   size : Int64
   etag : String
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ObjEntry with Eq::{not_equal, equal}
@@ -82,10 +86,11 @@ pub extend ObjEntry with Debug::{to_repr}
 ///|
 /// A page of a listing. `next` carries the continuation token when the store
 /// truncated the result.
+#derive(Eq, Debug)
 pub(all) struct ObjListing {
   entries : Array[ObjEntry]
   next : String?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ObjListing with Eq::{not_equal, equal}
@@ -95,10 +100,11 @@ pub extend ObjListing with Debug::{to_repr}
 
 ///|
 /// Inclusive byte range, matching HTTP `Range: bytes=<start>-<end>`.
+#derive(Eq, Debug)
 pub(all) struct ByteRange {
   start : Int64
   end : Int64
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend ByteRange with Eq::{not_equal, equal}

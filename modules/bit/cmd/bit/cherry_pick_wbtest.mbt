@@ -68,7 +68,7 @@ test "cherry-pick: 3way mode replays linear commits from merge-base" {
 fn cherry_pick_wbtest_commit_tree(
   fs : @bitcore.TestFs,
   commit_id : @bitcore.ObjectId,
-) -> (@bitcore.ObjectId, Int) raise Error {
+) -> (@bitcore.ObjectId, Int32) raise Error {
   let db = @bitlib.ObjectDb::load(fs, "/repo/.git")
   let obj = db.get(fs, commit_id).unwrap()
   let info = @bitcore.parse_commit(obj.data)

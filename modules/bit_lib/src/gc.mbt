@@ -3,8 +3,8 @@
 ///|
 pub struct RepackResult {
   pack_id : @bit.ObjectId
-  object_count : Int
-  pack_bytes : Int
+  object_count : Int32
+  pack_bytes : Int32
 }
 
 ///|
@@ -145,7 +145,7 @@ fn gc_git_dir(
       None => ()
     }
   }
-  { pack, dangling }
+  { pack, dangling, }
 }
 
 ///|
@@ -158,10 +158,15 @@ fn prune_git_dir(
   let db = ObjectDb::load(rfs, git_dir)
   let roots = resolve_commit_roots(db, rfs, ref_ids)
   if roots.length() == 0 {
-    return { pruned: [] }
+    return { pruned: [], }
   }
   let shallow = @repo.read_shallow_boundaries(rfs, git_dir)
-  let reachable = collect_reachable_objects_from_commits(db, rfs, roots, shallow~)
+  let reachable = collect_reachable_objects_from_commits(
+    db,
+    rfs,
+    roots,
+    shallow~,
+  )
   collect_reachable_tag_objects(db, rfs, ref_ids, reachable)
   // Match gc_git_dir: reflog-referenced objects are protected roots, so a bare
   // `bit gc --prune` must not delete reflog-only loose objects.
@@ -203,7 +208,7 @@ fn repack_from_objects(
   }
   @pack.write_packfile_with_index(fs, git_dir, pack, objects_for_index)
   let pack_id = pack_trailer_id(pack)
-  Some({ pack_id, object_count: objects.length(), pack_bytes: pack.length() })
+  Some({ pack_id, object_count: objects.length(), pack_bytes: pack.length(), })
 }
 
 ///|
@@ -401,7 +406,10 @@ fn collect_reflog_referenced_objects(
         // If it's a commit, also collect its tree and blobs
         if obj.obj_type == @bit.ObjectType::Commit {
           let sub = collect_reachable_objects_from_commits(
-            db, fs, [id], shallow~,
+            db,
+            fs,
+            [id],
+            shallow~,
           )
           for s in sub {
             let sh = @bit.hash_object_content(s.obj_type, s.data).to_hex()

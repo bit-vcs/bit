@@ -2,12 +2,12 @@
 
 ///|
 pub struct OsFs {
-  dummy : Int
+  dummy : Int32
 }
 
 ///|
 pub fn OsFs::new() -> OsFs {
-  { dummy: 0 }
+  { dummy: 0, }
 }
 
 ///|
@@ -79,12 +79,13 @@ pub impl @bitcore.RepoFileSystem for OsFs with fn mtime(self, path) {
   }
 }
 
-///| Promote the trait methods this package calls on a concrete `OsFs`.
+///|
+/// Promote the trait methods this package calls on a concrete `OsFs`.
 ///
 /// Reaching them through the `impl` alone is deprecated: the compiler asks
 /// for either a fully qualified `@bitcore.RepoFileSystem::read_file(fs, ..)`
 /// at every call site or one `extend` declaration here.
-extend OsFs with @bitcore.FileSystem::{ mkdir_p, write_file, write_string }
+extend OsFs with @bitcore.FileSystem::{mkdir_p, write_file, write_string}
 
 ///|
-extend OsFs with @bitcore.RepoFileSystem::{ is_file, read_file }
+extend OsFs with @bitcore.RepoFileSystem::{is_file, read_file}

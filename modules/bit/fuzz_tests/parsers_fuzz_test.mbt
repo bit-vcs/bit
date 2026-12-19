@@ -6,12 +6,12 @@
 /// never panics".
 
 ///|
-fn random_bytes(rng : Lcg, len : Int) -> Bytes {
+fn random_bytes(rng : Lcg, len : Int32) -> Bytes {
   Bytes::makei(len, fn(_i) { rng.next_byte() })
 }
 
 ///|
-fn random_ascii_string(rng : Lcg, len : Int) -> String {
+fn random_ascii_string(rng : Lcg, len : Int32) -> String {
   let sb = StringBuilder()
   for _ in 0..<len {
     let code = rng.next_int() % 95 + 32

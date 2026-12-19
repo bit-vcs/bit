@@ -339,7 +339,7 @@ fn find_merge_base(
     return None
   }
   // Collect ancestors of commit1
-  let ancestors1 : Map[String, Int] = Map([]) // hex -> depth
+  let ancestors1 : Map[String, Int32] = Map([]) // hex -> depth
   collect_ancestors(store, commit1, 0, ancestors1)
   // Find first common ancestor from commit2
   find_common_ancestor(store, commit2, 0, ancestors1)
@@ -349,8 +349,8 @@ fn find_merge_base(
 fn collect_ancestors(
   store : &@lib.ObjectStore,
   commit_id : @bit.ObjectId,
-  depth : Int,
-  result : Map[String, Int],
+  depth : Int32,
+  result : Map[String, Int32],
 ) -> Unit {
   if commit_id == @bit.ObjectId::zero() {
     return
@@ -372,8 +372,8 @@ fn collect_ancestors(
 fn find_common_ancestor(
   store : &@lib.ObjectStore,
   commit_id : @bit.ObjectId,
-  _depth : Int,
-  ancestors1 : Map[String, Int],
+  _depth : Int32,
+  ancestors1 : Map[String, Int32],
 ) -> @bit.ObjectId? {
   if commit_id == @bit.ObjectId::zero() {
     return None

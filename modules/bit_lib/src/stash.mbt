@@ -15,7 +15,7 @@ pub(all) struct StashPatchHunk {
 ///|
 priv struct StashPatchInternalHunk {
   prompt : StashPatchHunk
-  old_start : Int
+  old_start : Int32
   lines : Array[String]
 }
 
@@ -24,15 +24,15 @@ priv struct StashPatchFile {
   path : String
   old_content : Bytes?
   new_content : Bytes?
-  old_mode : Int?
-  new_mode : Int?
+  old_mode : Int32?
+  new_mode : Int32?
   hunks : Array[StashPatchInternalHunk]
 }
 
 ///|
 priv struct StashPatchContent {
   content : Bytes?
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -52,7 +52,7 @@ pub fn stash_list(
     let content = @utf8.decode_lossy(fs.read_file(stash_ref_path)[:])
     let hex = content.trim_end(chars="\n\r ").to_owned()
     let id = @bit.ObjectId::from_hex(hex)
-    return [{ id, message: "WIP on HEAD" }]
+    return [{ id, message: "WIP on HEAD", }]
   }
   let log_content = @utf8.decode_lossy(fs.read_file(reflog_path)[:])
   let entries : Array[StashEntry] = []
@@ -76,7 +76,7 @@ pub fn stash_list(
         if parts.length() >= 2 {
           let new_sha = parts[1]
           let id = @bit.ObjectId::from_hex(new_sha) catch { _ => continue }
-          entries.push({ id, message })
+          entries.push({ id, message, })
         }
       }
     }
@@ -99,7 +99,7 @@ pub async fn stash_push(
   message : String,
   author : String,
   timestamp : Int64,
-  include_untracked? : Bool = false,
+  include_untracked~ : Bool = false,
 ) -> @bit.ObjectId? raise @bit.GitError {
   let (git_dir, common_dir) = stash_git_dirs(rfs, root)
   let st = status(rfs, root)
@@ -202,7 +202,9 @@ pub async fn stash_push(
     for path in untracked {
       let abs = join_path(root, path)
       if @bitio.worktree_entry_meta_sync(rfs, abs) is Some(_) {
-        fs.remove_file(abs) catch { _ => () }
+        fs.remove_file(abs) catch {
+          _ => ()
+        }
         emptied.push(parent_dir(abs))
       }
     }
@@ -246,10 +248,14 @@ fn stash_clean_empty_dirs(
       let child_abs = join_path(root, child_rel)
       let is_link = @bitio.worktree_entry_meta_sync(rfs, child_abs) is Some(m) &&
         m.kind is @bitio.WorktreeKindMeta::Symlink
-      if !is_link && rfs.is_dir(child_abs) && !rfs.is_file(join_path(child_abs, ".git")) &&
+      if !is_link &&
+        rfs.is_dir(child_abs) &&
+        !rfs.is_file(join_path(child_abs, ".git")) &&
         !rfs.is_dir(join_path(child_abs, ".git")) {
         if walk(child_rel) && !tracked_dirs.contains(child_rel) {
-          fs.remove_dir(child_abs) catch { _ => empty = false }
+          fs.remove_dir(child_abs) catch {
+            _ => empty = false
+          }
         } else {
           empty = false
         }
@@ -319,7 +325,9 @@ fn stash_reset_hard(
         }
         skip[path] = true
         if present {
-          fs.remove_file(abs) catch { _ => () }
+          fs.remove_file(abs) catch {
+            _ => ()
+          }
           emptied.push(parent_dir(abs))
         }
       }
@@ -334,7 +342,9 @@ fn stash_reset_hard(
       continue
     }
     if @bitio.worktree_entry_meta_sync(rfs, abs) is Some(_) {
-      fs.remove_file(abs) catch { _ => () }
+      fs.remove_file(abs) catch {
+        _ => ()
+      }
     }
     // A file already gone still lets git prune its empty parents.
     emptied.push(parent_dir(abs))
@@ -396,7 +406,7 @@ pub async fn stash_push_patch(
   message : String,
   author : String,
   timestamp : Int64,
-  select_hunk : async (StashPatchHunk, Int, Int) -> Bool,
+  select_hunk : async (StashPatchHunk, Int32, Int32) -> Bool,
 ) -> @bit.ObjectId? raise @bit.GitError {
   let (git_dir, _) = stash_git_dirs(rfs, root)
   let head = resolve_head_commit(rfs, git_dir)
@@ -494,7 +504,7 @@ fn stash_store_entry(
   message : String,
   author : String,
   timestamp : Int64,
-  untracked_tree? : @bit.ObjectId? = None,
+  untracked_tree~ : @bit.ObjectId? = None,
 ) -> @bit.ObjectId raise @bit.GitError {
   let common_dir = resolve_common_git_dir(rfs, git_dir)
   let (branch, label) = stash_head_label(rfs, git_dir, common_dir, head_id)
@@ -516,14 +526,11 @@ fn stash_store_entry(
     write_object_bytes(fs, common_dir, id, data)
     id
   }
-  let index_commit_id = new_commit(
-    index_tree,
-    [head_id],
-    "index on \{label}\n",
-  )
+  let index_commit_id = new_commit(index_tree, [head_id], "index on \{label}\n")
   let parents = [head_id, index_commit_id]
   match untracked_tree {
-    Some(tree) => parents.push(new_commit(tree, [], "untracked files on \{label}\n"))
+    Some(tree) =>
+      parents.push(new_commit(tree, [], "untracked files on \{label}\n"))
     None => ()
   }
   let stash_msg = if message.length() > 0 {
@@ -610,13 +617,13 @@ fn stash_collect_patch_files(
     if hunks.length() == 0 {
       continue
     }
-    files.push({ path, old_content, new_content, old_mode, new_mode, hunks })
+    files.push({ path, old_content, new_content, old_mode, new_mode, hunks, })
   }
   files
 }
 
 ///|
-fn stash_index_mode(entries : Array[IndexEntry], path : String) -> Int? {
+fn stash_index_mode(entries : Array[IndexEntry], path : String) -> Int32? {
   for entry in entries {
     if entry.path == path {
       return Some(entry.mode)
@@ -626,7 +633,7 @@ fn stash_index_mode(entries : Array[IndexEntry], path : String) -> Int? {
 }
 
 ///|
-fn stash_is_gitlink_mode(mode : Int?) -> Bool {
+fn stash_is_gitlink_mode(mode : Int32?) -> Bool {
   match mode {
     Some(m) => is_gitlink_mode_int(m)
     None => false
@@ -650,7 +657,7 @@ fn stash_read_tree_blob(
 }
 
 ///|
-fn stash_same_mode(left : Int?, right : Int?) -> Bool {
+fn stash_same_mode(left : Int32?, right : Int32?) -> Bool {
   match (left, right) {
     (None, None) => true
     (Some(a), Some(b)) => a == b
@@ -744,7 +751,7 @@ fn stash_push_internal_hunk(
   path : String,
   display_header : Array[String],
   header : String,
-  old_start : Int,
+  old_start : Int32,
   lines : Array[String],
 ) -> Unit {
   let display_lines = display_header.copy()
@@ -752,11 +759,11 @@ fn stash_push_internal_hunk(
   for line in lines {
     display_lines.push(line)
   }
-  hunks.push({ prompt: { path, display_lines }, old_start, lines })
+  hunks.push({ prompt: { path, display_lines, }, old_start, lines, })
 }
 
 ///|
-fn stash_parse_hunk_header(line : String) -> (Int, Int, Int, Int)? {
+fn stash_parse_hunk_header(line : String) -> (Int32, Int32, Int32, Int32)? {
   if !line.has_prefix("@@ ") {
     return None
   }
@@ -789,7 +796,7 @@ fn stash_parse_hunk_header(line : String) -> (Int, Int, Int, Int)? {
 }
 
 ///|
-fn stash_parse_hunk_range(s : String) -> (Int, Int) {
+fn stash_parse_hunk_range(s : String) -> (Int32, Int32) {
   match s.find(",") {
     Some(idx) => {
       let start_str = String::unsafe_substring(s, start=0, end=idx)
@@ -899,10 +906,10 @@ fn stash_join_lines(lines : Array[String], trailing_newline : Bool) -> Bytes {
 
 ///|
 fn stash_patch_result_mode(
-  old_mode : Int?,
-  new_mode : Int?,
+  old_mode : Int32?,
+  new_mode : Int32?,
   selected : Array[Bool],
-) -> Int {
+) -> Int32 {
   let mut selected_count = 0
   for v in selected {
     if v {
@@ -1017,7 +1024,7 @@ pub fn stash_apply(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  index : Int,
+  index : Int32,
   drop : Bool,
 ) -> Unit raise @bit.GitError {
   let (git_dir, common_dir) = stash_git_dirs(rfs, root)
@@ -1034,14 +1041,16 @@ pub fn stash_apply(
     )
   }
   if read_unmerged_paths(rfs, git_dir).length() > 0 {
-    raise @bit.GitError::InvalidObject("Cannot apply a stash in the middle of a merge")
+    raise @bit.GitError::InvalidObject(
+      "Cannot apply a stash in the middle of a merge",
+    )
   }
   let index_entries = read_index_entries(rfs, git_dir)
   let skip = effective_skip_worktree_paths(rfs, root, git_dir)
   let ours : Map[String, TreeFileEntry] = Map([])
   let ours_entries : Map[String, IndexEntry] = Map([])
   for e in index_entries {
-    ours[e.path] = { id: e.id, mode: e.mode }
+    ours[e.path] = { id: e.id, mode: e.mode, }
     ours_entries[e.path] = e
   }
   let base_files = collect_tree_files_from_commit(db, rfs, stash.parents[0])
@@ -1140,9 +1149,9 @@ pub fn stash_apply(
       None => ""
     }
     raise @bit.GitError::InvalidObject(
-      conflicts.map(p => "CONFLICT (content): Merge conflict in \{p}").join(
-        "\n",
-      ) +
+      conflicts
+      .map(p => "CONFLICT (content): Merge conflict in \{p}")
+      .join("\n") +
       u_note +
       "\nThe stash entry is kept in case you need it again.",
     )
@@ -1153,7 +1162,9 @@ pub fn stash_apply(
     if !tw.merged.contains(path) && !skip.contains(path) {
       let abs = join_path(root, path)
       if @bitio.worktree_entry_meta_sync(rfs, abs) is Some(_) {
-        fs.remove_file(abs) catch { _ => () }
+        fs.remove_file(abs) catch {
+          _ => ()
+        }
       }
       // A file already gone still lets git prune its empty parents.
       emptied.push(parent_dir(abs))
@@ -1261,9 +1272,9 @@ fn stash_check_local_changes(
   base_files : Map[String, TreeFileEntry],
   theirs : Map[String, TreeFileEntry],
   skip : Map[String, Bool],
-  stash_note? : Bool = true,
-  sparse? : Bool = false,
-  touched? : Map[String, Bool]? = None,
+  stash_note~ : Bool = true,
+  sparse~ : Bool = false,
+  touched~ : Map[String, Bool]? = None,
 ) -> Map[String, Bool] raise @bit.GitError {
   let note = if stash_note {
     "\nThe stash entry is kept in case you need it again."
@@ -1309,8 +1320,10 @@ fn stash_check_local_changes(
       continue
     }
     if !renamed_dest.contains(path) &&
-      (same(base_files.get(path), theirs.get(path)) ||
-      same(ours.get(path), theirs.get(path))) {
+      (
+        same(base_files.get(path), theirs.get(path)) ||
+        same(ours.get(path), theirs.get(path))
+      ) {
       continue
     }
     // Deleted by the stash but changed here: a modify/delete conflict that
@@ -1331,7 +1344,9 @@ fn stash_check_local_changes(
               @bit.hash_blob(@utf8.encode(t))
             })
           @bitio.WorktreeKindMeta::Regular =>
-            Some(@bit.hash_blob(rfs.read_file(abs) catch { _ => Bytes::new(0) }))
+            Some(
+              @bit.hash_blob(rfs.read_file(abs) catch { _ => Bytes::new(0) }),
+            )
         }
       None => None
     }
@@ -1347,8 +1362,14 @@ fn stash_check_local_changes(
     match (ours.get(path), on_disk) {
       (Some(o), Some(id)) =>
         if o.id != id ||
-          (o.mode != disk_mode &&
-          (disk_mode == 0o100644 || disk_mode == 0o100755 || disk_mode == 0o120000)) {
+          (
+            o.mode != disk_mode &&
+            (
+              disk_mode == 0o100644 ||
+              disk_mode == 0o100755 ||
+              disk_mode == 0o120000
+            )
+          ) {
           dirty.push(path)
         }
       // A missing file loses nothing when rewritten or deleted (git).
@@ -1392,7 +1413,7 @@ pub fn stash_drop(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  index : Int,
+  index : Int32,
 ) -> Unit raise @bit.GitError {
   let (_, common_dir) = stash_git_dirs(rfs, root)
   stash_drop_at(fs, rfs, common_dir, index)
@@ -1403,7 +1424,7 @@ fn stash_drop_at(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
-  index : Int,
+  index : Int32,
 ) -> Unit raise @bit.GitError {
   let entries = stash_list(rfs, git_dir)
   if index >= entries.length() {
@@ -1474,7 +1495,7 @@ pub fn stash_collect_paths(
 
 ///|
 /// Convert Int mode to String representation.
-pub fn stash_mode_str(mode : Int) -> String {
+pub fn stash_mode_str(mode : Int32) -> String {
   @string_utils.mode_to_string(mode)
 }
 
@@ -1532,13 +1553,17 @@ fn merge_touched_paths(
     // our blob there), so only a mode change rewrites the file.
     let ours_kept = c.ours_id == c.theirs_id ||
       c.base_id == Some(c.theirs_id) ||
-      (c.base_id != Some(c.ours_id) &&
       (
-        (c.base_id is Some(b) &&
-        @diff3.is_binary_content(merge_get_blob_data(db, rfs, b))) ||
-        @diff3.is_binary_content(merge_get_blob_data(db, rfs, c.ours_id)) ||
-        @diff3.is_binary_content(merge_get_blob_data(db, rfs, c.theirs_id))
-      ))
+        c.base_id != Some(c.ours_id) &&
+        (
+          (
+            c.base_id is Some(b) &&
+            @diff3.is_binary_content(merge_get_blob_data(db, rfs, b))
+          ) ||
+          @diff3.is_binary_content(merge_get_blob_data(db, rfs, c.ours_id)) ||
+          @diff3.is_binary_content(merge_get_blob_data(db, rfs, c.theirs_id))
+        )
+      )
     // A regular file on one side and a symlink on the other ("distinct
     // types") is always rewritten: ours moves to <path>~<label>.
     let distinct = match (ours.get(c.path), theirs.get(c.path)) {
@@ -1574,7 +1599,9 @@ fn merge_touched_paths(
     pending[c.path] = true
   }
   for p, _ in ours {
-    if !fr.merged.contains(p) && !fr.conflicts.contains(p) && !pending.contains(p) {
+    if !fr.merged.contains(p) &&
+      !fr.conflicts.contains(p) &&
+      !pending.contains(p) {
       out[p] = true
     }
   }

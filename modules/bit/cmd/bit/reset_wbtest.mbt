@@ -9,7 +9,7 @@ test "reset normalize path strips leading and trailing separators" {
 async fn reset_wbtest_git_exit_code(
   cwd : String,
   args : Array[String],
-) -> Int raise Error {
+) -> Int32 raise Error {
   let proc_result = @process.run(
     "git",
     args[:],
@@ -18,7 +18,11 @@ async fn reset_wbtest_git_exit_code(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   code
 }
 

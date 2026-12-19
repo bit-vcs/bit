@@ -114,9 +114,7 @@ async fn handle_status(args : Array[String]) -> Unit raise Error {
   }
   if porcelain || short {
     if show_branch {
-      let head = @bitlib.read_head_ref(fs, git_dir) catch {
-        _ => return ()
-      }
+      let head = @bitlib.read_head_ref(fs, git_dir) catch { _ => return () }
       match head {
         @bitlib.HeadRef::Branch(name) => print_line("## \{name}")
         @bitlib.HeadRef::Detached(id) =>

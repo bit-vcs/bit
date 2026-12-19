@@ -15,12 +15,13 @@ fn fs_error_message(err : @fs.IOError) -> String {
 }
 
 ///|
+#derive(Eq)
 priv enum SshVariant {
   Ssh
   Plink
   TortoisePlink
   Simple
-} derive(Eq)
+}
 
 ///|
 priv struct SshCommandSpec {
@@ -176,7 +177,7 @@ fn parse_scp_endpoint(raw : String) -> SshEndpoint? {
           None
         } else {
           let (host, port) = split_bracket_host_port(inside)
-          Some({ host, path: normalize_ssh_path(path), port })
+          Some({ host, path: normalize_ssh_path(path), port, })
         }
       }
       None => None
@@ -193,7 +194,7 @@ fn parse_scp_endpoint(raw : String) -> SshEndpoint? {
         if host.length() == 0 || path.length() == 0 || host.contains("/") {
           None
         } else {
-          Some({ host, path: normalize_ssh_path(path), port: None })
+          Some({ host, path: normalize_ssh_path(path), port: None, })
         }
       }
       None => None
@@ -310,7 +311,7 @@ fn parse_ssh_url_endpoint(raw : String) -> SshEndpoint? {
   if host.length() == 0 || path.length() == 0 {
     return None
   }
-  Some({ host, path: normalize_ssh_path(path), port })
+  Some({ host, path: normalize_ssh_path(path), port, })
 }
 
 ///|
@@ -324,7 +325,7 @@ fn resolve_ssh_endpoint(spec : @protocol.RemoteSpec) -> SshEndpoint? {
       match spec.host {
         Some(host) =>
           if spec.path.length() > 0 {
-            Some({ host, path: normalize_ssh_path(spec.path), port: None })
+            Some({ host, path: normalize_ssh_path(spec.path), port: None, })
           } else {
             None
           }
@@ -432,12 +433,12 @@ fn resolve_ssh_command_spec() -> SshCommandSpec raise @bit.GitError {
       for i in 1..<words.length() {
         args.push(words[i])
       }
-      { cmd, args }
+      { cmd, args, }
     }
     None =>
       match @env.get_env_var("GIT_SSH") {
-        Some(cmd) => { cmd, args: [] }
-        None => { cmd: "ssh", args: [] }
+        Some(cmd) => { cmd, args: [], }
+        None => { cmd: "ssh", args: [], }
       }
   }
 }
@@ -514,7 +515,7 @@ fn build_upload_pack_file_spec(
   } else {
     None
   }
-  { cmd: resolve_upload_pack_local_command(), args, extra_env }
+  { cmd: resolve_upload_pack_local_command(), args, extra_env, }
 }
 
 ///|
@@ -583,7 +584,7 @@ fn build_upload_pack_process_spec(
       } else {
         None
       }
-      { cmd: ssh.cmd, args, extra_env }
+      { cmd: ssh.cmd, args, extra_env, }
     }
   }
 }
@@ -622,7 +623,7 @@ fn maybe_trace_packfile(pack : Bytes) -> Unit {
 async fn run_process_with_files(
   spec : ProcessSpec,
   stdin_data : Bytes?,
-) -> (Int, Bytes, Bytes) raise @bit.GitError {
+) -> (Int32, Bytes, Bytes) raise @bit.GitError {
   let nonce = @async.now()
   let base = ".moonbit-git-upload-pack-\{nonce}"
   let stdout_path = "\{base}.out"
@@ -847,7 +848,7 @@ async fn run_ssh_upload_pack_info_refs(
     }
   }
   child.stdout.close()
-  let _code : Int = child.wait() catch { _ => -1 }
+  let _code : Int32 = child.wait() catch { _ => -1 }
   cleanup_temp_files([stderr_path])
   if response.length() == 0 {
     raise @bit.GitError::ProtocolError("SSH ref advertisement was empty")
@@ -894,7 +895,7 @@ pub async fn upload_pack_request_process(
 
 ///|
 /// Parse 4-byte hex pkt-line length from raw bytes.
-fn parse_pkt_hex_bytes(header : Bytes) -> Int {
+fn parse_pkt_hex_bytes(header : Bytes) -> Int32 {
   let mut result = 0
   for i in 0..<4 {
     let b = header[i].to_int()
@@ -929,7 +930,9 @@ async fn skip_ssh_ref_advertisement(
     }
     let _discard = reader.read_exactly(len - 4) catch {
       err =>
-        raise @bit.GitError::ProtocolError("SSH pkt-line read failed: \{(err : Error)}")
+        raise @bit.GitError::ProtocolError(
+          "SSH pkt-line read failed: \{(err : Error)}",
+        )
     }
   }
 }
@@ -1089,10 +1092,10 @@ pub async fn fetch_pack_process_result(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> @protocol.FetchPackResult raise @bit.GitError {
   let (refs, caps, version, _symrefs) = discover_upload_refs_process(
     remote, prefer_v2,
@@ -1145,10 +1148,10 @@ pub async fn fetch_pack_process(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes raise @bit.GitError {
   fetch_pack_process_result(
     remote,
@@ -1166,10 +1169,10 @@ pub async fn fetch_objects_process(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   let pack = fetch_pack_process(
     remote,
@@ -1187,8 +1190,8 @@ pub async fn fetch_objects_process(
 pub async fn clone_process(
   remote : String,
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
 ) -> (Array[(@bit.ObjectId, String)], Array[@bit.PackObject]) raise @bit.GitError {
   let (refs, _caps, _version, symrefs) = discover_upload_refs_process(
     remote, prefer_v2,
@@ -1207,9 +1210,9 @@ pub async fn clone_process_to_fs(
   fs : &@bit.FileSystem,
   root : String,
   rfs : &@bit.RepoFileSystem,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  no_checkout? : Bool = false,
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  no_checkout~ : Bool = false,
 ) -> Array[(@bit.ObjectId, String)] raise @bit.GitError {
   let (refs, _caps, _version, symrefs) = discover_upload_refs_process(
     remote, prefer_v2,
@@ -1224,7 +1227,11 @@ pub async fn clone_process_to_fs(
     return refs
   }
   let fetched = fetch_pack_process_result(
-    remote, wants, prefer_v2, depth~, filter~,
+    remote,
+    wants,
+    prefer_v2,
+    depth~,
+    filter~,
   )
   let pack = fetched.pack
   let objects = @pack.parse_packfile(pack)
@@ -1260,7 +1267,11 @@ pub async fn clone_process_to_fs(
   // every deeper clone look parentless at its tip, which then truncates the
   // history a repack keeps.
   @repo.apply_shallow_updates(
-    fs, rfs, git_dir, fetched.shallow, fetched.unshallow,
+    fs,
+    rfs,
+    git_dir,
+    fetched.shallow,
+    fetched.unshallow,
   )
   refs
 }

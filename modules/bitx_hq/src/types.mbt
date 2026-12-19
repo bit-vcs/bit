@@ -1,5 +1,6 @@
 ///|
 /// Repository path parsed from URL or shorthand
+#derive(Debug, Eq)
 pub struct RepoPath {
   /// Host (None = github.com implicit, Some("github.com") = explicit but normalized)
   host : String?
@@ -9,7 +10,7 @@ pub struct RepoPath {
   repo : String
   /// Subdirectory for sparse checkout (optional)
   subdir : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend RepoPath with Debug::{to_repr}
@@ -70,10 +71,10 @@ pub extend RepoPath with Show::{to_string, output}
 pub fn RepoPath::new(
   user : String,
   repo : String,
-  host? : String? = None,
-  subdir? : String? = None,
+  host~ : String? = None,
+  subdir~ : String? = None,
 ) -> RepoPath {
-  { host, user, repo, subdir }
+  { host, user, repo, subdir, }
 }
 
 ///|
@@ -88,7 +89,7 @@ pub fn RepoPath::host_name(self : RepoPath) -> String {
 
 ///|
 /// Get the clone URL (always includes host)
-pub fn RepoPath::clone_url(self : RepoPath, ssh? : Bool = false) -> String {
+pub fn RepoPath::clone_url(self : RepoPath, ssh~ : Bool = false) -> String {
   let host = self.host.unwrap_or("github.com")
   if ssh {
     "git@\{host}:\{self.user}/\{self.repo}.git"
@@ -123,8 +124,8 @@ pub struct HqConfig {
 }
 
 ///|
-pub fn HqConfig::new(root : String, ghq_compat? : Bool = false) -> HqConfig {
-  { root, ghq_compat }
+pub fn HqConfig::new(root : String, ghq_compat~ : Bool = false) -> HqConfig {
+  { root, ghq_compat, }
 }
 
 ///|
@@ -135,7 +136,7 @@ pub struct HqGetOptions {
   /// Use shallow clone (--depth=1)
   shallow : Bool
   /// Explicit clone depth. 0 means use default behavior.
-  depth : Int
+  depth : Int32
   /// Use SSH protocol
   ssh : Bool
   /// Specific branch to clone
@@ -158,24 +159,25 @@ pub fn HqGetOptions::default() -> HqGetOptions {
 
 ///|
 pub fn HqGetOptions::new(
-  update? : Bool = false,
-  shallow? : Bool = false,
-  depth? : Int = 0,
-  ssh? : Bool = false,
-  branch? : String? = None,
-  unshallow? : Bool = false,
+  update~ : Bool = false,
+  shallow~ : Bool = false,
+  depth~ : Int32 = 0,
+  ssh~ : Bool = false,
+  branch~ : String? = None,
+  unshallow~ : Bool = false,
 ) -> HqGetOptions {
-  { update, shallow, depth, ssh, branch, unshallow }
+  { update, shallow, depth, ssh, branch, unshallow, }
 }
 
 ///|
 /// Result of hq get operation
+#derive(Debug, Eq)
 pub(all) enum HqGetResult {
   Cloned(String) // Successfully cloned to path
   Updated(String) // Successfully updated existing repo
   Skipped(String) // Already exists, no update requested
   Error(String) // Error message
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend HqGetResult with Debug::{to_repr}

@@ -7,7 +7,7 @@
 ///   commit 2: a/file
 ///   commit 3: a/b/file
 /// Returns (host_id, [c1, c2, c3]) as commit hexes.
-fn lm_setup_basic() -> (Int, Array[String]) {
+fn lm_setup_basic() -> (Int32, Array[String]) {
   let host = js_create_memory_host()
   guard js_git_init(host, "/repo", "main") is Ok(_) else {
     abort("init failed")
@@ -19,10 +19,12 @@ fn lm_setup_basic() -> (Int, Array[String]) {
   }
 
   fn add(paths : Array[String]) -> Unit {
-    guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else { abort("add") }
+    guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else {
+      abort("add")
+    }
   }
 
-  fn commit(msg : String, ts : Int) -> String {
+  fn commit(msg : String, ts : Int32) -> String {
     match js_commit(host, "/repo", msg, "T <t@e.com>", ts) {
       Ok(id) => id
       Err(e) => abort("commit: \{e}")
@@ -46,12 +48,12 @@ fn lm_setup_basic() -> (Int, Array[String]) {
 /// label maps the resolved commit oid back through `labels` (commit hex ->
 /// label). Unknown oids appear as their short hex.
 fn lm_query(
-  host : Int,
+  host : Int32,
   spec : String,
   labels : Map[String, String],
-  max_depth : Int,
+  max_depth : Int32,
   show_trees : Bool,
-  max_count : Int,
+  max_count : Int32,
   pathspecs : Array[String],
 ) -> Array[(String, String)] raise Error {
   let fs = js_make_host_fs(host)
@@ -284,10 +286,12 @@ test "last-modified: subdirectory modified via merge" {
   }
 
   fn add(paths : Array[String]) -> Unit {
-    guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else { abort("add") }
+    guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else {
+      abort("add")
+    }
   }
 
-  fn commit(msg : String, ts : Int) -> String {
+  fn commit(msg : String, ts : Int32) -> String {
     match js_commit(host, "/repo", msg, "T <t@e.com>", ts) {
       Ok(id) => id
       Err(e) => abort("commit \{msg}: \{e}")
@@ -341,10 +345,12 @@ test "last-modified: merge attributes each path to its own branch" {
   }
 
   fn add(paths : Array[String]) -> Unit {
-    guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else { abort("add") }
+    guard js_add_paths(host, "/repo", FixedArray::from_array(paths)) is Ok(_) else {
+      abort("add")
+    }
   }
 
-  fn commit(msg : String, ts : Int) -> String {
+  fn commit(msg : String, ts : Int32) -> String {
     match js_commit(host, "/repo", msg, "T <t@e.com>", ts) {
       Ok(id) => id
       Err(e) => abort("commit \{msg}: \{e}")

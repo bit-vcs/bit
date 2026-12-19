@@ -119,8 +119,8 @@ fn collect_object_ids(objects : Array[@bit.PackObject]) -> Map[String, Bool] {
 }
 
 ///|
-fn collect_blob_sizes(objects : Array[@bit.PackObject]) -> Map[Int, Bool] {
-  let sizes : Map[Int, Bool] = Map([])
+fn collect_blob_sizes(objects : Array[@bit.PackObject]) -> Map[Int32, Bool] {
+  let sizes : Map[Int32, Bool] = Map([])
   for obj in objects {
     if obj.obj_type == @bit.ObjectType::Blob {
       sizes[obj.data.length()] = true
@@ -130,7 +130,7 @@ fn collect_blob_sizes(objects : Array[@bit.PackObject]) -> Map[Int, Bool] {
 }
 
 ///|
-fn count_type(objects : Array[@bit.PackObject], t : @bit.ObjectType) -> Int {
+fn count_type(objects : Array[@bit.PackObject], t : @bit.ObjectType) -> Int32 {
   let mut count = 0
   for obj in objects {
     if obj.obj_type == t {
@@ -162,7 +162,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 }
 
 ///|
-fn hex_char_to_int(c : Char) -> Int {
+fn hex_char_to_int(c : Char) -> Int32 {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {

@@ -8,9 +8,9 @@
 #borrow(prefix, data, out)
 extern "C" fn sha1_compute_prefixed_ffi(
   prefix : Bytes,
-  prefix_len : Int,
+  prefix_len : Int32,
   data : Bytes,
-  data_len : Int,
+  data_len : Int32,
   out : FixedArray[Byte],
 ) -> Unit = "sha1_compute_prefixed"
 

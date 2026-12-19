@@ -6,7 +6,7 @@
 /// Hot in every `diff`, `log -p`, `apply`, and merge.
 
 ///|
-fn bench_make_lines(count : Int) -> Array[String] {
+fn bench_make_lines(count : Int32) -> Array[String] {
   let lines : Array[String] = []
   for i in 0..<count {
     lines.push("line \{i}: lorem ipsum dolor sit amet, consectetur adipiscing")
@@ -15,7 +15,10 @@ fn bench_make_lines(count : Int) -> Array[String] {
 }
 
 ///|
-fn bench_mutate_lines(base : Array[String], change_pct : Int) -> Array[String] {
+fn bench_mutate_lines(
+  base : Array[String],
+  change_pct : Int32,
+) -> Array[String] {
   let out : Array[String] = []
   for i, line in base {
     if i % 100 < change_pct {
@@ -81,7 +84,9 @@ test "bench myers_diff identical 100 lines" (b : @bench.T) {
 ///|
 test "bench myers_diff 10pct changed 100 lines" (b : @bench.T) {
   b.bench(fn() {
-    let ops = @bit_diff_core.myers_diff(bench_lines_a_100, bench_lines_b_100_10pct)
+    let ops = @bit_diff_core.myers_diff(
+      bench_lines_a_100, bench_lines_b_100_10pct,
+    )
     b.keep(ops.length())
   })
 }
@@ -97,7 +102,9 @@ test "bench myers_diff identical 1000 lines" (b : @bench.T) {
 ///|
 test "bench myers_diff 10pct changed 1000 lines" (b : @bench.T) {
   b.bench(fn() {
-    let ops = @bit_diff_core.myers_diff(bench_lines_a_1000, bench_lines_b_1000_10pct)
+    let ops = @bit_diff_core.myers_diff(
+      bench_lines_a_1000, bench_lines_b_1000_10pct,
+    )
     b.keep(ops.length())
   })
 }

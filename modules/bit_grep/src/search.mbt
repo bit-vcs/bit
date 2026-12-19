@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct GrepLineMatch {
-  line_number : Int
-  column : Int
+  line_number : Int32
+  column : Int32
   line : String
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GrepLineMatch with Eq::{not_equal, equal}
@@ -12,10 +13,11 @@ pub extend GrepLineMatch with Eq::{not_equal, equal}
 pub extend GrepLineMatch with Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct GrepFileMatch {
   path : String
   matches : Array[GrepLineMatch]
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GrepFileMatch with Eq::{not_equal, equal}
@@ -89,11 +91,11 @@ pub fn search_tracked_worktree(
   root : String,
   patterns : Array[String],
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let expr = match grep_or_expr_from_patterns(patterns) {
     Some(value) => value
@@ -120,11 +122,11 @@ pub fn search_tracked_worktree_expr(
   root : String,
   expr : GrepExpr,
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let index_entries = @bitlib.read_index_entries(fs, git_dir)
   let assume_unchanged_paths = @bitlib.read_assume_unchanged_paths(fs, git_dir)
@@ -169,7 +171,7 @@ pub fn search_tracked_worktree_expr(
       content, expr, pattern_type, ignore_case, invert_match, word_regexp,
     )
     if file_matches.length() > 0 {
-      matches.push({ path: entry.path, matches: file_matches })
+      matches.push({ path: entry.path, matches: file_matches, })
     }
   }
   matches
@@ -180,7 +182,7 @@ pub fn list_tracked_worktree_candidate_paths(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
   paths : Array[String],
-  max_depth? : Int = -1,
+  max_depth~ : Int32 = -1,
 ) -> Array[String] raise @bit.GitError {
   let index_entries = @bitlib.read_index_entries(fs, git_dir)
   let assume_unchanged_paths = @bitlib.read_assume_unchanged_paths(fs, git_dir)
@@ -203,11 +205,11 @@ pub fn search_index(
   git_dir : String,
   patterns : Array[String],
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let expr = match grep_or_expr_from_patterns(patterns) {
     Some(value) => value
@@ -232,11 +234,11 @@ pub fn search_index_expr(
   git_dir : String,
   expr : GrepExpr,
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let index_entries = @bitlib.read_index_entries(fs, git_dir)
   let sources = collect_index_blob_sources(index_entries, paths, max_depth)
@@ -251,7 +253,7 @@ pub fn list_index_candidate_paths(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
   paths : Array[String],
-  max_depth? : Int = -1,
+  max_depth~ : Int32 = -1,
 ) -> Array[String] raise @bit.GitError {
   let index_entries = @bitlib.read_index_entries(fs, git_dir)
   grep_collect_candidate_paths(index_entries, paths, max_depth)
@@ -264,11 +266,11 @@ pub fn search_treeish(
   spec : String,
   patterns : Array[String],
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let expr = match grep_or_expr_from_patterns(patterns) {
     Some(value) => value
@@ -295,11 +297,11 @@ pub fn search_treeish_expr(
   spec : String,
   expr : GrepExpr,
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let db = @bitlib.ObjectDb::load(fs, git_dir)
   let tree_id = match @bitrepo.rev_parse(fs, git_dir, spec + "^{tree}") {
@@ -324,7 +326,7 @@ pub fn list_treeish_candidate_paths(
   git_dir : String,
   spec : String,
   paths : Array[String],
-  max_depth? : Int = -1,
+  max_depth~ : Int32 = -1,
 ) -> Array[String] raise @bit.GitError {
   let db = @bitlib.ObjectDb::load(fs, git_dir)
   let tree_id = match @bitrepo.rev_parse(fs, git_dir, spec + "^{tree}") {
@@ -352,12 +354,12 @@ pub fn search_plain_worktree_expr(
   root : String,
   expr : GrepExpr,
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
-  exclude_standard? : Bool = false,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
+  exclude_standard~ : Bool = false,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let candidate_paths = list_plain_worktree_candidate_paths(
     fs,
@@ -376,8 +378,8 @@ pub fn list_plain_worktree_candidate_paths(
   fs : &@bit.RepoFileSystem,
   root : String,
   paths : Array[String],
-  max_depth? : Int = -1,
-  exclude_standard? : Bool = false,
+  max_depth~ : Int32 = -1,
+  exclude_standard~ : Bool = false,
 ) -> Array[String] raise @bit.GitError {
   let out : Array[String] = []
   let matcher = @ignore.Matcher::new()
@@ -399,11 +401,11 @@ pub fn search_untracked_worktree_expr(
   root : String,
   expr : GrepExpr,
   paths : Array[String],
-  pattern_type? : GrepPatternType = GrepPatternType::Fixed,
-  ignore_case? : Bool = false,
-  invert_match? : Bool = false,
-  word_regexp? : Bool = false,
-  max_depth? : Int = -1,
+  pattern_type~ : GrepPatternType = GrepPatternType::Fixed,
+  ignore_case~ : Bool = false,
+  invert_match~ : Bool = false,
+  word_regexp~ : Bool = false,
+  max_depth~ : Int32 = -1,
 ) -> Array[GrepFileMatch] raise @bit.GitError {
   let candidate_paths = list_untracked_worktree_candidate_paths(
     fs,
@@ -423,7 +425,7 @@ pub fn list_untracked_worktree_candidate_paths(
   git_dir : String,
   root : String,
   paths : Array[String],
-  max_depth? : Int = -1,
+  max_depth~ : Int32 = -1,
 ) -> Array[String] raise @bit.GitError {
   let tracked_entries = @bitlib.read_index_entries(fs, git_dir)
   let tracked : Map[String, Bool] = Map([])
@@ -466,7 +468,7 @@ fn search_worktree_paths(
       content, expr, pattern_type, ignore_case, invert_match, word_regexp,
     )
     if file_matches.length() > 0 {
-      matches.push({ path, matches: file_matches })
+      matches.push({ path, matches: file_matches, })
     }
   }
   matches
@@ -503,7 +505,7 @@ fn grep_walk_plain_dir_typed(
   exclude_standard : Bool,
   matcher : @ignore.Matcher,
   out : Array[String],
-  typed_entries : Array[(String, Int)],
+  typed_entries : Array[(String, Int32)],
 ) -> Unit raise @bit.GitError {
   let mut has_gitignore = false
   for entry in typed_entries {
@@ -605,7 +607,7 @@ fn grep_walk_plain_dir_fallback(
 fn collect_tracked_paths(
   index_entries : Array[@bitlib.IndexEntry],
   paths : Array[String],
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Array[String] {
   let files_to_search : Array[String] = []
   for entry in index_entries {
@@ -620,7 +622,7 @@ fn collect_tracked_paths(
 fn grep_collect_candidate_paths(
   index_entries : Array[@bitlib.IndexEntry],
   paths : Array[String],
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Array[String] {
   let files_to_search : Array[String] = []
   for entry in index_entries {
@@ -638,7 +640,7 @@ fn grep_collect_candidate_paths(
 fn collect_index_paths(
   index_entries : Array[@bitlib.IndexEntry],
   paths : Array[String],
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Array[String] {
   collect_tracked_paths(index_entries, paths, max_depth)
 }
@@ -647,7 +649,7 @@ fn collect_index_paths(
 fn collect_index_blob_sources(
   index_entries : Array[@bitlib.IndexEntry],
   paths : Array[String],
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Array[GrepBlobSource] {
   let selected_paths = collect_index_paths(index_entries, paths, max_depth)
   let selected : Map[String, Bool] = Map([])
@@ -657,7 +659,7 @@ fn collect_index_blob_sources(
   let sources : Array[GrepBlobSource] = []
   for entry in index_entries {
     if selected.get(entry.path).unwrap_or(false) {
-      sources.push({ display_path: entry.path, blob_id: entry.id })
+      sources.push({ display_path: entry.path, blob_id: entry.id, })
     }
   }
   sources
@@ -678,7 +680,7 @@ fn collect_tree_blob_sources(
   for entry in entries {
     let path = if prefix == "" { entry.name } else { prefix + "/" + entry.name }
     if entry.mode.has_prefix("100") {
-      sources.push({ display_path: spec + ":" + path, blob_id: entry.id })
+      sources.push({ display_path: spec + ":" + path, blob_id: entry.id, })
     } else if entry.mode == "40000" || entry.mode == "040000" {
       let sub_sources = collect_tree_blob_sources(db, fs, entry.id, path, spec)
       for source in sub_sources {
@@ -693,7 +695,7 @@ fn collect_tree_blob_sources(
 fn filter_blob_sources_by_paths(
   sources : Array[GrepBlobSource],
   paths : Array[String],
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Array[GrepBlobSource] {
   if paths.length() == 0 && max_depth < 0 {
     return sources
@@ -725,7 +727,7 @@ fn strip_treeish_display_prefix(display_path : String) -> String {
 fn grep_path_matches_filters(
   path : String,
   filters : Array[String],
-  max_depth : Int,
+  max_depth : Int32,
 ) -> Bool {
   if filters.length() == 0 {
     return max_depth < 0 || grep_path_depth(path) <= max_depth
@@ -777,9 +779,9 @@ fn grep_glob_matches(path : String, pattern : String) -> Bool {
 ///|
 fn grep_glob_match_chars(
   text : Array[Char],
-  ti : Int,
+  ti : Int32,
   pattern : Array[Char],
-  pi : Int,
+  pi : Int32,
 ) -> Bool {
   if pi >= pattern.length() {
     return ti >= text.length()
@@ -819,7 +821,7 @@ fn grep_glob_match_chars(
 }
 
 ///|
-fn grep_glob_class_end(pattern : Array[Char], start : Int) -> Int {
+fn grep_glob_class_end(pattern : Array[Char], start : Int32) -> Int32 {
   let mut i = start + 1
   while i < pattern.length() {
     if pattern[i] == ']' {
@@ -833,8 +835,8 @@ fn grep_glob_class_end(pattern : Array[Char], start : Int) -> Int {
 ///|
 fn grep_glob_class_matches(
   pattern : Array[Char],
-  start : Int,
-  class_end : Int,
+  start : Int32,
+  class_end : Int32,
   c : Char,
 ) -> Bool {
   let mut i = start + 1
@@ -859,7 +861,7 @@ fn grep_normalize_path_filter(path : String) -> String {
 }
 
 ///|
-fn grep_path_depth(path : String) -> Int {
+fn grep_path_depth(path : String) -> Int32 {
   let mut depth = 0
   for c in path.to_array() {
     if c == '/' {
@@ -893,7 +895,7 @@ fn search_blob_sources(
       word_regexp,
     )
     if file_matches.length() > 0 {
-      matches.push({ path: source.display_path, matches: file_matches })
+      matches.push({ path: source.display_path, matches: file_matches, })
     }
   }
   matches
@@ -934,7 +936,7 @@ fn collect_line_matches(
         Some(value) => value.start_column
         None => 1
       }
-      matches.push({ line_number, column, line })
+      matches.push({ line_number, column, line, })
     }
   }
   matches

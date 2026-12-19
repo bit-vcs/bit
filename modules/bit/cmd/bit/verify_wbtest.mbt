@@ -14,7 +14,11 @@ async fn verify_wbtest_generate_ssh_key(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     let stderr_text = @utf8.decode(stderr) catch { _ => "" }
     fail("ssh-keygen failed: \{stderr_text}")
@@ -42,7 +46,11 @@ async fn verify_wbtest_generate_timeboxed_ssh_keys(
     stdout=Collect,
     stderr=Collect,
   )
-  let (valid_code, _, valid_stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (valid_code, _, valid_stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if valid_code != 0 {
     let stderr_text = @utf8.decode(valid_stderr) catch { _ => "" }
     fail("ssh-keygen failed: \{stderr_text}")
@@ -57,7 +65,11 @@ async fn verify_wbtest_generate_timeboxed_ssh_keys(
     stdout=Collect,
     stderr=Collect,
   )
-  let (invalid_code, _, invalid_stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (invalid_code, _, invalid_stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if invalid_code != 0 {
     let stderr_text = @utf8.decode(invalid_stderr) catch { _ => "" }
     fail("ssh-keygen failed: \{stderr_text}")

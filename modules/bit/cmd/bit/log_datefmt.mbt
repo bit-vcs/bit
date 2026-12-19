@@ -82,7 +82,7 @@ fn format_timestamp_rfc2822(ts : Int64, tz : String) -> String {
 }
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -91,7 +91,10 @@ fn pad2(n : Int) -> String {
 }
 
 ///|
-fn epoch_to_calendar(ts : Int64, tz : String) -> (Int, Int, Int, Int, Int, Int) {
+fn epoch_to_calendar(
+  ts : Int64,
+  tz : String,
+) -> (Int32, Int32, Int32, Int32, Int32, Int32) {
   // Parse timezone offset
   let tz_offset_seconds = parse_tz_offset(tz)
   let adjusted = ts + tz_offset_seconds.to_int64()
@@ -112,7 +115,7 @@ fn epoch_to_calendar(ts : Int64, tz : String) -> (Int, Int, Int, Int, Int, Int) 
 }
 
 ///|
-fn parse_tz_offset(tz : String) -> Int {
+fn parse_tz_offset(tz : String) -> Int32 {
   if tz.length() < 5 {
     return 0
   }
@@ -126,7 +129,7 @@ fn parse_tz_offset(tz : String) -> Int {
 }
 
 ///|
-fn log_days_to_date(days_since_epoch : Int) -> (Int, Int, Int) {
+fn log_days_to_date(days_since_epoch : Int32) -> (Int32, Int32, Int32) {
   // Algorithm from http://howardhinnant.github.io/date_algorithms.html
   let z = days_since_epoch + 719468
   let era = (if z >= 0 { z } else { z - 146096 }) / 146097
@@ -142,7 +145,7 @@ fn log_days_to_date(days_since_epoch : Int) -> (Int, Int, Int) {
 }
 
 ///|
-fn day_of_week(year : Int, month : Int, day : Int) -> Int {
+fn day_of_week(year : Int32, month : Int32, day : Int32) -> Int32 {
   // Tomohiko Sakamoto's algorithm (0=Sunday)
   let t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
   let y = if month < 3 { year - 1 } else { year }

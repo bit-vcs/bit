@@ -1,7 +1,7 @@
 ///| Native relay signing: openssl CLI + C FFI.
 
 ///|
-extern "C" fn relay_native_time(ptr : Int) -> Int64 = "time"
+extern "C" fn relay_native_time(ptr : Int32) -> Int64 = "time"
 
 ///|
 pub fn relay_unix_timestamp_sec() -> Int64 {
@@ -53,7 +53,10 @@ async fn relay_prepare_process_stdin(
     err => raise @bit.GitError::IoError("relay sign: pipe failed: \{err}")
   }
   writer.write(@utf8.encode(text)) catch {
-    err => raise @bit.GitError::IoError("relay sign: pipe write failed: \{(err : Error)}")
+    err =>
+      raise @bit.GitError::IoError(
+        "relay sign: pipe write failed: \{(err : Error)}",
+      )
   }
   writer.close()
   stdin
@@ -76,7 +79,11 @@ pub async fn relay_sha256_hex(text : String) -> String raise @bit.GitError {
     }
   }
   stdin.close()
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     let err_text = @utf8.decode(stderr) catch { _ => "" }
     let normalized = err_text.trim(chars=" \n\r\t").to_owned()
@@ -104,17 +111,17 @@ pub async fn relay_sign_ed25519(
     ".bin"
   let message_stdin = relay_prepare_process_stdin(message)
   let write_code = @process.run(
-    "sh",
-    ["-c", "cat > \"$BIT_SIGN_TMP\""],
-    inherit_env=true,
-    stdin=Shared(message_stdin),
-    extra_env={ "BIT_SIGN_TMP": tmp_in },
-  ).exit_code catch {
-    err =>
-      raise @bit.GitError::IoError(
-        "relay sign: failed to write temp file: \{err}",
-      )
-  }
+      "sh",
+      ["-c", "cat > \"$BIT_SIGN_TMP\""],
+      inherit_env=true,
+      stdin=Shared(message_stdin),
+      extra_env={ "BIT_SIGN_TMP": tmp_in },
+    ).exit_code catch {
+      err =>
+        raise @bit.GitError::IoError(
+          "relay sign: failed to write temp file: \{err}",
+        )
+    }
   message_stdin.close()
   if write_code != 0 {
     raise @bit.GitError::IoError("relay sign: failed to write temp file")
@@ -141,7 +148,11 @@ pub async fn relay_sign_ed25519(
       raise @bit.GitError::IoError("relay sign: openssl pkeyutl failed: \{err}")
     }
   }
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     let err_text = @utf8.decode(stderr) catch { _ => "" }
     let normalized = err_text.trim(chars=" \n\r\t").to_owned()
@@ -179,7 +190,11 @@ pub async fn relay_resolve_public_key(
             "relay sign: openssl pkey failed: \{err}",
           )
       }
-      let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+      let (code, stdout, stderr) = (
+        proc_result.exit_code,
+        proc_result.stdout_binary(),
+        proc_result.stderr_binary(),
+      )
       if code != 0 {
         let err_text = @utf8.decode(stderr) catch { _ => "" }
         let normalized = err_text.trim(chars=" \n\r\t").to_owned()

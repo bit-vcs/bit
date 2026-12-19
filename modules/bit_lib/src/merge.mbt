@@ -17,9 +17,6 @@ pub struct MergeResult {
   conflict_types : Map[String, String]
 }
 
-
-
-
 ///|
 fn merge_fast_forward(
   fs : &@bit.FileSystem,
@@ -77,11 +74,11 @@ priv struct MergeThreeWay {
   removed_paths : Array[String]
   /// "distinct types" conflicts (a regular file on one side, a symlink on
   /// the other): path -> (path the regular file is recorded at, its stage)
-  distinct_types : Map[String, (String, Int)]
+  distinct_types : Map[String, (String, Int32)]
   /// rename/delete conflicts: new path -> base entry (index stage 1)
   rename_delete_base : Map[String, TreeFileEntry]
   /// "file location" conflicts: new path -> (stage, entry)
-  location_stages : Map[String, (Int, TreeFileEntry)]
+  location_stages : Map[String, (Int32, TreeFileEntry)]
   /// content merges at a rename destination: the three sides
   rename_sides : Map[String, RenameMergeSides]
 }
@@ -121,7 +118,7 @@ fn merge_three_way(
   let rename_conflict_stages : Map[String, (TreeFileEntry, TreeFileEntry)] = Map([],
   )
   // Try content-level merge for files modified on both sides
-  let distinct_types : Map[String, (String, Int)] = Map([])
+  let distinct_types : Map[String, (String, Int32)] = Map([])
   for candidate in file_result.needs_content_merge {
     // Distinct types (git merge-ort): a regular file on one side and a
     // symlink on the other cannot be content-merged. The non-regular entry
@@ -216,11 +213,11 @@ fn merge_three_way(
     let trivial_mode = candidate.mode
     if candidate.ours_id == candidate.theirs_id ||
       candidate.base_id == Some(candidate.theirs_id) {
-      merged[candidate.path] = { id: candidate.ours_id, mode: trivial_mode }
+      merged[candidate.path] = { id: candidate.ours_id, mode: trivial_mode, }
       continue
     }
     if candidate.base_id == Some(candidate.ours_id) {
-      merged[candidate.path] = { id: candidate.theirs_id, mode: trivial_mode }
+      merged[candidate.path] = { id: candidate.theirs_id, mode: trivial_mode, }
       continue
     }
     let base_bytes_raw = match candidate.base_id {
@@ -346,10 +343,7 @@ fn merge_three_way(
         fs.mkdir_p(dir)
         fs.write_string(full_path, conflict_result.content)
       } else {
-        merged[candidate.path] = {
-          id: blob_id,
-          mode: candidate.mode,
-        }
+        merged[candidate.path] = { id: blob_id, mode: candidate.mode, }
       }
     }
   }
@@ -408,7 +402,7 @@ fn merge_three_way(
     }
     if ours_blob_id == theirs_blob_id {
       // Same resolved content - no conflict
-      merged[candidate.path] = { id: ours_blob_id, mode: candidate.mode }
+      merged[candidate.path] = { id: ours_blob_id, mode: candidate.mode, }
     } else {
       // Different content - final merge with conflict markers
       // Use common prefix lines as base so shared content stays outside markers
@@ -431,8 +425,8 @@ fn merge_three_way(
       all_conflict_types[candidate.path] = "rename/rename"
       // Store stage entries for index
       rename_conflict_stages[candidate.path] = (
-        { id: ours_blob_id, mode: candidate.mode },
-        { id: theirs_blob_id, mode: candidate.mode },
+        { id: ours_blob_id, mode: candidate.mode, },
+        { id: theirs_blob_id, mode: candidate.mode, },
       )
     }
   }
@@ -490,7 +484,7 @@ fn merge_write_conflicted(
   ours : Map[String, TreeFileEntry],
   theirs : Map[String, TreeFileEntry],
   tw : MergeThreeWay,
-  overwrite? : Map[String, Bool] = Map([]),
+  overwrite~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   // Only what the merge changes: unstaged edits elsewhere survive.
   let changed : Map[String, TreeFileEntry] = Map([])
@@ -533,8 +527,10 @@ fn merge_write_conflicted(
   }
   for path in tw.conflicts {
     if changed.contains(path) ||
-      (!overwrite.contains(path) &&
-      @bitio.worktree_entry_meta_sync(rfs, join_path(root, path)) is Some(_)) {
+      (
+        !overwrite.contains(path) &&
+        @bitio.worktree_entry_meta_sync(rfs, join_path(root, path)) is Some(_)
+      ) {
       continue
     }
     match (ours.get(path), theirs.get(path)) {
@@ -564,8 +560,10 @@ fn merge_write_conflicted(
       changed.remove(path)
     } else if sparse &&
       !matches_sparse_pattern(path, patterns) &&
-      (changed.contains(path) ||
-      @bitio.worktree_entry_meta_sync(rfs, join_path(root, path)) is None) {
+      (
+        changed.contains(path) ||
+        @bitio.worktree_entry_meta_sync(rfs, join_path(root, path)) is None
+      ) {
       index_skip[path] = true
       changed.remove(path)
     }
@@ -640,8 +638,8 @@ pub fn merge(
   message : String,
   author : String,
   timestamp : Int64,
-  ours_label? : String = "HEAD",
-  theirs_label? : String = "incoming",
+  ours_label~ : String = "HEAD",
+  theirs_label~ : String = "incoming",
 ) -> MergeResult raise @bit.GitError {
   let git_marker = join_path(root, ".git")
   let git_dir = if rfs.is_file(git_marker) {
@@ -872,7 +870,7 @@ priv struct MergeFilesResult {
   rename_delete_base : Map[String, TreeFileEntry]
   /// "file location" conflicts (directory renames): new path -> (stage,
   /// entry) of the file the other side added to the renamed directory
-  location_stages : Map[String, (Int, TreeFileEntry)]
+  location_stages : Map[String, (Int32, TreeFileEntry)]
   /// content merges at a rename destination: the three sides
   rename_sides : Map[String, RenameMergeSides]
 }
@@ -883,7 +881,7 @@ priv struct ContentMergeCandidate {
   base_id : @bit.ObjectId?
   ours_id : @bit.ObjectId
   theirs_id : @bit.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -893,7 +891,7 @@ priv struct Rename2to1Candidate {
   path : String
   ours_old_path : String
   theirs_old_path : String
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -949,13 +947,13 @@ fn merge_files(
   // Step 1c: directory renames (merge-ort, merge.directoryRenames=conflict).
   // A file one side added inside a directory the other side renamed away
   // entirely moves with it, as a "file location" conflict.
-  let location_stages : Map[String, (Int, TreeFileEntry)] = Map([])
+  let location_stages : Map[String, (Int32, TreeFileEntry)] = Map([])
   let apply_dir_renames = fn(
     renamed_by : Map[String, TreeFileEntry],
     renames : SideRenames,
     adder : Map[String, TreeFileEntry],
     adder_renames : SideRenames,
-    stage : Int,
+    stage : Int32,
   ) {
     let dir_renames = merge_dir_renames(base, renamed_by, renames)
     if dir_renames.length() == 0 {
@@ -966,7 +964,9 @@ fn merge_files(
       adder_targets[n] = true
     }
     for path, entry in adder {
-      if base.contains(path) || adder_targets.contains(path) || handled_paths.contains(path) {
+      if base.contains(path) ||
+        adder_targets.contains(path) ||
+        handled_paths.contains(path) {
         continue
       }
       // The deepest renamed directory holding the path.
@@ -985,8 +985,14 @@ fn merge_files(
         start=old_dir.length() + 1,
         end=path.length(),
       )
-      let new_path = if new_dir.length() == 0 { rest } else { new_dir + "/" + rest }
-      if base.contains(new_path) || ours.contains(new_path) || theirs.contains(new_path) {
+      let new_path = if new_dir.length() == 0 {
+        rest
+      } else {
+        new_dir + "/" + rest
+      }
+      if base.contains(new_path) ||
+        ours.contains(new_path) ||
+        theirs.contains(new_path) {
         continue
       }
       merged[new_path] = entry
@@ -1089,7 +1095,12 @@ fn merge_files(
               // a mode change theirs made (the exec bit merges apart).
               merged[new_path] = {
                 id: o.id,
-                mode: merge_three_way_mode(Some(b.mode), Some(o.mode), Some(t.mode), o.mode),
+                mode: merge_three_way_mode(
+                  Some(b.mode),
+                  Some(o.mode),
+                  Some(t.mode),
+                  o.mode,
+                ),
               }
             } else if is_add_source &&
               theirs_renames.add_source_paths.contains(old_path) {
@@ -1190,7 +1201,12 @@ fn merge_files(
           // mode change ours made.
           merged[new_path] = {
             id: t.id,
-            mode: merge_three_way_mode(Some(b.mode), Some(o.mode), Some(t.mode), t.mode),
+            mode: merge_three_way_mode(
+              Some(b.mode),
+              Some(o.mode),
+              Some(t.mode),
+              t.mode,
+            ),
           }
         } else if is_add_source &&
           ours_renames.add_source_paths.contains(old_path) {
@@ -1418,7 +1434,7 @@ fn merge_resolve_rename_content(
   base_id : @bit.ObjectId?,
   ours_entry : TreeFileEntry?,
   theirs_entry : TreeFileEntry?,
-) -> (@bit.ObjectId, Int)? raise @bit.GitError {
+) -> (@bit.ObjectId, Int32)? raise @bit.GitError {
   let ours_id = match ours_entry {
     Some(e) => e.id
     None => return None
@@ -1477,9 +1493,9 @@ fn merge_conflicted_index_entries_with_renames(
   merged : Map[String, TreeFileEntry],
   conflicts : Array[String],
   rename_conflict_stages : Map[String, (TreeFileEntry, TreeFileEntry)],
-  distinct_types? : Map[String, (String, Int)] = Map([]),
-  location_stages? : Map[String, (Int, TreeFileEntry)] = Map([]),
-  rename_sides? : Map[String, RenameMergeSides] = Map([]),
+  distinct_types~ : Map[String, (String, Int32)] = Map([]),
+  location_stages~ : Map[String, (Int32, TreeFileEntry)] = Map([]),
+  rename_sides~ : Map[String, RenameMergeSides] = Map([]),
 ) -> Array[IndexStageEntry] raise @bit.GitError {
   let out : Array[IndexStageEntry] = []
   let conflict_set : Map[String, Bool] = Map([])
@@ -1489,14 +1505,17 @@ fn merge_conflicted_index_entries_with_renames(
   let merged_entries = tree_files_to_index(db, fs, merged)
   for entry in merged_entries {
     if !conflict_set.contains(entry.path) {
-      out.push({ entry, stage: 0 })
+      out.push({ entry, stage: 0, })
     }
   }
   for path in conflicts {
     // file location (directory rename): only the adding side's stage.
     match location_stages.get(path) {
       Some((stage, f)) => {
-        out.push({ entry: merge_tree_file_to_index_entry(db, fs, path, f), stage })
+        out.push({
+          entry: merge_tree_file_to_index_entry(db, fs, path, f),
+          stage,
+        })
         continue
       }
       None => ()
@@ -1601,7 +1620,7 @@ fn merge_write_changed_paths(
   git_dir : String,
   ours : Map[String, TreeFileEntry],
   merged : Map[String, TreeFileEntry],
-  leave? : Map[String, Bool] = Map([]),
+  leave~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   // Sparse: skip-worktree and out-of-cone paths (and files `leave` names)
   // are updated in the index only -- git does not write outside the cone.
@@ -1718,7 +1737,7 @@ fn merge_check_clean_index(
           !skip.contains(e.path) &&
           !is_gitlink_mode_int(e.mode) &&
           @bitio.worktree_entry_meta_sync(rfs, join_path(root, e.path)) is None {
-          missing[e.path] = { id: e.id, mode: e.mode }
+          missing[e.path] = { id: e.id, mode: e.mode, }
         }
       }
       if missing.length() > 0 {
@@ -1774,7 +1793,7 @@ fn merge_bytes_to_text(data : Bytes, utf8 : Bool) -> String {
   }
   let sb = StringBuilder()
   for b in data {
-    sb.write_char(Int::unsafe_to_char(b.to_int()))
+    sb.write_char(Int32::unsafe_to_char(b.to_int()))
   }
   sb.to_string()
 }
@@ -1804,11 +1823,11 @@ fn merge_text_to_bytes(text : String, utf8 : Bool) -> Bytes {
 /// Three-way merge of a file mode: a side that changed it from the base
 /// wins (ours if both did).
 fn merge_three_way_mode(
-  base : Int?,
-  ours : Int?,
-  theirs : Int?,
-  fallback : Int,
-) -> Int {
+  base : Int32?,
+  ours : Int32?,
+  theirs : Int32?,
+  fallback : Int32,
+) -> Int32 {
   match (base, ours, theirs) {
     (Some(b), Some(o), Some(t)) => if o == b { t } else { o }
     (_, Some(o), _) => o

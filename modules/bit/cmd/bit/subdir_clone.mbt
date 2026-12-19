@@ -302,7 +302,9 @@ async fn subdir_clone(
   print_line("Standard git/bit commands work from this directory:")
   print_line("  cd \{relative_target}")
   print_line("  bit status")
-  print_line("  bit pull                # bring in upstream changes to the subdir")
+  print_line(
+    "  bit pull                # bring in upstream changes to the subdir",
+  )
   print_line("  bit push origin main    # send local commits back upstream")
 }
 

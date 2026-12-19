@@ -15,7 +15,7 @@
 /// (each padded to the current graph width; no commit content appended).
 fn gll_render_art(
   commits : Array[(String, Array[String])],
-  max_lanes : Int,
+  max_lanes : Int32,
 ) -> Array[String] {
   let shown : Map[String, Bool] = Map([])
   for c in commits {
@@ -54,7 +54,7 @@ fn gll_any_contains_tilde(lines : Array[String]) -> Bool {
 }
 
 ///|
-fn gll_max_width(lines : Array[String]) -> Int {
+fn gll_max_width(lines : Array[String]) -> Int32 {
   let mut m = 0
   for l in lines {
     if l.length() > m {

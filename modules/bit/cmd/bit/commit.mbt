@@ -100,9 +100,18 @@ fn commit_storage_runtime_delegate_args(
 async fn handle_commit(args : Array[String]) -> Unit raise Error {
   // git stages `-a` into a temporary index: a commit that fails (e.g.
   // nothing to commit) leaves the real index untouched.
-  let stages_all = args.iter().any(a => a == "-a" ||
-    a == "--all" ||
-    (a.has_prefix("-") && !a.has_prefix("--") && a.contains("a") && a.length() <= 4))
+  let stages_all = args
+    .iter()
+    .any(a => {
+      a == "-a" ||
+      a == "--all" ||
+      (
+        a.has_prefix("-") &&
+        !a.has_prefix("--") &&
+        a.contains("a") &&
+        a.length() <= 4
+      )
+    })
   if !stages_all {
     return handle_commit_inner(args)
   }
@@ -113,12 +122,10 @@ async fn handle_commit(args : Array[String]) -> Unit raise Error {
   } else {
     None
   }
-  errdefer {
-    match saved {
-      Some(bytes) => fs.write_file(index_path, bytes) catch { _ => () }
-      None => ()
-    }
-  }
+  errdefer (match saved {
+    Some(bytes) => fs.write_file(index_path, bytes) catch { _ => () }
+    None => ()
+  })
   handle_commit_inner(args)
 }
 
@@ -841,9 +848,9 @@ async fn commit_write_object(
   committer_timestamp : Int64,
   committer_timezone : String,
   algo : @bitobject.HashAlgorithm,
-  sign? : Bool = false,
-  signing_fs? : OsFs? = None,
-  signing_key_override? : String? = None,
+  sign~ : Bool = false,
+  signing_fs~ : OsFs? = None,
+  signing_key_override~ : String? = None,
 ) -> @bitcore.ObjectId raise Error {
   let payload = @bitobject.serialize_commit_content(commit)
   let final_payload = if sign {
@@ -893,15 +900,15 @@ async fn commit_signed(
   message : String,
   author : String,
   author_timestamp : Int64,
-  committer? : String = author,
-  committer_timestamp? : Int64 = author_timestamp,
-  allow_empty? : Bool = false,
-  timezone? : String = "+0000",
-  encoding? : String = "UTF-8",
-  author_timezone? : String = "+0000",
-  committer_timezone? : String = "+0000",
-  algo? : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
-  signing_key_override? : String? = None,
+  committer~ : String = author,
+  committer_timestamp~ : Int64 = author_timestamp,
+  allow_empty~ : Bool = false,
+  timezone~ : String = "+0000",
+  encoding~ : String = "UTF-8",
+  author_timezone~ : String = "+0000",
+  committer_timezone~ : String = "+0000",
+  algo~ : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
+  signing_key_override~ : String? = None,
 ) -> @bitcore.ObjectId raise Error {
   ignore(timezone)
   let git_dir = resolve_git_dir(rfs, root)
@@ -916,7 +923,9 @@ async fn commit_signed(
       algo,
       [],
     )
-    @bitlib.write_object_bytes(fs, git_dir, empty_tree_id, empty_tree_compressed)
+    @bitlib.write_object_bytes(
+      fs, git_dir, empty_tree_id, empty_tree_compressed,
+    )
     empty_tree_id
   } else {
     @bitlib.write_tree_from_index(
@@ -976,14 +985,14 @@ async fn commit_signed_amend(
   message : String,
   author : String,
   author_timestamp : Int64,
-  committer? : String = author,
-  committer_timestamp? : Int64 = author_timestamp,
-  timezone? : String = "+0000",
-  encoding? : String = "UTF-8",
-  author_timezone? : String = "+0000",
-  committer_timezone? : String = "+0000",
-  algo? : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
-  signing_key_override? : String? = None,
+  committer~ : String = author,
+  committer_timestamp~ : Int64 = author_timestamp,
+  timezone~ : String = "+0000",
+  encoding~ : String = "UTF-8",
+  author_timezone~ : String = "+0000",
+  committer_timezone~ : String = "+0000",
+  algo~ : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
+  signing_key_override~ : String? = None,
 ) -> @bitcore.ObjectId raise Error {
   ignore(timezone)
   let git_dir = resolve_git_dir(rfs, root)
@@ -1047,13 +1056,13 @@ async fn commit_with_merge_heads(
   committer_timestamp : Int64,
   merge_heads : Array[@bitcore.ObjectId],
   allow_empty : Bool,
-  encoding? : String = "UTF-8",
-  author_timezone? : String = "+0000",
-  committer_timezone? : String = "+0000",
-  algo? : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
-  sign? : Bool = false,
-  signing_fs? : OsFs? = None,
-  signing_key_override? : String? = None,
+  encoding~ : String = "UTF-8",
+  author_timezone~ : String = "+0000",
+  committer_timezone~ : String = "+0000",
+  algo~ : @bitobject.HashAlgorithm = @bitobject.HashAlgorithm::Sha1,
+  sign~ : Bool = false,
+  signing_fs~ : OsFs? = None,
+  signing_key_override~ : String? = None,
 ) -> @bitcore.ObjectId raise Error {
   let git_dir = resolve_git_dir(rfs, root)
   let head_parent = @bitlib.resolve_head_commit(rfs, git_dir)
@@ -1067,7 +1076,9 @@ async fn commit_with_merge_heads(
       algo,
       [],
     )
-    @bitlib.write_object_bytes(fs, git_dir, empty_tree_id, empty_tree_compressed)
+    @bitlib.write_object_bytes(
+      fs, git_dir, empty_tree_id, empty_tree_compressed,
+    )
     empty_tree_id
   } else {
     @bitlib.write_tree_from_index(
@@ -1400,7 +1411,7 @@ fn commit_blob_line_count(
   rfs : &@bitcore.RepoFileSystem,
   db : @bitlib.ObjectDb,
   blob_id : @bitcore.ObjectId,
-) -> Int raise Error {
+) -> Int32 raise Error {
   match db.get(rfs, blob_id) {
     Some(obj) => {
       let mut count = 0
@@ -1586,7 +1597,11 @@ fn abs_path(path : String) -> String {
 }
 
 ///|
-async fn run_pre_commit_hook(fs : OsFs, root : String, git_dir : String) -> Int {
+async fn run_pre_commit_hook(
+  fs : OsFs,
+  root : String,
+  git_dir : String,
+) -> Int32 {
   let hook_git_dir = abs_path(git_dir)
   let work_root = abs_path(root)
   run_hook(fs, work_root, hook_git_dir, "pre-commit", work_root)

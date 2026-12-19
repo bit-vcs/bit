@@ -575,7 +575,7 @@ async fn show_command_help_from_specs(cmd : String, silent : Bool) -> Bool {
 }
 
 ///|
-async fn show_command_help(cmd : String, silent? : Bool = false) -> Bool {
+async fn show_command_help(cmd : String, silent~ : Bool = false) -> Bool {
   match cmd {
     "hq" => {
       if !silent {
@@ -920,13 +920,13 @@ async fn delegate_to_real_git_original_args(args : Array[String]) -> Unit {
     argv.push(args[i])
   }
   let code = @process.run(
-    resolve_real_git_for_dispatch(),
-    argv,
-    inherit_env=true,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_dispatch(),
+      argv,
+      inherit_env=true,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }
 
@@ -1059,7 +1059,8 @@ fn should_delegate_to_real_git(
         cmd == "submodule--helper" ||
         is_bit_only_command(cmd) {
         false
-      } else if subdir_aware_command(cmd) && delegation_targets_subdir_clone(opts) {
+      } else if subdir_aware_command(cmd) &&
+        delegation_targets_subdir_clone(opts) {
         // Real git would push/pull the subdir-clone as an ordinary repository.
         false
       } else if shim_handles_config {

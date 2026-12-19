@@ -79,7 +79,9 @@ test "tar_write_string: truncates at max_len" {
 
 ///|
 test "tar_make_header: produces 512-byte header" {
-  let hdr = @bit_archive.tar_make_header("test.txt", 0o100644, 42, 1700000000L, b'0', "")
+  let hdr = @bit_archive.tar_make_header(
+    "test.txt", 0o100644, 42, 1700000000L, b'0', "",
+  )
   assert_eq(hdr.length(), 512)
 }
 
@@ -122,7 +124,9 @@ test "tar_make_header: typeflag for directory" {
 
 ///|
 test "tar_make_header: checksum is valid" {
-  let hdr = @bit_archive.tar_make_header("test.txt", 0o100644, 100, 1700000000L, b'0', "")
+  let hdr = @bit_archive.tar_make_header(
+    "test.txt", 0o100644, 100, 1700000000L, b'0', "",
+  )
   // Recompute checksum: sum all bytes, treating checksum field (148..156) as spaces
   let mut expected_sum = 0
   for i in 0..<512 {
@@ -145,7 +149,9 @@ test "tar_make_header: checksum is valid" {
 
 ///|
 test "tar_make_header: symlink with linkname" {
-  let hdr = @bit_archive.tar_make_header("link.txt", 0o120000, 0, 0L, b'2', "target.txt")
+  let hdr = @bit_archive.tar_make_header(
+    "link.txt", 0o120000, 0, 0L, b'2', "target.txt",
+  )
   assert_eq(hdr[156], b'2')
   // linkname at offset 157
   assert_eq(hdr[157], b't')
@@ -202,7 +208,9 @@ test "tar: complete archive with header + data + end blocks" {
   let content_bytes = @utf8.encode(content)
   let size = content_bytes.length()
   // Write header
-  let hdr = @bit_archive.tar_make_header("hello.txt", 0o100644, size, 0L, b'0', "")
+  let hdr = @bit_archive.tar_make_header(
+    "hello.txt", 0o100644, size, 0L, b'0', "",
+  )
   for b in hdr {
     out.push(b)
   }

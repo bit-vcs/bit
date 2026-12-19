@@ -664,10 +664,10 @@ test "log: format_reflog_entry keeps %gD selector without message" {
 ///|
 fn log_test_format_data(
   subject : String,
-  body? : String = "",
-  message? : String = subject,
-  encoding? : String = "",
-  pretty_color_enabled? : Bool = false,
+  body~ : String = "",
+  message~ : String = subject,
+  encoding~ : String = "",
+  pretty_color_enabled~ : Bool = false,
 ) -> CommitFormatData {
   let id = @bitcore.ObjectId::new(FixedArray::make(20, b'\xaa'))
   let tree = @bitcore.ObjectId::new(FixedArray::make(20, b'\xbb'))
@@ -997,7 +997,7 @@ test "log: is_short_count_flag" {
 
 ///|
 test "log: priority queue pops latest timestamps first and keeps equal timestamps stable" {
-  let queue : Array[(Int64, Int, @bitcore.ObjectId)] = []
+  let queue : Array[(Int64, Int32, @bitcore.ObjectId)] = []
   let id1 = @bitcore.ObjectId::from_hex(
     "1111111111111111111111111111111111111111",
   )

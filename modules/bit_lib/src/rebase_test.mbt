@@ -22,15 +22,21 @@ async test "rebase: start with onto rebases commits onto new base" {
   @bit_lib.switch_branch(fs, fs, "/repo", "topic", checkout_files=true)
   fs.write_string("/repo/d.txt", "D\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["d.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "D", "Test <t@example.com>", 1700000001L))
+  ignore(
+    @bit_lib.commit(fs, fs, "/repo", "D", "Test <t@example.com>", 1700000001L),
+  )
   fs.write_string("/repo/e.txt", "E\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["e.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "E", "Test <t@example.com>", 1700000002L))
+  ignore(
+    @bit_lib.commit(fs, fs, "/repo", "E", "Test <t@example.com>", 1700000002L),
+  )
 
   @bit_lib.switch_branch(fs, fs, "/repo", "main", checkout_files=true)
   fs.write_string("/repo/b.txt", "B\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["b.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "B", "Test <t@example.com>", 1700000003L))
+  ignore(
+    @bit_lib.commit(fs, fs, "/repo", "B", "Test <t@example.com>", 1700000003L),
+  )
   fs.write_string("/repo/c.txt", "C\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["c.txt"])
   let commit_c = @bit_lib.commit(
@@ -38,7 +44,9 @@ async test "rebase: start with onto rebases commits onto new base" {
   )
 
   @bit_lib.switch_branch(fs, fs, "/repo", "topic", checkout_files=true)
-  let result = @bit_lib.rebase_start_with_onto(fs, fs, "/repo", commit_c, commit_a)
+  let result = @bit_lib.rebase_start_with_onto(
+    fs, fs, "/repo", commit_c, commit_a,
+  )
   match result.status {
     @bit_lib.RebaseStatus::Complete => ()
     _ => fail("expected complete rebase")
@@ -90,7 +98,10 @@ async test "rebase: start fast-forwards when HEAD is behind upstream" {
     _ => fail("expected complete rebase")
   }
   @test.assert_eq(result.commit_id, Some(commit_b))
-  @test.assert_eq(@bit_lib.resolve_head_commit(fs, "/repo/.git"), Some(commit_b))
+  @test.assert_eq(
+    @bit_lib.resolve_head_commit(fs, "/repo/.git"),
+    Some(commit_b),
+  )
   @test.assert_eq(fs.read_string("/repo/a.txt"), "A\n")
   @test.assert_eq(fs.read_string("/repo/b.txt"), "B\n")
 }
@@ -110,7 +121,11 @@ async test "rebase: start skips commit whose patch already exists upstream" {
   let upstream_once = "1\n2\n3\n4\n43\n6\n7\n8\n9\n10\n"
   fs.write_string("/repo/stuff", upstream_once)
   @bit_lib.add_paths(fs, fs, "/repo", ["stuff"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "5->43", "Test <t@example.com>", 1700000001L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "5->43", "Test <t@example.com>", 1700000001L,
+    ),
+  )
 
   let upstream_twice = "1\n2\n3\n4\n43\n42\n7\n8\n9\n10\n"
   fs.write_string("/repo/stuff", upstream_twice)
@@ -135,7 +150,10 @@ async test "rebase: start skips commit whose patch already exists upstream" {
     _ => fail("expected rebase to skip already-upstreamed patch")
   }
 
-  @test.assert_eq(@bit_lib.resolve_head_commit(fs, "/repo/.git"), Some(upstream_head))
+  @test.assert_eq(
+    @bit_lib.resolve_head_commit(fs, "/repo/.git"),
+    Some(upstream_head),
+  )
   @test.assert_eq(fs.read_string("/repo/stuff"), upstream_twice)
 }
 
@@ -154,7 +172,9 @@ async test "rebase: sparse checkout leaves paths outside the patterns skipped" {
   fs.write_string("/repo/a/s2", "s2\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["c/s2", "a/s2"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "side", "Test <t@example.com>", 1700000001L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "side", "Test <t@example.com>", 1700000001L,
+    ),
   )
   @bit_lib.switch_branch(fs, fs, "/repo", "main", checkout_files=true)
   fs.write_string("/repo/c/new", "side\n")
@@ -168,9 +188,7 @@ async test "rebase: sparse checkout leaves paths outside the patterns skipped" {
   // An untracked file outside the patterns where the rebase brings in an
   // entry: git leaves it alone and marks the entry skip-worktree.
   fs.write_string("/repo/c/new", "PRECIOUS\n")
-  let result = @bit_lib.rebase_start_with_onto(
-    fs, fs, "/repo", main_tip, base,
-  )
+  let result = @bit_lib.rebase_start_with_onto(fs, fs, "/repo", main_tip, base)
   guard result.status is @bit_lib.RebaseStatus::Complete else {
     fail("expected complete rebase")
   }

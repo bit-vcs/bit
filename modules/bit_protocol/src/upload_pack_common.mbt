@@ -1,10 +1,11 @@
 ///| Upload-pack protocol helpers (v0/v2)
 
 ///|
+#derive(Eq)
 pub(all) enum ProtocolVersion {
   V0
   V2
-} derive(Eq)
+}
 
 ///|
 pub extend ProtocolVersion with Eq::{not_equal, equal}
@@ -177,7 +178,7 @@ pub fn parse_ls_refs_response(data : Bytes) -> LsRefsResult raise @bit.GitError 
     }
     refs.push((@bit.ObjectId::from_hex(parts[0]), name))
   }
-  { refs, symrefs }
+  { refs, symrefs, }
 }
 
 ///|
@@ -254,7 +255,7 @@ pub(all) enum FilterSpec {
   NoFilter // No filter (full clone)
   BlobNone // blob:none - exclude all blobs
   BlobLimit(Int64) // blob:limit=<n> - exclude blobs > n bytes
-  TreeDepth(Int) // tree:<depth> - limit tree depth
+  TreeDepth(Int32) // tree:<depth> - limit tree depth
   SparseOid(String) // sparse:oid=<oid> - sparse checkout filter
   SparsePathUnsupported // sparse:path= - dropped for security
 }
@@ -306,10 +307,10 @@ pub fn v2_fetch_supports_filter(caps : Array[String]) -> Bool {
 pub fn build_fetch_request_v2(
   agent : String,
   wants : Array[@bit.ObjectId],
-  depth : Int,
-  filter? : FilterSpec = FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth : Int32,
+  filter~ : FilterSpec = FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes {
   let chunks : Array[Bytes] = []
   chunks.push(pktline_encode("command=fetch\n"))
@@ -353,10 +354,10 @@ pub fn build_fetch_request_v0(
   agent : String,
   wants : Array[@bit.ObjectId],
   advertised : Array[String],
-  depth? : Int = 0,
-  filter? : FilterSpec = FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : FilterSpec = FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes {
   if wants.length() == 0 {
     return pktline_flush()
@@ -602,7 +603,7 @@ fn bytes_to_string(data : Bytes) -> String {
 }
 
 ///|
-fn bytes_to_string_from(data : Bytes, start : Int) -> String {
+fn bytes_to_string_from(data : Bytes, start : Int32) -> String {
   if start >= data.length() {
     return ""
   }

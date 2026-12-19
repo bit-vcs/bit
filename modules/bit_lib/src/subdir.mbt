@@ -6,7 +6,7 @@ pub fn write_subdir_attributes(
   remote_url : String,
   subdir_path : String,
   base_commit : @bit.ObjectId,
-  local_commit? : @bit.ObjectId? = None,
+  local_commit~ : @bit.ObjectId? = None,
 ) -> Unit {
   let info_dir = git_dir + "/info"
   fs.mkdir_p(info_dir) catch {

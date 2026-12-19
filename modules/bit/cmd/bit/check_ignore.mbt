@@ -161,7 +161,7 @@ fn check_ignore_validation_error(
   use_stdin : Bool,
   nul_terminated : Bool,
   non_matching : Bool,
-  positional_len : Int,
+  positional_len : Int32,
 ) -> String? {
   if quiet && verbose {
     return Some("cannot have both --quiet and --verbose")
@@ -289,7 +289,7 @@ fn check_ignore_find_rule(
   git_dir : String,
   rel_path : String,
   is_dir : Bool,
-) -> (String, Int, String) {
+) -> (String, Int32, String) {
   // Check .gitignore files in order, find the last matching rule
   let mut last_source = ""
   let mut last_linenum = 0
@@ -363,7 +363,7 @@ fn check_ignore_scan_file(
   base : String,
   rel_path : String,
   is_dir : Bool,
-) -> (String, Int, String) {
+) -> (String, Int32, String) {
   let mut result_source = ""
   let mut result_linenum = 0
   let mut result_pattern = ""

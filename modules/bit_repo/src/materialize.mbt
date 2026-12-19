@@ -133,7 +133,7 @@ fn write_index_v2(
 }
 
 ///|
-fn build_index_v2(entries : Array[(IndexEntryInfo, (Int, Int))]) -> Bytes {
+fn build_index_v2(entries : Array[(IndexEntryInfo, (Int32, Int32))]) -> Bytes {
   let out : Array[Byte] = []
   // Header: "DIRC" + version(2) + count
   out.push(b'D')
@@ -196,8 +196,8 @@ fn build_index_v2(entries : Array[(IndexEntryInfo, (Int, Int))]) -> Bytes {
 priv struct IndexEntryInfo {
   path : String
   id : @object.ObjectId
-  size : Int
-  mode : Int
+  size : Int32
+  mode : Int32
 }
 
 ///|
@@ -246,7 +246,7 @@ fn collect_tree_entries(
           collect_tree_entries(store, entry.id, path, out)
         } else if is_gitlink_mode(entry.mode) {
           let mode = parse_octal(entry.mode)
-          out.push({ path, id: entry.id, size: 0, mode })
+          out.push({ path, id: entry.id, size: 0, mode, })
         } else {
           let blob = store.get(entry.id)
           match blob {
@@ -256,7 +256,7 @@ fn collect_tree_entries(
                 raise @object.GitError::InvalidObject("Object is not a blob")
               }
               let mode = parse_octal(entry.mode)
-              out.push({ path, id: entry.id, size: b.data.length(), mode })
+              out.push({ path, id: entry.id, size: b.data.length(), mode, })
             }
           }
         }
@@ -266,7 +266,7 @@ fn collect_tree_entries(
 }
 
 ///|
-fn parse_octal(s : String) -> Int {
+fn parse_octal(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c < '0' || c > '7' {
@@ -278,7 +278,7 @@ fn parse_octal(s : String) -> Int {
 }
 
 ///|
-fn push_u32_be(out : Array[Byte], v : Int) -> Unit {
+fn push_u32_be(out : Array[Byte], v : Int32) -> Unit {
   out.push(((v >> 24) & 0xff).to_byte())
   out.push(((v >> 16) & 0xff).to_byte())
   out.push(((v >> 8) & 0xff).to_byte())
@@ -286,7 +286,7 @@ fn push_u32_be(out : Array[Byte], v : Int) -> Unit {
 }
 
 ///|
-fn push_u16_be(out : Array[Byte], v : Int) -> Unit {
+fn push_u16_be(out : Array[Byte], v : Int32) -> Unit {
   out.push(((v >> 8) & 0xff).to_byte())
   out.push((v & 0xff).to_byte())
 }

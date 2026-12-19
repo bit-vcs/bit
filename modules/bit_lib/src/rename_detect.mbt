@@ -99,7 +99,7 @@ fn merge_detect_renames(
   }
   if unmatched_sources.length() > 0 && unmatched_added.length() > 0 {
     // Compute similarities and find best matches
-    let best_matches : Array[(String, String, Int)] = []
+    let best_matches : Array[(String, String, Int32)] = []
     for src_item in unmatched_sources {
       let (src_path, src_entry) = src_item
       let src_text = get_blob_content(db, rfs, src_entry.id)
@@ -142,14 +142,14 @@ fn merge_detect_renames(
       }
     }
   }
-  { old_to_new, add_source_paths }
+  { old_to_new, add_source_paths, }
 }
 
 ///|
 /// Compute similarity score (0-100) between two text contents, weighted by
 /// bytes like git's diffcore (bytes of shared lines over the larger size),
 /// so a few short common lines do not make two files "renames".
-fn rename_similarity_score(a : String, b : String) -> Int {
+fn rename_similarity_score(a : String, b : String) -> Int32 {
   let a_lines : Array[String] = a.split("\n").map(l => l.to_owned()).collect()
   let b_lines : Array[String] = b.split("\n").map(l => l.to_owned()).collect()
   // Each line counts with its newline; a trailing "" after the final \n
@@ -173,7 +173,7 @@ fn rename_similarity_score(a : String, b : String) -> Int {
   if total_a == 0 || total_b == 0 {
     return 0
   }
-  let b_set : Map[String, Int] = Map([])
+  let b_set : Map[String, Int32] = Map([])
   for i, line in b_lines {
     if i == b_lines.length() - 1 && line.length() == 0 {
       continue
@@ -205,11 +205,13 @@ fn merge_dir_renames(
   side : Map[String, TreeFileEntry],
   renames : SideRenames,
 ) -> Map[String, String] {
-  let counts : Map[String, Map[String, Int]] = Map([])
+  let counts : Map[String, Map[String, Int32]] = Map([])
   for old_path, new_path in renames.old_to_new {
     let od = merge_dirname_parts(old_path)
     let nd = merge_dirname_parts(new_path)
-    while od.length() > 0 && nd.length() > 0 && od[od.length() - 1] == nd[nd.length() - 1] {
+    while od.length() > 0 &&
+          nd.length() > 0 &&
+          od[od.length() - 1] == nd[nd.length() - 1] {
       ignore(od.pop())
       ignore(nd.pop())
     }
@@ -221,7 +223,7 @@ fn merge_dir_renames(
     let m = match counts.get(o) {
       Some(m) => m
       None => {
-        let m : Map[String, Int] = Map([])
+        let m : Map[String, Int32] = Map([])
         counts[o] = m
         m
       }

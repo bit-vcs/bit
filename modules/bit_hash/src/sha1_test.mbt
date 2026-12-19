@@ -11,7 +11,8 @@ test "sha1_raw empty" {
 
 ///|
 test "sha1_raw abc" {
-  let got = @bit_hash.sha1_raw(Bytes::from_array([b'a', b'b', b'c'])) |> raw_to_hex
+  let got = @bit_hash.sha1_raw(Bytes::from_array([b'a', b'b', b'c']))
+    |> raw_to_hex
   inspect(got, content="a9993e364706816aba3e25717850c26c9cd0d89d")
 }
 

@@ -123,7 +123,9 @@ test "parse protocol v2 fetch response preserves shallow updates" {
     @bit_protocol.pktline_encode("unshallow \{unshallow}\n"),
     @bit_protocol.pktline_delim(),
     @bit_protocol.pktline_encode("packfile\n"),
-    @bit_protocol.pktline_encode_bytes(Bytes::from_array([b'\x01', b'P', b'A', b'C', b'K'])),
+    @bit_protocol.pktline_encode_bytes(
+      Bytes::from_array([b'\x01', b'P', b'A', b'C', b'K']),
+    ),
     @bit_protocol.pktline_flush(),
   ])
   let result = @bit_protocol.parse_fetch_response_v2(response)
@@ -143,7 +145,9 @@ test "parse protocol v0 or v1 fetch response preserves shallow updates" {
     @bit_protocol.pktline_encode("unshallow \{unshallow}\n"),
     @bit_protocol.pktline_flush(),
     @bit_protocol.pktline_encode("NAK\n"),
-    @bit_protocol.pktline_encode_bytes(Bytes::from_array([b'\x01', b'P', b'A', b'C', b'K'])),
+    @bit_protocol.pktline_encode_bytes(
+      Bytes::from_array([b'\x01', b'P', b'A', b'C', b'K']),
+    ),
     @bit_protocol.pktline_flush(),
   ])
   let result = @bit_protocol.parse_fetch_response_v0(response)

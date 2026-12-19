@@ -58,7 +58,7 @@ async fn run_workspace_repo_command(
   cwd : String,
   cmd : String,
   rest : Array[String],
-) -> (Int, String) {
+) -> (Int32, String) {
   let snapshot = enter_run_git_env(Some(cwd), None)
   let mut code = 0
   let mut message = ""

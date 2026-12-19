@@ -78,17 +78,17 @@ async fn handle_rev_parse(args : Array[String]) -> Unit raise Error {
   let mut quiet = false
   let mut show_ref_format = false
   let mut show_object_format = false
-  let mut short_length : Int? = None
+  let mut short_length : Int32? = None
   let mut abbrev_ref = false
   let mut default_rev : String? = None
   let mut symbolic_full_name = false
-  let mut symbolic_full_name_index : Int? = None
+  let mut symbolic_full_name_index : Int32? = None
   let exclude_patterns : Array[String] = []
   let exclude_hidden : Map[String, Bool] = Map([]) // section -> seen
   let mut path_format : String? = None // "absolute" or "relative"
   let mut prefix : String? = None // --prefix <dir>
   let mut output_object_format : String? = None
-  let output_object_format_arg_indices : Map[Int, Bool] = Map([])
+  let output_object_format_arg_indices : Map[Int32, Bool] = Map([])
   let mut arg_index = 0
   while arg_index < args.length() {
     let arg = args[arg_index]
@@ -1233,7 +1233,7 @@ fn resolve_index_path_oid(
 }
 
 ///|
-fn parse_index_pathspec(spec : String) -> (Int, String?) {
+fn parse_index_pathspec(spec : String) -> (Int32, String?) {
   @bitlib.parse_index_pathspec(spec)
 }
 
@@ -1243,12 +1243,12 @@ fn normalize_index_pathspec_path(path : String) -> String {
 }
 
 ///|
-fn parse_rev_parse_short_length(value : String) -> Int? {
+fn parse_rev_parse_short_length(value : String) -> Int32? {
   @bitlib.parse_rev_parse_short_length(value)
 }
 
 ///|
-fn parse_reflog_selector(spec : String) -> (String, Int)? {
+fn parse_reflog_selector(spec : String) -> (String, Int32)? {
   @bitlib.parse_reflog_selector(spec)
 }
 
@@ -1276,7 +1276,7 @@ async fn resolve_reflog_by_date(
   git_dir : String,
   refname : String,
   at_time : Int64,
-  quiet? : Bool = false,
+  quiet~ : Bool = false,
 ) -> @bitcore.ObjectId? raise Error {
   let entries = @bitrepo.read_reflog(fs, git_dir, refname)
   let len = entries.length()
@@ -1358,7 +1358,7 @@ async fn resolve_reflog_selector(
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,
   spec : String,
-  quiet? : Bool = false,
+  quiet~ : Bool = false,
 ) -> @bitcore.ObjectId? raise Error {
   match parse_reflog_selector(spec) {
     Some(parsed) => {
@@ -1422,7 +1422,7 @@ async fn resolve_reflog_selector(
 fn resolve_at_minus(
   fs : &@bitcore.RepoFileSystem,
   git_dir : String,
-  n : Int,
+  n : Int32,
 ) -> String? raise Error {
   if n <= 0 {
     return None
@@ -1455,7 +1455,7 @@ fn resolve_at_minus(
 ///|
 /// Parse @{-N} from the beginning of a spec.
 /// Returns (N, rest_of_spec) if spec starts with @{-N}.
-fn parse_at_minus_prefix(spec : String) -> (Int, String)? {
+fn parse_at_minus_prefix(spec : String) -> (Int32, String)? {
   @bitlib.parse_at_minus_prefix(spec)
 }
 
@@ -1614,7 +1614,7 @@ fn resolve_symbolic_full_name(
 }
 
 ///|
-fn shorten_oid_hex(hex : String, requested : Int) -> String {
+fn shorten_oid_hex(hex : String, requested : Int32) -> String {
   @bitlib.shorten_oid_hex(hex, requested)
 }
 
@@ -2150,10 +2150,11 @@ fn rev_parse_normalize_path(path : String) -> String {
 }
 
 ///|
+#derive(Eq)
 enum ParseoptOptType {
   ParseoptOption
   ParseoptGroup
-} derive(Eq)
+}
 
 ///|
 pub extend ParseoptOptType with Eq::{not_equal, equal}
@@ -2257,7 +2258,7 @@ fn parseopt_split_lines(s : String) -> Array[String] {
 ///|
 async fn parseopt_parse_spec(
   lines : Array[String],
-  start : Int,
+  start : Int32,
 ) -> Array[ParseoptOpt] raise Error {
   let opts : Array[ParseoptOpt] = []
   for i = start; i < lines.length(); i = i + 1 {
@@ -2375,7 +2376,7 @@ async fn parseopt_parse_spec(
 }
 
 ///|
-fn parseopt_find_space(s : String) -> Int? {
+fn parseopt_find_space(s : String) -> Int32? {
   @bitlib.parseopt_find_space(s)
 }
 
@@ -2385,7 +2386,7 @@ fn parseopt_skipspaces(s : String) -> String {
 }
 
 ///|
-fn parseopt_find_flags(s : String) -> Int {
+fn parseopt_find_flags(s : String) -> Int32 {
   @bitlib.parseopt_find_flags(s)
 }
 
@@ -2599,7 +2600,7 @@ fn parseopt_argh_is_literal(argh : String) -> Bool {
 ///|
 fn parseopt_write_padded_help(
   out : StringBuilder,
-  pos : Int,
+  pos : Int32,
   help_text : String,
 ) -> Unit {
   let usage_opts_width = 26
@@ -2697,7 +2698,7 @@ async fn parseopt_parse_args(
 
 ///|
 enum ParseoptMatchResult {
-  ParseoptMatchOk(String, Int)
+  ParseoptMatchOk(String, Int32)
   ParseoptMatchError(String)
 }
 
@@ -2707,7 +2708,7 @@ fn parseopt_match_long(
   opts : Array[ParseoptOpt],
   stuck_long : Bool,
   all_args : Array[String],
-  arg_idx : Int,
+  arg_idx : Int32,
 ) -> ParseoptMatchResult {
   let arg_without_dashes = String::unsafe_substring(
     arg,
@@ -2863,7 +2864,7 @@ fn parseopt_format_matched_long(
   opt_value : String?,
   stuck_long : Bool,
   all_args : Array[String],
-  arg_idx : Int,
+  arg_idx : Int32,
 ) -> ParseoptMatchResult {
   let out = StringBuilder()
   let mut consumed = 1
@@ -2931,7 +2932,7 @@ fn parseopt_match_short(
   opts : Array[ParseoptOpt],
   stuck_long : Bool,
   all_args : Array[String],
-  arg_idx : Int,
+  arg_idx : Int32,
 ) -> ParseoptMatchResult {
   let out = StringBuilder()
   let mut consumed = 1
@@ -3006,7 +3007,7 @@ fn parseopt_match_short(
 }
 
 ///|
-fn parseopt_find_char(s : String, ch : Char) -> Int? {
+fn parseopt_find_char(s : String, ch : Char) -> Int32? {
   @bitlib.parseopt_find_char(s, ch)
 }
 
@@ -3024,7 +3025,7 @@ async fn parseopt_print_string(s : String) -> Unit {
 async fn rev_parse_output_ref(
   ref_entry : (String, @bitcore.ObjectId),
   symbolic_full_name : Bool,
-  short_length : Int?,
+  short_length : Int32?,
 ) -> Unit raise Error {
   if symbolic_full_name {
     print_line(ref_entry.0)
@@ -3120,7 +3121,7 @@ async fn rev_parse_handle_range_op(
   arg : String,
   effective_arg : String,
   symbolic_full_name : Bool,
-  short_length : Int?,
+  short_length : Int32?,
   output_object_format : String?,
   quiet : Bool,
   revs_only : Bool,
@@ -3404,7 +3405,7 @@ async fn rev_parse_handle_parent_suffix(
   arg : String,
   effective_arg : String,
   symbolic_full_name : Bool,
-  short_length : Int?,
+  short_length : Int32?,
   output_object_format : String?,
   quiet : Bool,
   revs_only : Bool,
@@ -3555,7 +3556,10 @@ fn rev_parse_normalize_glob_pattern(pattern : String) -> String {
 }
 
 ///|
-fn rev_parse_detached_glob_pattern(args : Array[String], idx : Int) -> String? {
+fn rev_parse_detached_glob_pattern(
+  args : Array[String],
+  idx : Int32,
+) -> String? {
   if idx < 0 || idx >= args.length() || args[idx] != "--glob" {
     return None
   }
@@ -3566,7 +3570,7 @@ fn rev_parse_detached_glob_pattern(args : Array[String], idx : Int) -> String? {
 }
 
 ///|
-fn rev_parse_last_slash(s : String) -> Int {
+fn rev_parse_last_slash(s : String) -> Int32 {
   let chars = s.to_array()
   let mut last = -1
   for i = 0; i < chars.length(); i = i + 1 {

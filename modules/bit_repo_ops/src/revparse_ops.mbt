@@ -216,7 +216,7 @@ fn find_reachable_commit_by_message_from_many(
   git_dir : String,
   starts : Array[@object.ObjectId],
   needle : String,
-  negate? : Bool = false,
+  negate~ : Bool = false,
 ) -> @object.ObjectId? raise @object.GitError {
   let db = @bitlib.ObjectDb::load(fs, git_dir)
   let queue : Array[@object.ObjectId] = []
@@ -290,7 +290,7 @@ fn regex_like_contains(text : String, pattern : String) -> Bool {
 ///|
 fn regex_like_match_at(
   text : Array[Char],
-  start : Int,
+  start : Int32,
   pattern : Array[Char],
 ) -> Bool {
   let mut ti = start
@@ -601,7 +601,7 @@ fn commit_nth_parent(
   fs : &@types.RepoFileSystem,
   git_dir : String,
   commit_id : @object.ObjectId,
-  nth_parent : Int,
+  nth_parent : Int32,
 ) -> @object.ObjectId? raise @object.GitError {
   if nth_parent <= 0 {
     return Some(commit_id)
@@ -670,7 +670,7 @@ fn revparse_read_graft_parents(
 }
 
 ///|
-fn substring_revparse(s : String, start : Int, end : Int) -> String {
+fn substring_revparse(s : String, start : Int32, end : Int32) -> String {
   let chars = s.to_array()
   let result = StringBuilder()
   for i = start; i < end && i < chars.length(); i = i + 1 {
@@ -687,7 +687,7 @@ fn resolve_index_stage_entry(
   fs : &@types.RepoFileSystem,
   git_dir : String,
   path : String,
-  stage : Int,
+  stage : Int32,
 ) -> @object.ObjectId? raise @object.GitError {
   let index_path = git_dir + "/index"
   if !fs.is_file(index_path) {
@@ -753,7 +753,7 @@ fn resolve_index_stage_entry(
 }
 
 ///|
-fn revparse_read_u32_be(data : Bytes, pos : Int) -> Int {
+fn revparse_read_u32_be(data : Bytes, pos : Int32) -> Int32 {
   (data[pos].to_int() << 24) |
   (data[pos + 1].to_int() << 16) |
   (data[pos + 2].to_int() << 8) |
@@ -825,7 +825,7 @@ pub fn parse_upstream_push_spec(spec : String) -> (String, String, String)? {
   // e.g. fun@ny@{u} → finds @{u} at the end, branch = "fun@ny"
   // For chained specs like my-side@{u}@{1}, we need the FIRST matching @{.
   // Strategy: collect all @{ positions, then try from leftmost to rightmost.
-  let at_brace_positions : Array[Int] = []
+  let at_brace_positions : Array[Int32] = []
   for i = 0; i < len - 1; i = i + 1 {
     if chars[i] == '@' && chars[i + 1] == '{' {
       at_brace_positions.push(i)

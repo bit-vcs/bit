@@ -96,7 +96,7 @@ async test "upload-pack process: run_process_with_files works with cwd override"
   @env.set_env_var("GIT_SHIM_CWD", "/tmp")
   let stdin_data = Bytes::from_array([b'h', b'i', b'\n'])
   let (code, stdout, stderr) = run_process_with_files(
-    { cmd: "/bin/cat", args: [], extra_env: None },
+    { cmd: "/bin/cat", args: [], extra_env: None, },
     Some(stdin_data),
   ) catch {
     err => {

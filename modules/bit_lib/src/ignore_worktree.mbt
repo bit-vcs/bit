@@ -82,7 +82,7 @@ fn walk_dir_typed(
   dir : String,
   matcher : @ignore.Matcher,
   out : Array[String],
-  typed_entries : Array[(String, Int)],
+  typed_entries : Array[(String, Int32)],
 ) -> Unit raise @bit.GitError {
   let mut has_git = false
   let mut has_gitignore = false

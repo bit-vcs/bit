@@ -54,7 +54,7 @@ pub fn hex_dump(data : Bytes) -> String {
 }
 
 ///|
-fn hex_digit(n : Int) -> Char {
+fn hex_digit(n : Int32) -> Char {
   if n < 10 {
     (n + 48).unsafe_to_char() // '0' = 48
   } else {

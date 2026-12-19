@@ -1,12 +1,9 @@
 import {
   "moonbitlang/core/buffer",
-  "moonbitlang/core/compress/flate",
   "moonbitlang/core/compress/zlib" @czlib,
+  "moonbitlang/core/int",
 }
 
 options(
-  "allow-experimental-packages": [
-    "moonbitlang/core/compress/flate",
-    "moonbitlang/core/compress/zlib",
-  ],
+  "allow-experimental-packages": [ "moonbitlang/core/compress/zlib" ],
 )

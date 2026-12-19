@@ -37,36 +37,36 @@ let graph_merge_chars : Array[Char] = ['/', '|', '\\']
 struct GitGraph {
   mut commit : String
   mut commit_is_boundary : Bool
-  mut num_parents : Int
-  mut width : Int
-  mut expansion_row : Int
-  mut state : Int
-  mut prev_state : Int
-  mut commit_index : Int
-  mut prev_commit_index : Int
-  mut merge_layout : Int
-  mut edges_added : Int
-  mut prev_edges_added : Int
-  mut num_columns : Int
-  mut num_new_columns : Int
-  mut mapping_size : Int
+  mut num_parents : Int32
+  mut width : Int32
+  mut expansion_row : Int32
+  mut state : Int32
+  mut prev_state : Int32
+  mut commit_index : Int32
+  mut prev_commit_index : Int32
+  mut merge_layout : Int32
+  mut edges_added : Int32
+  mut prev_edges_added : Int32
+  mut num_columns : Int32
+  mut num_new_columns : Int32
+  mut mapping_size : Int32
   mut columns : Array[String]
   mut new_columns : Array[String]
-  mut mapping : Array[Int]
-  mut old_mapping : Array[Int]
+  mut mapping : Array[Int32]
+  mut old_mapping : Array[Int32]
   mut cur_parents : Array[String]
   shown : Map[String, Bool]
   first_parent_only : Bool
   // --graph-lane-limit=<n>: cap the number of visible lanes; lanes at or
   // beyond this index are replaced with a "~" truncation mark. 0 (or any
   // value <= 0) means no limit. Mirrors git's revs->graph_max_lanes.
-  graph_max_lanes : Int
+  graph_max_lanes : Int32
 }
 
 ///|
 /// Port of git's graph_needs_truncation(): true when `lane` is at or beyond
 /// the configured lane limit. Values <= 0 mean no limit.
-fn graph_needs_truncation(g : GitGraph, lane : Int) -> Bool {
+fn graph_needs_truncation(g : GitGraph, lane : Int32) -> Bool {
   g.graph_max_lanes > 0 && lane >= g.graph_max_lanes
 }
 
@@ -74,7 +74,7 @@ fn graph_needs_truncation(g : GitGraph, lane : Int) -> Bool {
 fn GitGraph::new(
   shown : Map[String, Bool],
   first_parent_only : Bool,
-  graph_max_lanes : Int,
+  graph_max_lanes : Int32,
 ) -> GitGraph {
   {
     commit: "",
@@ -134,13 +134,13 @@ fn graph_interesting_parents(
 }
 
 ///|
-fn graph_update_state(g : GitGraph, s : Int) -> Unit {
+fn graph_update_state(g : GitGraph, s : Int32) -> Unit {
   g.prev_state = g.state
   g.state = s
 }
 
 ///|
-fn graph_ensure_capacity(g : GitGraph, n : Int) -> Unit {
+fn graph_ensure_capacity(g : GitGraph, n : Int32) -> Unit {
   while g.columns.length() < n {
     g.columns.push("")
   }
@@ -157,7 +157,7 @@ fn graph_ensure_capacity(g : GitGraph, n : Int) -> Unit {
 }
 
 ///|
-fn graph_find_new_column_by_commit(g : GitGraph, commit : String) -> Int {
+fn graph_find_new_column_by_commit(g : GitGraph, commit : String) -> Int32 {
   for i in 0..<g.num_new_columns {
     if g.new_columns[i] == commit {
       return i
@@ -167,12 +167,12 @@ fn graph_find_new_column_by_commit(g : GitGraph, commit : String) -> Int {
 }
 
 ///|
-fn graph_num_dashed_parents(g : GitGraph) -> Int {
+fn graph_num_dashed_parents(g : GitGraph) -> Int32 {
   g.num_parents + g.merge_layout - 3
 }
 
 ///|
-fn graph_num_expansion_rows(g : GitGraph) -> Int {
+fn graph_num_expansion_rows(g : GitGraph) -> Int32 {
   graph_num_dashed_parents(g) * 2
 }
 
@@ -203,7 +203,7 @@ fn graph_is_mapping_correct(g : GitGraph) -> Bool {
 fn graph_insert_into_new_columns(
   g : GitGraph,
   commit : String,
-  idx : Int,
+  idx : Int32,
 ) -> Unit {
   let mut i = graph_find_new_column_by_commit(g, commit)
   let mut mapping_idx = 0

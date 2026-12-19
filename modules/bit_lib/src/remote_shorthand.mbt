@@ -1,11 +1,12 @@
 ///| Clone target result facade type for backward compatibility.
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GitHubShorthand {
   Repo(String, String?) // github_url, ref?
   Subdir(String, String, String?) // github_url, subdir_path, ref?
   File(String, String) // raw_url, filename
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GitHubShorthand with Eq::{not_equal, equal}

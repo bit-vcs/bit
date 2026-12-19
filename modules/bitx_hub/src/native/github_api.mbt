@@ -94,7 +94,11 @@ async fn gh_api_collect_output(
   ) catch {
     err => raise @bit.GitError::IoError("gh api failed: \{err}")
   }
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let out = @utf8.decode(stdout) catch { _ => "" }
   if code != 0 {
     let err_text = @utf8.decode(stderr) catch { _ => "" }
@@ -144,8 +148,8 @@ fn parse_json_object_from_api(
 /// List issues via gh api repos/{owner}/{repo}/issues
 pub async fn github_list_issues(
   repo : String,
-  since? : String = "",
-  state? : String = "open",
+  since~ : String = "",
+  state~ : String = "open",
 ) -> Array[@hub.GhIssue] raise @bit.GitError {
   let args : Array[String] = [
     "api",
@@ -185,8 +189,8 @@ pub async fn github_list_issues(
 /// List pull requests via gh api repos/{owner}/{repo}/pulls
 pub async fn github_list_prs(
   repo : String,
-  since? : String = "",
-  state? : String = "open",
+  since~ : String = "",
+  state~ : String = "open",
 ) -> Array[@hub.GhPullRequest] raise @bit.GitError {
   let args : Array[String] = [
     "api",
@@ -219,8 +223,8 @@ pub async fn github_list_prs(
 /// List comments on an issue/PR via gh api repos/{owner}/{repo}/issues/{number}/comments
 pub async fn github_list_comments(
   repo : String,
-  number : Int,
-  since? : String = "",
+  number : Int32,
+  since~ : String = "",
 ) -> Array[@hub.GhComment] raise @bit.GitError {
   let args : Array[String] = [
     "api",
@@ -283,12 +287,12 @@ pub async fn github_create_issue(
 /// Update an issue via gh api repos/{owner}/{repo}/issues/{number}
 pub async fn github_update_issue(
   repo : String,
-  number : Int,
-  title? : String = "",
-  body? : String = "",
-  state? : String = "",
-  labels? : Array[String] = [],
-  assignees? : Array[String] = [],
+  number : Int32,
+  title~ : String = "",
+  body~ : String = "",
+  state~ : String = "",
+  labels~ : Array[String] = [],
+  assignees~ : Array[String] = [],
 ) -> @hub.GhIssue raise @bit.GitError {
   let args : Array[String] = [
     "api",
@@ -329,7 +333,7 @@ pub async fn github_update_issue(
 /// Create a comment on an issue/PR via gh api repos/{owner}/{repo}/issues/{number}/comments
 pub async fn github_create_comment(
   repo : String,
-  number : Int,
+  number : Int32,
   body : String,
 ) -> @hub.GhComment raise @bit.GitError {
   let args : Array[String] = [
@@ -349,7 +353,7 @@ pub async fn github_create_comment(
 /// Update a comment via gh api repos/{owner}/{repo}/issues/comments/{comment_id}
 pub async fn github_update_comment(
   repo : String,
-  comment_id : Int,
+  comment_id : Int32,
   body : String,
 ) -> @hub.GhComment raise @bit.GitError {
   let args : Array[String] = [
@@ -369,7 +373,7 @@ pub async fn github_update_comment(
 /// Delete a comment via gh api repos/{owner}/{repo}/issues/comments/{comment_id}
 pub async fn github_delete_comment(
   repo : String,
-  comment_id : Int,
+  comment_id : Int32,
 ) -> Unit raise @bit.GitError {
   let args : Array[String] = [
     "api",

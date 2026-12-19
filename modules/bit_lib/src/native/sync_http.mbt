@@ -63,7 +63,7 @@ pub async fn pull_http(
   root : String,
   remote : String,
   prefer_v2 : Bool,
-  rebase? : Bool = false,
+  rebase~ : Bool = false,
 ) -> @bit.ObjectId? raise @bit.GitError {
   let git_dir = sync_join_path(root, ".git")
   // Repository access is synchronous by contract, so collect local
@@ -125,8 +125,8 @@ pub async fn push_http(
   root : String,
   remote_url : String,
   refname : String,
-  remote_name? : String = "",
-  force? : Bool = false,
+  remote_name~ : String = "",
+  force~ : Bool = false,
 ) -> String raise @bit.GitError {
   let git_dir = sync_join_path(root, ".git")
   let actual_git_dir = if rfs.is_file(git_dir) {

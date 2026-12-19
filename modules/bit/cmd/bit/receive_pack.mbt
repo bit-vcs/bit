@@ -37,7 +37,9 @@ async fn handle_receive_pack(args : Array[String]) -> Unit {
     root + "/.git"
   }
   if is_sha256_repo(git_dir) {
-    @stdio.stderr.write(@utf8.encode("bit: SHA256 repositories are not supported\n"))
+    @stdio.stderr.write(
+      @utf8.encode("bit: SHA256 repositories are not supported\n"),
+    )
     @sys.exit(1)
   }
   // Read push-related config
@@ -293,7 +295,10 @@ async fn receive_collect_alternate_haves(
         ) catch {
           _ => continue
         }
-        let (code, stdout) = (proc_result.exit_code, proc_result.stdout_binary())
+        let (code, stdout) = (
+          proc_result.exit_code,
+          proc_result.stdout_binary(),
+        )
         if code != 0 {
           continue
         }
@@ -504,7 +509,11 @@ async fn receive_run_hook(
   ) catch {
     _ => return true
   }
-  let (code, _stdout_data, stderr_data) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _stdout_data, stderr_data) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   // Write hook stdout+stderr to our stderr (hooks use exec >&2)
   let stderr_bytes = stderr_data
   if stderr_bytes.length() > 0 {
@@ -634,7 +643,11 @@ async fn receive_run_proc_receive_hook(
           } : @bitlib.ReceivePackProcResult)
       })
   }
-  let (code, stdout_data, stderr_data) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout_data, stderr_data) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   // Write proc-receive hook stderr to our stderr (for hook diagnostics)
   let stderr_bytes = stderr_data
   if stderr_bytes.length() > 0 {
@@ -855,7 +868,7 @@ fn receive_build_status_with_version(
   result : @bitlib.ReceivePackResult,
   proc_results : Array[@bitlib.ReceivePackProcResult],
   _use_v2 : Bool,
-  original_updates? : Array[@bitlib.RefUpdate] = [],
+  original_updates~ : Array[@bitlib.RefUpdate] = [],
 ) -> Bytes {
   @bitlib.receive_build_status_response_with_proc(
     result,

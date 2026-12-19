@@ -52,8 +52,8 @@ async fn handle_rev_list(args : Array[String]) -> Unit raise Error {
   let fs = OsFs::new()
   let git_dir = find_git_dir(fs)
   check_commit_graph_paranoia(fs, git_dir)
-  let mut max_count : Int? = None
-  let mut max_count_oldest : Int? = None
+  let mut max_count : Int32? = None
+  let mut max_count_oldest : Int32? = None
   let mut skip_count = 0
   let mut count_only = false
   let mut objects = false
@@ -81,8 +81,8 @@ async fn handle_rev_list(args : Array[String]) -> Unit raise Error {
   let mut right_only = false
   let mut cherry_pick = false
   let mut cherry_mark = false
-  let mut max_parents : Int? = None
-  let mut min_parents : Int? = None
+  let mut max_parents : Int32? = None
+  let mut min_parents : Int32? = None
   let mut graph = false
   let mut no_walk = false
   let mut maximal_only = false
@@ -544,8 +544,9 @@ async fn handle_rev_list(args : Array[String]) -> Unit raise Error {
   if missing_only {
     let other = if count_only {
       Some("--count")
-    } else if args.iter().any(a => a == "--disk-usage" ||
-        a.has_prefix("--disk-usage=")) {
+    } else if args
+      .iter()
+      .any(a => a == "--disk-usage" || a.has_prefix("--disk-usage=")) {
       Some("--disk-usage")
     } else {
       None
@@ -1234,7 +1235,7 @@ fn rev_list_commit_parent_count(
   db : @bitlib.ObjectDb,
   fs : &@bitcore.RepoFileSystem,
   id : @bitcore.ObjectId,
-) -> Int {
+) -> Int32 {
   match rev_list_load_commit_info(db, fs, id) {
     Some(info) => info.parents.length()
     None => 0
@@ -1482,7 +1483,7 @@ fn rev_list_is_long_numeric_option(arg : String) -> Bool {
 }
 
 ///|
-async fn rev_list_parse_int_or_die(value : String) -> Int raise Error {
+async fn rev_list_parse_int_or_die(value : String) -> Int32 raise Error {
   @string.parse_int(value) catch {
     _ => {
       eprint_line("fatal: not an integer: " + value)
@@ -1494,10 +1495,10 @@ async fn rev_list_parse_int_or_die(value : String) -> Int raise Error {
 
 ///|
 fn rev_list_window(
-  length : Int,
-  skip_count : Int,
-  max_count : Int?,
-) -> (Int, Int) {
+  length : Int32,
+  skip_count : Int32,
+  max_count : Int32?,
+) -> (Int32, Int32) {
   @bitlib.rev_list_window(length, skip_count, max_count)
 }
 
@@ -1507,7 +1508,7 @@ fn walk_commits_to_map(
   fs : OsFs,
   start : @bitcore.ObjectId,
   out : Map[String, Bool],
-  first_parent? : Bool = false,
+  first_parent~ : Bool = false,
 ) -> Unit {
   let queue : Array[@bitcore.ObjectId] = [start]
   while queue.length() > 0 {
@@ -1545,9 +1546,9 @@ fn collect_tree_objects(
   tree_id : @bitcore.ObjectId,
   out : Array[(@bitcore.ObjectId, String)],
   visited : Map[String, Bool],
-  parent_path? : String = "",
-  missing? : RevListMissing = RevListMissing::new(""),
-  git_dir? : String = "",
+  parent_path~ : String = "",
+  missing~ : RevListMissing = RevListMissing::new(""),
+  git_dir~ : String = "",
 ) -> Unit {
   let hex = tree_id.to_hex()
   if visited.contains(hex) {
@@ -1609,7 +1610,7 @@ fn collect_tree_objects_excluding_index(
   out : Array[(@bitcore.ObjectId, String)],
   visited : Map[String, Bool],
   indexed_path_ids : Map[String, String],
-  parent_path? : String = "",
+  parent_path~ : String = "",
 ) -> Unit {
   let hex = tree_id.to_hex()
   if visited.contains(hex) {
@@ -1712,7 +1713,7 @@ fn rev_list_collect_matching_index_trees(
   visible : Array[(@bitcore.ObjectId, String)],
   unique_ids : Map[String, Bool],
   path_ids : Map[String, String],
-  parent_path? : String = "",
+  parent_path~ : String = "",
 ) -> Bool raise Error {
   let obj = db.get(fs, tree_id)
   match obj {
@@ -1766,7 +1767,7 @@ fn rev_list_collect_matching_index_trees(
 }
 
 ///|
-fn rev_list_tree_mode_to_int(mode : String) -> Int {
+fn rev_list_tree_mode_to_int(mode : String) -> Int32 {
   match mode {
     "100644" => 0o100644
     "100755" => 0o100755
@@ -1921,7 +1922,7 @@ fn emit_revindex_trace(fs : OsFs, kind : String) -> Unit {
 
 ///|
 /// Find ".." or "..." in a rev-list argument. Returns (position, is_symmetric).
-fn rev_list_find_range_dots(arg : String) -> (Int, Bool)? {
+fn rev_list_find_range_dots(arg : String) -> (Int32, Bool)? {
   @bitlib.rev_list_find_range_dots(arg)
 }
 
@@ -1955,7 +1956,7 @@ fn rev_list_topo_sort_impl(
     return
   }
   // Build commit set and lookup maps
-  let commit_set : Map[String, Int] = Map([]) // hex -> index in commits
+  let commit_set : Map[String, Int32] = Map([]) // hex -> index in commits
   for idx, id in commits {
     commit_set[id.to_hex()] = idx
   }
@@ -1987,7 +1988,7 @@ fn rev_list_topo_sort_impl(
   // Build in-degree: number of children in the result set for each commit.
   // A commit's in-degree is incremented for each other commit that lists it
   // as a parent.
-  let in_degree : Map[String, Int] = Map([])
+  let in_degree : Map[String, Int32] = Map([])
   for id in commits {
     in_degree[id.to_hex()] = 0
   }

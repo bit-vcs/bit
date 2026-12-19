@@ -27,7 +27,7 @@ fn json_int64(obj : Map[String, Json], key : String, fallback : Int64) -> Int64 
 }
 
 ///|
-fn json_int(obj : Map[String, Json], key : String, fallback : Int) -> Int {
+fn json_int(obj : Map[String, Json], key : String, fallback : Int32) -> Int32 {
   match obj.get(key) {
     Some(Json::Number(value, ..)) => value.to_int()
     _ => fallback

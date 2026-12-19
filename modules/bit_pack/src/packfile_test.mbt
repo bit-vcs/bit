@@ -5,32 +5,56 @@ test "packfile magic and version" {
   let packfile = @bit_pack.create_blob_packfile(content)
 
   // Check magic: "PACK"
-  inspect(packfile[0], content=(
-    #|80
-  )) // 'P'
-  inspect(packfile[1], content=(
-    #|65
-  )) // 'A'
-  inspect(packfile[2], content=(
-    #|67
-  )) // 'C'
-  inspect(packfile[3], content=(
-    #|75
-  )) // 'K'
+  inspect(
+    packfile[0],
+    content=(
+      #|80
+    ),
+  ) // 'P'
+  inspect(
+    packfile[1],
+    content=(
+      #|65
+    ),
+  ) // 'A'
+  inspect(
+    packfile[2],
+    content=(
+      #|67
+    ),
+  ) // 'C'
+  inspect(
+    packfile[3],
+    content=(
+      #|75
+    ),
+  ) // 'K'
 
   // Check version: 2
-  inspect(packfile[4], content=(
-    #|0
-  ))
-  inspect(packfile[5], content=(
-    #|0
-  ))
-  inspect(packfile[6], content=(
-    #|0
-  ))
-  inspect(packfile[7], content=(
-    #|2
-  ))
+  inspect(
+    packfile[4],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[5],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[6],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[7],
+    content=(
+      #|2
+    ),
+  )
 }
 
 ///|
@@ -39,18 +63,30 @@ test "packfile object count" {
   let packfile = @bit_pack.create_blob_packfile(content)
 
   // Check object count: 1
-  inspect(packfile[8], content=(
-    #|0
-  ))
-  inspect(packfile[9], content=(
-    #|0
-  ))
-  inspect(packfile[10], content=(
-    #|0
-  ))
-  inspect(packfile[11], content=(
-    #|1
-  ))
+  inspect(
+    packfile[8],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[9],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[10],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[11],
+    content=(
+      #|1
+    ),
+  )
 }
 
 ///|
@@ -60,9 +96,12 @@ test "packfile blob type encoding" {
 
   // First object byte: type=3 (blob), size=5
   // Format: [MSB=0 | type=011 | size=0101] = 0b00110101 = 0x35
-  inspect(packfile[12], content=(
-    #|53
-  ))
+  inspect(
+    packfile[12],
+    content=(
+      #|53
+    ),
+  )
 }
 
 ///|
@@ -79,12 +118,18 @@ test "packfile with larger size" {
   // Size=100, type=3
   // First byte: MSB=1 (continue), type=011, size_low=100&0xf=4 → 0b10110100 = 0xb4
   // Second byte: MSB=0, size_rest=100>>4=6 → 0b00000110 = 0x06
-  inspect(packfile[12], content=(
-    #|180
-  ))
-  inspect(packfile[13], content=(
-    #|6
-  ))
+  inspect(
+    packfile[12],
+    content=(
+      #|180
+    ),
+  )
+  inspect(
+    packfile[13],
+    content=(
+      #|6
+    ),
+  )
 }
 
 ///|
@@ -110,18 +155,30 @@ test "packfile multiple objects" {
   let packfile = @bit_pack.create_packfile([obj1, obj2])
 
   // Check object count: 2
-  inspect(packfile[8], content=(
-    #|0
-  ))
-  inspect(packfile[9], content=(
-    #|0
-  ))
-  inspect(packfile[10], content=(
-    #|0
-  ))
-  inspect(packfile[11], content=(
-    #|2
-  ))
+  inspect(
+    packfile[8],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[9],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[10],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[11],
+    content=(
+      #|2
+    ),
+  )
 }
 
 ///|
@@ -203,7 +260,11 @@ test "packfile writer metadata uses the requested SHA-256 object IDs" {
   )
 
   let expected = @bit_pack.build_pack_index(pack, hash_size=32)
-  let actual = @bit_pack.build_pack_index_from_objects(pack, written, hash_size=32)
+  let actual = @bit_pack.build_pack_index_from_objects(
+    pack,
+    written,
+    hash_size=32,
+  )
   assert_true(written[0].id.bytes.length() == 32)
   assert_true(actual.length() == expected.length())
   for i in 0..<actual.length() {
@@ -233,18 +294,30 @@ test "create commit packfile" {
   assert_true(commit_id.to_hex().length() == 40)
 
   // Verify packfile has 3 objects
-  inspect(packfile[8], content=(
-    #|0
-  ))
-  inspect(packfile[9], content=(
-    #|0
-  ))
-  inspect(packfile[10], content=(
-    #|0
-  ))
-  inspect(packfile[11], content=(
-    #|3
-  ))
+  inspect(
+    packfile[8],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[9],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[10],
+    content=(
+      #|0
+    ),
+  )
+  inspect(
+    packfile[11],
+    content=(
+      #|3
+    ),
+  )
 }
 
 ///|
@@ -253,9 +326,12 @@ test "encode type and size small" {
   @bit_pack.encode_type_and_size(3, 5, result) // blob, size=5
   inspect(result.length(), content="1")
   // 0b00110101 = 0x35
-  inspect(result[0], content=(
-    #|53
-  ))
+  inspect(
+    result[0],
+    content=(
+      #|53
+    ),
+  )
 }
 
 ///|
@@ -265,12 +341,18 @@ test "encode type and size medium" {
   inspect(result.length(), content="2")
   // First: 0b10110100 = 0xb4
   // Second: 0b00000110 = 0x06
-  inspect(result[0], content=(
-    #|180
-  ))
-  inspect(result[1], content=(
-    #|6
-  ))
+  inspect(
+    result[0],
+    content=(
+      #|180
+    ),
+  )
+  inspect(
+    result[1],
+    content=(
+      #|6
+    ),
+  )
 }
 
 ///|
@@ -284,15 +366,24 @@ test "encode type and size large" {
   // Second: MSB=1, 0x123&0x7f=0x23 → 0b10100011 = 0xa3
   // 0x123>>7 = 0x2
   // Third: MSB=0, 0x2 → 0b00000010 = 0x02
-  inspect(result[0], content=(
-    #|180
-  ))
-  inspect(result[1], content=(
-    #|163
-  ))
-  inspect(result[2], content=(
-    #|2
-  ))
+  inspect(
+    result[0],
+    content=(
+      #|180
+    ),
+  )
+  inspect(
+    result[1],
+    content=(
+      #|163
+    ),
+  )
+  inspect(
+    result[2],
+    content=(
+      #|2
+    ),
+  )
 }
 
 // =============================================================================

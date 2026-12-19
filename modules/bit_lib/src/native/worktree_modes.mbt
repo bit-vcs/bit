@@ -163,7 +163,10 @@ async fn apply_symlink(
 }
 
 ///|
-async fn apply_file_mode(path : String, mode : Int) -> Unit raise @bit.GitError {
+async fn apply_file_mode(
+  path : String,
+  mode : Int32,
+) -> Unit raise @bit.GitError {
   // chmod follows symlinks: never change the mode of whatever a worktree
   // symlink points to.
   let is_symlink = try (
@@ -210,22 +213,22 @@ async fn remove_path_if_exists(path : String) -> Unit raise @bit.GitError {
 ///|
 
 ///|
-fn is_executable_mode_int(mode : Int) -> Bool {
+fn is_executable_mode_int(mode : Int32) -> Bool {
   mode == 0o100755
 }
 
 ///|
-fn is_symlink_mode_int(mode : Int) -> Bool {
+fn is_symlink_mode_int(mode : Int32) -> Bool {
   mode == 0o120000
 }
 
 ///|
-fn is_regular_file_mode_int(mode : Int) -> Bool {
+fn is_regular_file_mode_int(mode : Int32) -> Bool {
   mode == 0o100644 || mode == 0o100755
 }
 
 ///|
-fn is_gitlink_mode_int(mode : Int) -> Bool {
+fn is_gitlink_mode_int(mode : Int32) -> Bool {
   mode == 0o160000
 }
 

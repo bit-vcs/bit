@@ -2,16 +2,16 @@
 
 ///|
 priv struct LibJsHostFs {
-  host_id : Int
+  host_id : Int32
 }
 
 ///|
-fn LibJsHostFs::new(host_id : Int) -> LibJsHostFs {
+fn LibJsHostFs::new(host_id : Int32) -> LibJsHostFs {
   { host_id, }
 }
 
 ///|
-fn js_make_host_fs(host_id : Int) -> LibJsHostFs {
+fn js_make_host_fs(host_id : Int32) -> LibJsHostFs {
   LibJsHostFs::new(host_id)
 }
 
@@ -46,7 +46,7 @@ extern "js" fn lib_js_host_last_error() -> String =
 
 ///|
 extern "js" fn lib_js_host_write_file(
-  host_id : Int,
+  host_id : Int32,
   path : String,
   content : FixedArray[Byte],
 ) -> String? =
@@ -69,7 +69,7 @@ extern "js" fn lib_js_host_write_file(
 
 ///|
 extern "js" fn lib_js_host_write_string(
-  host_id : Int,
+  host_id : Int32,
   path : String,
   content : String,
 ) -> String? =
@@ -91,7 +91,7 @@ extern "js" fn lib_js_host_write_string(
   #| }
 
 ///|
-extern "js" fn lib_js_host_mkdir_p(host_id : Int, path : String) -> String? =
+extern "js" fn lib_js_host_mkdir_p(host_id : Int32, path : String) -> String? =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -110,7 +110,10 @@ extern "js" fn lib_js_host_mkdir_p(host_id : Int, path : String) -> String? =
   #| }
 
 ///|
-extern "js" fn lib_js_host_remove_file(host_id : Int, path : String) -> String? =
+extern "js" fn lib_js_host_remove_file(
+  host_id : Int32,
+  path : String,
+) -> String? =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -129,7 +132,10 @@ extern "js" fn lib_js_host_remove_file(host_id : Int, path : String) -> String? 
   #| }
 
 ///|
-extern "js" fn lib_js_host_remove_dir(host_id : Int, path : String) -> String? =
+extern "js" fn lib_js_host_remove_dir(
+  host_id : Int32,
+  path : String,
+) -> String? =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -149,7 +155,7 @@ extern "js" fn lib_js_host_remove_dir(host_id : Int, path : String) -> String? =
 
 ///|
 extern "js" fn lib_js_host_read_file(
-  host_id : Int,
+  host_id : Int32,
   path : String,
 ) -> FixedArray[Byte]? =
   #| (hostId, path) => {
@@ -187,7 +193,7 @@ extern "js" fn lib_js_host_read_file(
 
 ///|
 extern "js" fn lib_js_host_readdir(
-  host_id : Int,
+  host_id : Int32,
   path : String,
 ) -> FixedArray[String]? =
   #| (hostId, path) => {
@@ -210,7 +216,7 @@ extern "js" fn lib_js_host_readdir(
   #| }
 
 ///|
-extern "js" fn lib_js_host_is_dir(host_id : Int, path : String) -> Bool =
+extern "js" fn lib_js_host_is_dir(host_id : Int32, path : String) -> Bool =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -225,7 +231,7 @@ extern "js" fn lib_js_host_is_dir(host_id : Int, path : String) -> Bool =
   #| }
 
 ///|
-extern "js" fn lib_js_host_is_file(host_id : Int, path : String) -> Bool =
+extern "js" fn lib_js_host_is_file(host_id : Int32, path : String) -> Bool =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -240,7 +246,10 @@ extern "js" fn lib_js_host_is_file(host_id : Int, path : String) -> Bool =
   #| }
 
 ///|
-extern "js" fn lib_js_host_mtime(host_id : Int, path : String) -> FixedArray[Int]? =
+extern "js" fn lib_js_host_mtime(
+  host_id : Int32,
+  path : String,
+) -> FixedArray[Int32]? =
   #| (hostId, path) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const host = state.hosts.get(hostId);
@@ -272,7 +281,7 @@ extern "js" fn lib_js_host_mtime(host_id : Int, path : String) -> FixedArray[Int
   #| }
 
 ///|
-extern "js" fn lib_js_create_memory_host() -> Int =
+extern "js" fn lib_js_create_memory_host() -> Int32 =
   #| () => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   const encoder = new TextEncoder();
@@ -407,7 +416,7 @@ extern "js" fn lib_js_create_memory_host() -> Int =
   #| }
 
 ///|
-extern "js" fn lib_js_destroy_host(host_id : Int) -> Unit =
+extern "js" fn lib_js_destroy_host(host_id : Int32) -> Unit =
   #| (hostId) => {
   #|   const state = globalThis.__bitGitJsState ??= { nextHostId: 1, hosts: new Map() };
   #|   state.hosts.delete(hostId);
@@ -415,20 +424,20 @@ extern "js" fn lib_js_destroy_host(host_id : Int) -> Unit =
 
 ///|
 #export_name("createMemoryHost")
-pub fn js_create_memory_host() -> Int {
+pub fn js_create_memory_host() -> Int32 {
   lib_js_create_memory_host()
 }
 
 ///|
 #export_name("destroyHost")
-pub fn js_destroy_host(host_id : Int) -> Unit {
+pub fn js_destroy_host(host_id : Int32) -> Unit {
   lib_js_destroy_host(host_id)
 }
 
 ///|
 #export_name("hostWriteString")
 pub fn js_host_write_string(
-  host_id : Int,
+  host_id : Int32,
   path : String,
   content : String,
 ) -> Result[Unit, String] {
@@ -438,7 +447,7 @@ pub fn js_host_write_string(
 ///|
 #export_name("hostReadString")
 pub fn js_host_read_string(
-  host_id : Int,
+  host_id : Int32,
   path : String,
 ) -> Result[String, String] {
   match lib_js_host_read_file(host_id, path) {

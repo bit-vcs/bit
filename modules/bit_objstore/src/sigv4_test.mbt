@@ -132,7 +132,10 @@ test "sigv4: query parameters are sorted and encoded" {
 
 ///|
 test "uri_encode: unreserved characters survive, everything else is escaped" {
-  inspect(@bit_objstore.uri_encode("abcXYZ019-._~", true), content="abcXYZ019-._~")
+  inspect(
+    @bit_objstore.uri_encode("abcXYZ019-._~", true),
+    content="abcXYZ019-._~",
+  )
   inspect(@bit_objstore.uri_encode("a/b", true), content="a%2Fb")
   inspect(@bit_objstore.uri_encode("a/b", false), content="a/b")
   inspect(@bit_objstore.uri_encode("a b+c", true), content="a%20b%2Bc")
@@ -146,8 +149,14 @@ test "endpoint_host: host is taken with its port and without the path" {
     @bit_objstore.endpoint_host("https://s3.us-east-1.amazonaws.com"),
     content="s3.us-east-1.amazonaws.com",
   )
-  inspect(@bit_objstore.endpoint_host("http://127.0.0.1:9000"), content="127.0.0.1:9000")
-  inspect(@bit_objstore.endpoint_host("https://host:9000/prefix"), content="host:9000")
+  inspect(
+    @bit_objstore.endpoint_host("http://127.0.0.1:9000"),
+    content="127.0.0.1:9000",
+  )
+  inspect(
+    @bit_objstore.endpoint_host("https://host:9000/prefix"),
+    content="host:9000",
+  )
 }
 
 ///|

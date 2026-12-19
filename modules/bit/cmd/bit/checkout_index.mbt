@@ -82,7 +82,7 @@ async fn handle_checkout_index(args : Array[String]) -> Unit raise Error {
   // Process each file
   let mut updated_entries = false
   let new_entries : Array[@bitlib.IndexEntry] = []
-  let entry_index_by_path : Map[String, Int] = Map([])
+  let entry_index_by_path : Map[String, Int32] = Map([])
   if update_index {
     for i, e in entries {
       new_entries.push(e)

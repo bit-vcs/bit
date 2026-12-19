@@ -20,7 +20,7 @@ pub fn FsStore::new(
   rfs : &@types.RepoFileSystem,
   root : String,
 ) -> FsStore {
-  { fs, rfs, root }
+  { fs, rfs, root, }
 }
 
 ///|
@@ -92,7 +92,7 @@ fn FsStore::read_opt(
 fn FsStore::walk(
   self : FsStore,
   dir : String,
-  prefix_len : Int,
+  prefix_len : Int32,
   out : Array[String],
 ) -> Unit raise @bit.GitError {
   if !self.rfs.is_dir(dir) {
@@ -202,9 +202,9 @@ pub impl ObjectStore for FsStore with fn list(self, prefix, after) {
       Some(b) => b
       None => continue
     }
-    entries.push({ key, size: body.length().to_int64(), etag: mem_etag(body) })
+    entries.push({ key, size: body.length().to_int64(), etag: mem_etag(body), })
   }
-  { entries, next: None }
+  { entries, next: None, }
 }
 
 ///|
@@ -213,4 +213,12 @@ pub impl ObjectStore for FsStore with fn supports_cas(_self) {
 }
 
 ///|
-pub extend FsStore with ObjectStore::{get_if_none_match, put, list, get_range, get, delete, supports_cas}
+pub extend FsStore with ObjectStore::{
+  get_if_none_match,
+  put,
+  list,
+  get_range,
+  get,
+  delete,
+  supports_cas,
+}

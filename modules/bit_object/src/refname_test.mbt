@@ -31,12 +31,15 @@ test "is_valid_remote_refname: only HEAD and well-formed refs/ names" {
   }
   for
     name in [
-      "../../../../tmp/x", "refs/heads/../../../../x", "refs/heads/../../heads/main", "hooks/pre-commit",
-      "capabilities^{}", "refs/heads/x\n[core]", "refs/heads/x^{}^{}", "config", "",
+      "../../../../tmp/x", "refs/heads/../../../../x", "refs/heads/../../heads/main",
+      "hooks/pre-commit", "capabilities^{}", "refs/heads/x\n[core]", "refs/heads/x^{}^{}",
+      "config", "",
     ] {
     assert_false(@bit_object.is_valid_remote_refname(name), msg=name)
   }
   assert_true(@bit_object.is_valid_remote_symref_target("refs/heads/main"))
-  assert_false(@bit_object.is_valid_remote_symref_target("refs/heads/../../../../x"))
+  assert_false(
+    @bit_object.is_valid_remote_symref_target("refs/heads/../../../../x"),
+  )
   assert_false(@bit_object.is_valid_remote_symref_target("HEAD"))
 }

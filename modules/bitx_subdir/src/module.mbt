@@ -6,7 +6,7 @@
 
 ///|
 /// gitlink mode (160000 octal = submodule)
-let gitlink_mode : Int = 57344
+let gitlink_mode : Int32 = 57344
 
 ///|
 /// サブディレクトリをモジュールとして初期化
@@ -762,7 +762,7 @@ fn trim_newlines_mod(s : String) -> String {
 }
 
 ///|
-fn skip_chars_mod(s : String, n : Int) -> String {
+fn skip_chars_mod(s : String, n : Int32) -> String {
   if n >= s.length() {
     ""
   } else {
@@ -882,7 +882,7 @@ fn module_name_to_path(name : String) -> String {
 
 ///|
 /// パスの深さをカウント
-fn count_path_depth(path : String) -> Int {
+fn count_path_depth(path : String) -> Int32 {
   let mut count = 0
   for c in path {
     if c == '/' {
@@ -894,7 +894,7 @@ fn count_path_depth(path : String) -> Int {
 
 ///|
 /// 相対パスを構築（../ を depth 回）
-fn _build_relative_path(depth : Int, subdir_path : String) -> String {
+fn _build_relative_path(depth : Int32, subdir_path : String) -> String {
   let result = StringBuilder()
   for _ in 0..<depth {
     result.write_string("../")
@@ -905,7 +905,7 @@ fn _build_relative_path(depth : Int, subdir_path : String) -> String {
 
 ///|
 /// gitdir パスを構築
-fn build_gitdir_path(depth : Int, module_name : String) -> String {
+fn build_gitdir_path(depth : Int32, module_name : String) -> String {
   let result = StringBuilder()
   for _ in 0..<depth {
     result.write_string("../")

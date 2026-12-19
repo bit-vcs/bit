@@ -331,13 +331,13 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
     // Quote config_path for shell safety (spaces in paths)
     let quoted_path = "'" + config_path.replace(old="'", new="'\\''") + "'"
     let status = @process.run(
-      "/bin/sh",
-      ["-c", editor + " " + quoted_path],
-      inherit_env=true,
-      stdin=Stdin,
-      stdout=Stdout,
-      stderr=Stderr,
-    ).exit_code
+        "/bin/sh",
+        ["-c", editor + " " + quoted_path],
+        inherit_env=true,
+        stdin=Stdin,
+        stdout=Stdout,
+        stderr=Stderr,
+      ).exit_code
     @sys.exit(status)
   }
   // Validate config syntax for read operations
@@ -500,13 +500,7 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
         match config_worktree_layer_path(fs) {
           Some(wt_path) => {
             let wt_scope = if show_scope { "worktree" } else { "" }
-            list_config(
-              fs,
-              wt_path,
-              name_only,
-              null_terminator,
-              scope=wt_scope,
-            )
+            list_config(fs, wt_path, name_only, null_terminator, scope=wt_scope)
           }
           None => ()
         }
@@ -732,14 +726,7 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
           match config_worktree_layer_path(fs) {
             Some(wt_path) =>
               if get_regexp_config(
-                  fs,
-                  wt_path,
-                  k,
-                  vp,
-                  fixed_value_mode,
-                  get_bool,
-                  get_int,
-                  name_only,
+                  fs, wt_path, k, vp, fixed_value_mode, get_bool, get_int, name_only,
                   null_terminator,
                 ) {
                 found = true
@@ -904,7 +891,7 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
         get_color,
         Some(k),
         (None : String?),
-        (None : Int?),
+        (None : Int32?),
       )
       let prefixed = get_default_scope_prefix +
         get_default_origin_prefix +
@@ -973,7 +960,7 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
               get_color,
               Some(k),
               (None : String?),
-              (None : Int?),
+              (None : Int32?),
             )
             let prefixed = get_default_scope_prefix +
               get_default_origin_prefix +
@@ -1006,7 +993,7 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
             get_color,
             Some(k),
             source_name,
-            (None : Int?),
+            (None : Int32?),
           )
           let prefixed = if from_worktree {
             (if show_scope { "worktree\t" } else { "" }) +
@@ -1070,25 +1057,25 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
       }
       match result {
         Some(val) => {
-          let line_hint : Int? = if get_path && is_config_novalue(val) {
+          let line_hint : Int32? = if get_path && is_config_novalue(val) {
             match value_source {
               Some(src) =>
                 if src == "standard input" {
                   match stdin_content {
                     Some(content) =>
                       find_config_key_line_from_content(content, k)
-                    None => (None : Int?)
+                    None => (None : Int32?)
                   }
                 } else if fs.is_file(src) {
                   let raw = decode_bytes(fs.read_file(src))
                   find_config_key_line_from_content(raw, k)
                 } else {
-                  (None : Int?)
+                  (None : Int32?)
                 }
-              None => (None : Int?)
+              None => (None : Int32?)
             }
           } else {
-            (None : Int?)
+            (None : Int32?)
           }
           let formatted = format_config_output_value(
             val,
@@ -1130,7 +1117,7 @@ async fn handle_config(args : Array[String]) -> Unit raise Error {
                 get_color,
                 Some(k),
                 (None : String?),
-                (None : Int?),
+                (None : Int32?),
               )
               let prefixed = get_default_scope_prefix +
                 get_default_origin_prefix +
@@ -1516,7 +1503,7 @@ fn remove_empty_sections(
 ) -> Array[String] {
   // Pass 1: identify section ranges
   // (header_idx, matches_target, has_keys, has_comments_inside)
-  let section_ranges : Array[(Int, Bool, Bool, Bool)] = []
+  let section_ranges : Array[(Int32, Bool, Bool, Bool)] = []
   let mut current_header_idx = -1
   let mut current_matches = false
   let mut has_keys = false
@@ -1571,7 +1558,7 @@ fn remove_empty_sections(
     )
   }
   // Collect indices of empty matching section headers
-  let remove_headers : Array[Int] = []
+  let remove_headers : Array[Int32] = []
   for range in section_ranges {
     let (idx, matches, keys, comments) = range
     if matches && !keys && !comments {
@@ -1690,7 +1677,7 @@ fn parse_config_key(key : String) -> (String, String?, String)? {
 }
 
 ///|
-fn find_config_key_line_from_content(content : String, key : String) -> Int? {
+fn find_config_key_line_from_content(content : String, key : String) -> Int32? {
   @config_parse.find_config_key_line_from_content(content, key)
 }
 
@@ -1698,8 +1685,8 @@ fn find_config_key_line_from_content(content : String, key : String) -> Int? {
 /// Join continuation lines while keeping their original starting line number.
 fn preprocess_config_lines_with_line_numbers(
   raw_lines : Array[String],
-) -> Array[(String, Int)] {
-  let result : Array[(String, Int)] = []
+) -> Array[(String, Int32)] {
+  let result : Array[(String, Int32)] = []
   let mut i = 0
   while i < raw_lines.length() {
     let mut line = raw_lines[i]
@@ -1796,8 +1783,8 @@ async fn list_config(
   config_path : String,
   name_only : Bool,
   null_terminator : Bool,
-  scope? : String = "",
-  origin? : String = "",
+  scope~ : String = "",
+  origin~ : String = "",
 ) -> Unit raise Error {
   if !fs.is_file(config_path) {
     return
@@ -1811,8 +1798,8 @@ async fn list_config_from_content(
   content : String,
   name_only : Bool,
   null_terminator : Bool,
-  scope? : String = "",
-  origin? : String = "",
+  scope~ : String = "",
+  origin~ : String = "",
 ) -> Unit raise Error {
   let lines = config_lines_from_content(content)
   let mut current_section = ""
@@ -1933,8 +1920,8 @@ async fn print_config_list_entry(
   value : String,
   name_only : Bool,
   null_terminator : Bool,
-  scope? : String = "",
-  origin? : String = "",
+  scope~ : String = "",
+  origin~ : String = "",
 ) -> Unit {
   let prefix = if origin.length() > 0 {
     origin + "\t" + (if scope.length() > 0 { scope + "\t" } else { "" })
@@ -1982,7 +1969,11 @@ fn config_worktree_layer_path(fs : &@bitcore.RepoFileSystem) -> String? {
   let git_dir = resolve_git_dir(fs, get_work_root())
   let common_config = resolve_common_git_dir(fs, git_dir) + "/config"
   let enabled = get_config_value(
-    fs, common_config, "extensions.worktreeconfig", None, false,
+    fs,
+    common_config,
+    "extensions.worktreeconfig",
+    None,
+    false,
   ) catch {
     _ => None
   }
@@ -2124,7 +2115,7 @@ fn format_config_output_value(
   get_color : Bool,
   key : String?,
   source_name : String?,
-  line_hint : Int?,
+  line_hint : Int32?,
 ) -> String raise Error {
   // Value-less keys: --bool and --bool-or-int return "true"
   if is_config_novalue(val) {
@@ -2331,13 +2322,13 @@ async fn delegate_config_to_real_git(args : Array[String]) -> Unit {
     argv.push(arg)
   }
   let code = @process.run(
-    real_git,
-    argv,
-    inherit_env=true,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      real_git,
+      argv,
+      inherit_env=true,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }
 
@@ -2409,9 +2400,9 @@ fn config_regex_matches(text : String, pattern : String) -> Bool {
 ///|
 fn regex_match_here(
   tc : Array[Char],
-  ti : Int,
+  ti : Int32,
   pc : Array[Char],
-  pi : Int,
+  pi : Int32,
 ) -> Bool {
   if pi >= pc.length() {
     return true
@@ -2455,11 +2446,11 @@ fn regex_match_here(
 ///|
 fn regex_match_star(
   tc : Array[Char],
-  ti : Int,
+  ti : Int32,
   pc : Array[Char],
-  atom_pi : Int,
-  _atom_end : Int,
-  rest_pi : Int,
+  atom_pi : Int32,
+  _atom_end : Int32,
+  rest_pi : Int32,
 ) -> Bool {
   // Greedy: match as many as possible, then backtrack
   let mut max_ti = ti
@@ -2478,7 +2469,7 @@ fn regex_match_star(
 
 ///|
 /// Returns the end position (exclusive) of the atom starting at pi.
-fn regex_atom_end(pc : Array[Char], pi : Int) -> Int {
+fn regex_atom_end(pc : Array[Char], pi : Int32) -> Int32 {
   if pc[pi] == '\\' && pi + 1 < pc.length() {
     pi + 2
   } else if pc[pi] == '[' {
@@ -2504,7 +2495,7 @@ fn regex_atom_end(pc : Array[Char], pi : Int) -> Int {
 }
 
 ///|
-fn regex_atom_matches_char(pc : Array[Char], pi : Int, c : Char) -> Bool {
+fn regex_atom_matches_char(pc : Array[Char], pi : Int32, c : Char) -> Bool {
   if pc[pi] == '.' {
     true
   } else if pc[pi] == '\\' && pi + 1 < pc.length() {
@@ -2517,7 +2508,7 @@ fn regex_atom_matches_char(pc : Array[Char], pi : Int, c : Char) -> Bool {
 }
 
 ///|
-fn regex_char_class_matches(pc : Array[Char], pi : Int, c : Char) -> Bool {
+fn regex_char_class_matches(pc : Array[Char], pi : Int32, c : Char) -> Bool {
   let mut i = pi + 1
   let negate = i < pc.length() && pc[i] == '^'
   if negate {
@@ -3097,7 +3088,7 @@ fn count_config_matches(
   section : String,
   subsection : String?,
   name_l : String,
-) -> Int {
+) -> Int32 {
   let mut in_section = false
   let mut count = 0
   for line in lines {
@@ -3393,8 +3384,8 @@ async fn get_regexp_config(
   get_int : Bool,
   name_only : Bool,
   null_terminator : Bool,
-  scope? : String = "",
-  origin? : String = "",
+  scope~ : String = "",
+  origin~ : String = "",
 ) -> Bool raise Error {
   if !fs.is_file(config_path) {
     return false
@@ -3427,8 +3418,8 @@ async fn get_regexp_config_from_content(
   name_only : Bool,
   null_terminator : Bool,
   source_name : String,
-  scope? : String = "",
-  origin? : String = "",
+  scope~ : String = "",
+  origin~ : String = "",
 ) -> Bool raise Error {
   let prefix = if origin.length() > 0 {
     origin + "\t" + (if scope.length() > 0 { scope + "\t" } else { "" })
@@ -3518,7 +3509,7 @@ async fn get_regexp_config_from_content(
                   false,
                   Some(full_key),
                   Some(source_name),
-                  (None : Int?),
+                  (None : Int32?),
                 )
                 if null_terminator {
                   print_nul_terminated(prefix + full_key + "\n" + formatted)
@@ -3782,7 +3773,7 @@ fn glob_match_url(pattern : String, text : String) -> Bool {
 }
 
 ///|
-fn glob_match_impl(pat : String, pi : Int, text : String, ti : Int) -> Bool {
+fn glob_match_impl(pat : String, pi : Int32, text : String, ti : Int32) -> Bool {
   let plen = pat.length()
   let tlen = text.length()
   let mut pi = pi

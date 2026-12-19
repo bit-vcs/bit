@@ -466,7 +466,7 @@ pub fn parse_pr_comment(text : String) -> PrComment raise PrError {
   let mut created_at : Int64 = 0
   let mut reply_to : String? = None
   let mut file_path : String? = None
-  let mut line_number : Int? = None
+  let mut line_number : Int32? = None
   let mut commit_id : @bit.ObjectId? = None
   let body_lines : Array[String] = []
   let mut in_body = false
@@ -624,7 +624,7 @@ fn parse_int64(s : String) -> Int64 {
 }
 
 ///|
-fn parse_int(s : String) -> Int {
+fn parse_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {

@@ -63,7 +63,7 @@ fn parse_hub_issue_sync_push_options(
     }
     i += 1
   }
-  { repo, github_flag, apply, include_prs, comments_mode, force_remote, help }
+  { repo, github_flag, apply, include_prs, comments_mode, force_remote, help, }
 }
 
 ///|

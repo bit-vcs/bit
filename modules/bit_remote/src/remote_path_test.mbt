@@ -64,7 +64,10 @@ test "remote/path: resolve_gitdir leaves a drive-relative target as is" {
   // Like git, `C:relative` has a drive prefix and is not glued onto the
   // .git file's directory; it stays distinct from `C:/relative`.
   let fs = gitdir_fixture("C:/linked/.git", "C:relative")
-  @test.assert_eq(@bit_remote.resolve_gitdir(fs, "C:/linked/.git"), "C:relative")
+  @test.assert_eq(
+    @bit_remote.resolve_gitdir(fs, "C:/linked/.git"),
+    "C:relative",
+  )
 }
 
 ///|

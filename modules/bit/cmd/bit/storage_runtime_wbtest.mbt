@@ -94,7 +94,7 @@ fn cmd_storage_init_command() -> @runtime.StorageCommand {
 
 ///|
 fn cmd_storage_add_command(path : String) -> @runtime.StorageCommand {
-  @runtime.StorageCommand::Add({ add_all: false, paths: [path] })
+  @runtime.StorageCommand::Add({ add_all: false, paths: [path], })
 }
 
 ///|
@@ -235,7 +235,7 @@ test "storage runtime parser: add normal and no pathspec" {
   let parsed = storage_runtime_parse_command("add", ["--", "-file"]) catch {
     err => {
       fail("parse add failed: \{err}")
-      @runtime.StorageCommand::Add({ add_all: false, paths: [] })
+      @runtime.StorageCommand::Add({ add_all: false, paths: [], })
     }
   }
   match parsed {
@@ -306,7 +306,7 @@ test "storage runtime parser: log normal and revision invalid" {
   ]) catch {
     err => {
       fail("parse log failed: \{err}")
-      @runtime.StorageCommand::Log({ oneline: false, max_count: 0 })
+      @runtime.StorageCommand::Log({ oneline: false, max_count: 0, })
     }
   }
   match parsed {
@@ -356,7 +356,7 @@ test "storage runtime parser: write-tree normal and invalid option" {
   let parsed = storage_runtime_parse_command("write-tree", ["--prefix=sub/"]) catch {
     err => {
       fail("parse write-tree failed: \{err}")
-      @runtime.StorageCommand::WriteTree({ prefix: None, missing_ok: false })
+      @runtime.StorageCommand::WriteTree({ prefix: None, missing_ok: false, })
     }
   }
   match parsed {
@@ -369,7 +369,7 @@ test "storage runtime parser: write-tree normal and invalid option" {
   ]) catch {
     err => {
       fail("parse write-tree failed: \{err}")
-      @runtime.StorageCommand::WriteTree({ prefix: None, missing_ok: false })
+      @runtime.StorageCommand::WriteTree({ prefix: None, missing_ok: false, })
     }
   }
   match parsed_missing {

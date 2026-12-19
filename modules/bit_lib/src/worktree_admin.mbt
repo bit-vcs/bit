@@ -115,12 +115,12 @@ pub fn create_worktree(
   root : String,
   worktree_path : String,
   commit_ish : String?,
-  detach? : Bool = false,
-  force? : Bool = false,
+  detach~ : Bool = false,
+  force~ : Bool = false,
   new_branch~ : String?,
-  relative_paths? : Bool? = None,
-  orphan? : Bool = false,
-  checkout_files? : Bool = true,
+  relative_paths~ : Bool? = None,
+  orphan~ : Bool = false,
+  checkout_files~ : Bool = true,
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_git_dir(rfs, root)
   let common_git_dir = resolve_commondir(rfs, git_dir)
@@ -269,8 +269,8 @@ pub fn remove_worktree(
   rfs : &@bit.RepoFileSystem,
   root : String,
   worktree_path : String,
-  force? : Bool = false,
-  force_level? : Int = 0,
+  force~ : Bool = false,
+  force_level~ : Int32 = 0,
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_git_dir(rfs, root)
   let effective_force_level = worktree_effective_force_level(force, force_level)
@@ -321,7 +321,7 @@ pub fn prune_worktrees(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  dry_run? : Bool = false,
+  dry_run~ : Bool = false,
 ) -> Array[String] raise @bit.GitError {
   let detailed = prune_worktrees_detailed(fs, rfs, root, dry_run~)
   let pruned : Array[String] = []
@@ -342,8 +342,8 @@ pub fn prune_worktrees_detailed(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  dry_run? : Bool = false,
-  expire_before_sec? : Int64? = None,
+  dry_run~ : Bool = false,
+  expire_before_sec~ : Int64? = None,
 ) -> Array[PrunedWorktreeEntry] raise @bit.GitError {
   let git_dir = resolve_git_dir(rfs, root)
   let worktrees_dir = join_path(git_dir, "worktrees")
@@ -444,7 +444,7 @@ fn prune_record(
     }
   }
   ignore(worktrees_dir)
-  pruned.push({ name: entry, reason })
+  pruned.push({ name: entry, reason, })
 }
 
 ///|
@@ -489,7 +489,7 @@ fn prune_resolve_gitdir_path(
 ///|
 fn prune_admin_dir_is_recent(
   admin_dir : String,
-  expire_before_sec? : Int64? = None,
+  expire_before_sec~ : Int64? = None,
 ) -> Bool {
   match expire_before_sec {
     Some(limit) => {
@@ -612,9 +612,9 @@ pub fn move_worktree(
   root : String,
   source_path : String,
   dest_path : String,
-  force? : Bool = false,
-  force_level? : Int = 0,
-  relative_paths? : Bool? = None,
+  force~ : Bool = false,
+  force_level~ : Int32 = 0,
+  relative_paths~ : Bool? = None,
 ) -> Unit raise @bit.GitError {
   let git_dir = resolve_git_dir(rfs, root)
   let effective_force_level = worktree_effective_force_level(force, force_level)
@@ -730,10 +730,11 @@ fn copy_dir_recursive_wt(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct WorktreeRepairResult {
   repaired : Array[String]
   warnings : Array[String]
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend WorktreeRepairResult with Eq::{not_equal, equal}
@@ -913,8 +914,8 @@ pub fn repair_worktree_detailed(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  worktree_paths? : Array[String] = [],
-  relative_paths? : Bool? = None,
+  worktree_paths~ : Array[String] = [],
+  relative_paths~ : Bool? = None,
 ) -> WorktreeRepairResult raise @bit.GitError {
   let git_dir = resolve_git_dir(rfs, root)
   let repaired : Array[String] = []
@@ -922,7 +923,7 @@ pub fn repair_worktree_detailed(
   let worktrees_dir = join_path(git_dir, "worktrees")
   let explicit_paths = worktree_paths.length() > 0
   if !rfs.is_dir(worktrees_dir) && !explicit_paths {
-    return { repaired, warnings }
+    return { repaired, warnings, }
   }
   let paths_to_check = worktree_repair_collect_paths(
     rfs, git_dir, root, worktree_paths,
@@ -1087,7 +1088,7 @@ pub fn repair_worktree_detailed(
       }
     }
   }
-  { repaired, warnings }
+  { repaired, warnings, }
 }
 
 ///|
@@ -1096,7 +1097,7 @@ pub fn repair_worktree(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   root : String,
-  worktree_paths? : Array[String] = [],
+  worktree_paths~ : Array[String] = [],
 ) -> Array[String] raise @bit.GitError {
   repair_worktree_detailed(fs, rfs, root, worktree_paths~).repaired
 }
@@ -1673,7 +1674,7 @@ fn find_worktree_admin_dir(
 }
 
 ///|
-fn worktree_effective_force_level(force : Bool, force_level : Int) -> Int {
+fn worktree_effective_force_level(force : Bool, force_level : Int32) -> Int32 {
   if force_level > 0 {
     force_level
   } else if force {
@@ -1816,7 +1817,7 @@ fn worktree_upsert_top_level_config_key(
 fn worktree_contains_nested_git(
   fs : &@bit.RepoFileSystem,
   path : String,
-  is_root? : Bool = true,
+  is_root~ : Bool = true,
 ) -> Bool raise @bit.GitError {
   if !fs.is_dir(path) {
     return false

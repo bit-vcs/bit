@@ -9,12 +9,12 @@ pub fn EnvProvider::new(
   get : (String) -> String?,
   current_dir : () -> String?,
 ) -> EnvProvider {
-  { get, current_dir }
+  { get, current_dir, }
 }
 
 ///|
 pub fn EnvProvider::none() -> EnvProvider {
-  { get: fn(_ : String) { None }, current_dir: () => None }
+  { get: fn(_ : String) { None }, current_dir: () => None, }
 }
 
 ///|
@@ -23,7 +23,7 @@ priv struct EnvProviderBox {
 }
 
 ///|
-let env_provider_box : EnvProviderBox = { value: EnvProvider::none() }
+let env_provider_box : EnvProviderBox = { value: EnvProvider::none(), }
 
 ///|
 pub fn set_env_provider(provider : EnvProvider) -> Unit {

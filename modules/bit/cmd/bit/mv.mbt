@@ -43,9 +43,11 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
   let dest = mv_normalize(dest_raw)
   let dest_abs = mv_abs(root, dest)
   let dest_is_dir = dest.length() == 0 ||
-    (@bitio.worktree_entry_meta_sync(fs, dest_abs) is Some(m) &&
-    !(m.kind is @bitio.WorktreeKindMeta::Symlink) &&
-    fs.is_dir(dest_abs))
+    (
+      @bitio.worktree_entry_meta_sync(fs, dest_abs) is Some(m) &&
+      !(m.kind is @bitio.WorktreeKindMeta::Symlink) &&
+      fs.is_dir(dest_abs)
+    )
   if paths.length() > 2 && !dest_is_dir {
     mv_fatal("destination '\{dest_raw}' is not a directory")
   }
@@ -88,15 +90,17 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
     let src_meta = @bitio.worktree_entry_meta_sync(fs, src_abs)
     if src.length() == 0 || src_meta is None {
       if !skip_errors {
- mv_fatal("bad source, source=\{src}, destination=\{dst}")
- }
- continue
+        mv_fatal("bad source, source=\{src}, destination=\{dst}")
+      }
+      continue
     }
     if src == dst || dst.has_prefix(src + "/") {
       if !skip_errors {
- mv_fatal("can not move directory into itself, source=\{src}, destination=\{dst}")
- }
- continue
+        mv_fatal(
+          "can not move directory into itself, source=\{src}, destination=\{dst}",
+        )
+      }
+      continue
     }
     let src_is_link = src_meta is Some(m) &&
       m.kind is @bitio.WorktreeKindMeta::Symlink
@@ -107,48 +111,56 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
       let has_entries = entries.iter().any(e => e.path.has_prefix(prefix))
       if !has_entries {
         if !skip_errors {
- mv_fatal("source directory is empty, source=\{src}, destination=\{dst}")
- }
- continue
+          mv_fatal(
+            "source directory is empty, source=\{src}, destination=\{dst}",
+          )
+        }
+        continue
       }
       if @bitio.worktree_entry_meta_sync(fs, dst_abs) is Some(_) {
         if !skip_errors {
- mv_fatal("destination already exists, source=\{src}, destination=\{dst}")
- }
- continue
+          mv_fatal(
+            "destination already exists, source=\{src}, destination=\{dst}",
+          )
+        }
+        continue
       }
     } else {
       if unmerged.contains(src) {
         if !skip_errors {
- mv_fatal("conflicted, source=\{src}, destination=\{dst}")
- }
- continue
+          mv_fatal("conflicted, source=\{src}, destination=\{dst}")
+        }
+        continue
       }
       if !by_path.contains(src) {
         if !skip_errors {
- mv_fatal("not under version control, source=\{src}, destination=\{dst}")
- }
- continue
+          mv_fatal(
+            "not under version control, source=\{src}, destination=\{dst}",
+          )
+        }
+        continue
       }
       if skip.contains(src) {
         if !skip_errors {
- mv_fatal("bad source, source=\{src}, destination=\{dst}")
- }
- continue
+          mv_fatal("bad source, source=\{src}, destination=\{dst}")
+        }
+        continue
       }
       match @bitio.worktree_entry_meta_sync(fs, dst_abs) {
         Some(m) =>
           if !force {
             if !skip_errors {
- mv_fatal("destination exists, source=\{src}, destination=\{dst}")
- }
- continue
+              mv_fatal("destination exists, source=\{src}, destination=\{dst}")
+            }
+            continue
           } else if !(m.kind is @bitio.WorktreeKindMeta::Symlink) &&
             fs.is_dir(dst_abs) {
             if !skip_errors {
- mv_fatal("cannot move directory over file, source=\{src}, destination=\{dst}")
- }
- continue
+              mv_fatal(
+                "cannot move directory over file, source=\{src}, destination=\{dst}",
+              )
+            }
+            continue
           }
         None => ()
       }
@@ -174,9 +186,11 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
     }
     if claimed.contains(dst) {
       if !skip_errors {
- mv_fatal("multiple sources for the same target, source=\{src}, destination=\{dst}")
- }
- continue
+        mv_fatal(
+          "multiple sources for the same target, source=\{src}, destination=\{dst}",
+        )
+      }
+      continue
     }
     let parent = match dst_abs.rev_find("/") {
       Some(j) => String::unsafe_substring(dst_abs, start=0, end=j)
@@ -189,7 +203,7 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
       mv_fatal("renaming '\{src}' failed: No such file or directory")
     }
     claimed[dst] = true
-    moves.push({ src, dst, gitlink })
+    moves.push({ src, dst, gitlink, })
   }
   if outside_sparse.length() > 0 {
     mv_advise_sparse(outside_sparse)
@@ -233,7 +247,11 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
             break
           } else if path.has_prefix(mv.src + "/") {
             path = mv.dst +
-              String::unsafe_substring(path, start=mv.src.length(), end=path.length())
+              String::unsafe_substring(
+                path,
+                start=mv.src.length(),
+                end=path.length(),
+              )
             break
           }
         }
@@ -245,17 +263,17 @@ async fn handle_mv(args : Array[String]) -> Unit raise Error {
       out.push(
         @bitlib.IndexStageEntry::new(
           @bitlib.IndexEntry::new(
-          path,
-          e.id,
-          e.mode,
-          e.size,
-          mtime_sec=e.mtime_sec,
-          mtime_nsec=e.mtime_nsec,
-          intent_to_add=e.intent_to_add,
-          dev=e.dev,
-          ino=e.ino,
-          uid=e.uid,
-          gid=e.gid,
+            path,
+            e.id,
+            e.mode,
+            e.size,
+            mtime_sec=e.mtime_sec,
+            mtime_nsec=e.mtime_nsec,
+            intent_to_add=e.intent_to_add,
+            dev=e.dev,
+            ino=e.ino,
+            uid=e.uid,
+            gid=e.gid,
           ),
           item.stage,
         ),

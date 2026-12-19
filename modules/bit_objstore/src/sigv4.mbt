@@ -303,5 +303,5 @@ pub fn sign_s3_request(
   } else {
     "\{config.endpoint}\{encoded_path}"
   }
-  { verb, url, headers: out_headers, body }
+  { verb, url, headers: out_headers, body, }
 }

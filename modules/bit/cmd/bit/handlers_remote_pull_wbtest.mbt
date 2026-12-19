@@ -1,8 +1,8 @@
 ///|
 test "pull: detect submodule replaced by file" {
-  let from_modes : Map[String, Int] = Map([])
+  let from_modes : Map[String, Int32] = Map([])
   from_modes["sub1"] = 0o160000
-  let to_modes : Map[String, Int] = Map([])
+  let to_modes : Map[String, Int32] = Map([])
   to_modes["sub1"] = 0o100644
   let replaced = find_submodule_replaced_with_non_submodule(
     from_modes, to_modes,
@@ -12,9 +12,9 @@ test "pull: detect submodule replaced by file" {
 
 ///|
 test "pull: do not flag submodule removal" {
-  let from_modes : Map[String, Int] = Map([])
+  let from_modes : Map[String, Int32] = Map([])
   from_modes["sub1"] = 0o160000
-  let to_modes : Map[String, Int] = Map([])
+  let to_modes : Map[String, Int32] = Map([])
   let replaced = find_submodule_replaced_with_non_submodule(
     from_modes, to_modes,
   )
@@ -245,7 +245,7 @@ let handlers_remote_pull_wbtest_shim_lock : @async.Semaphore = @async.Semaphore(
 async fn handlers_remote_pull_wbtest_collect_shim_git(
   cwd : String,
   args : Array[String],
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   handlers_remote_pull_wbtest_shim_lock.acquire()
   defer handlers_remote_pull_wbtest_shim_lock.release()
   // Derive repo root from the executable path to avoid CWD pollution
@@ -300,8 +300,20 @@ async fn handlers_remote_pull_wbtest_collect_shim_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
-  (code, @utf8.decode(stdout) catch { _ => "" }, @utf8.decode(stderr) catch { _ => "" })
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
+  (
+    code,
+    @utf8.decode(stdout) catch {
+      _ => ""
+    },
+    @utf8.decode(stderr) catch {
+      _ => ""
+    },
+  )
 }
 
 ///|
@@ -676,7 +688,11 @@ async test "pull: rebase uses previous target as fork point for rebased upstream
     "conflicting modification\n",
   )
   @test.assert_eq(
-    decode_bytes(fs.read_file(root + "/file2") catch { _ => Default::default() }),
+    decode_bytes(
+      fs.read_file(root + "/file2") catch {
+        _ => Default::default()
+      },
+    ),
     "new\n",
   )
   @test.assert_eq(@bitlib.read_unmerged_paths(fs, root + "/.git").length(), 0)
@@ -869,7 +885,7 @@ async test "pull: unborn conflict detection only keeps colliding paths" {
     @bitlib.IndexEntry::new("newfile", newfile_id, 0o100644, 8),
   ])
   let status = @bitlib.status(fs, "/repo")
-  let target_modes : Map[String, Int] = Map([])
+  let target_modes : Map[String, Int32] = Map([])
   target_modes["file"] = 0o100644
   target_modes["extra"] = 0o100644
   let conflicts = pull_collect_initial_conflicting_paths(status, target_modes)
@@ -890,7 +906,7 @@ test "pull: unborn preserve index entries outside target tree" {
     @bitlib.IndexEntry::new("keep", keep_id, 0o100644, 1),
     @bitlib.IndexEntry::new("drop", drop_id, 0o100644, 1),
   ]
-  let target_modes : Map[String, Int] = Map([])
+  let target_modes : Map[String, Int32] = Map([])
   target_modes["drop"] = 0o100644
   let preserved = pull_collect_initial_preserved_index_entries(
     entries, target_modes,

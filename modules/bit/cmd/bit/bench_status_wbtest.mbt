@@ -48,8 +48,8 @@ fn bench_status_init_probe() -> Unit {
 ///|
 fn bench_status_ensure_repo(
   repo_root : String,
-  dir_count : Int,
-  files_per_dir : Int,
+  dir_count : Int32,
+  files_per_dir : Int32,
 ) -> Unit {
   let marker = repo_root + "/.bench_ready"
   if @fs.path_exists(marker) {
@@ -93,7 +93,7 @@ fn bench_status_ensure_repo(
 }
 
 ///|
-fn bench_status_dirty(repo_root : String, count : Int) -> Unit {
+fn bench_status_dirty(repo_root : String, count : Int32) -> Unit {
   for i in 0..<count {
     let dir_idx = i / 25
     let file_idx = i % 25
@@ -105,7 +105,7 @@ fn bench_status_dirty(repo_root : String, count : Int) -> Unit {
 }
 
 ///|
-fn bench_status_run(repo_root : String) -> Int {
+fn bench_status_run(repo_root : String) -> Int32 {
   bench_status_init_probe()
   let fs = OsFs::new()
   let mut count = 0

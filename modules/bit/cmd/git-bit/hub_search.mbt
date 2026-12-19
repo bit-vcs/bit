@@ -29,7 +29,7 @@ struct HubSearchOptions {
   state : String?
   author : String?
   labels : Array[String]
-  limit : Int?
+  limit : Int32?
   format_json : Bool
 }
 
@@ -159,7 +159,7 @@ fn parse_hub_search_options(
   let mut state : String? = None
   let mut author : String? = None
   let labels : Array[String] = []
-  let mut limit : Int? = None
+  let mut limit : Int32? = None
   let mut i = 0
   while i < args.length() {
     let arg = args[i]
@@ -326,7 +326,7 @@ fn parse_hub_search_options(
     }
     k += 1
   }
-  { query, types, state, author, labels, limit, format_json }
+  { query, types, state, author, labels, limit, format_json, }
 }
 
 ///|
@@ -399,7 +399,7 @@ fn matches_issue_state_filter(
 }
 
 ///|
-fn search_limit_reached(limit : Int?, current : Int) -> Bool {
+fn search_limit_reached(limit : Int32?, current : Int32) -> Bool {
   match limit {
     Some(max) => current >= max
     None => false

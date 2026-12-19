@@ -6,7 +6,7 @@
 /// any ordering that has to agree with another system's. SigV4 canonical
 /// headers, S3 key listings and Git ref advertisements are all specified in
 /// byte order, so they need this instead.
-pub fn lex_compare(a : String, b : String) -> Int {
+pub fn lex_compare(a : String, b : String) -> Int32 {
   let left = @utf8.encode(a)
   let right = @utf8.encode(b)
   let shorter = if left.length() < right.length() {

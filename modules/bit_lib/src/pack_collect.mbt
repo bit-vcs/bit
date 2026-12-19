@@ -55,7 +55,7 @@ fn collect_object_ids_only(
   fs : &@bit.RepoFileSystem,
   commit_id : @bit.ObjectId,
   seen : Map[String, Bool],
-  shallow? : Map[String, Bool] = Map([]),
+  shallow~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   let hex = commit_id.to_hex()
   if seen.contains(hex) {
@@ -220,7 +220,7 @@ pub fn collect_reachable_objects(
   db : ObjectDb,
   fs : &@bit.RepoFileSystem,
   commit_id : @bit.ObjectId,
-  shallow? : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   let seen : Map[String, Bool] = Map([])
   let out : Array[@bit.PackObject] = []
@@ -235,7 +235,7 @@ pub fn collect_reachable_objects_from_commits(
   db : ObjectDb,
   fs : &@bit.RepoFileSystem,
   commits : Array[@bit.ObjectId],
-  shallow? : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   let seen : Map[String, Bool] = Map([])
   let out : Array[@bit.PackObject] = []
@@ -256,7 +256,7 @@ pub fn collect_reachable_objects_excluding_commits(
   fs : &@bit.RepoFileSystem,
   commits : Array[@bit.ObjectId],
   excluded_commits : Array[@bit.ObjectId],
-  shallow? : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   // Mark the complete object closure already owned by the receiver. Merely
   // stopping the commit walk at a have commit is insufficient: the wanted
@@ -296,9 +296,7 @@ pub fn advertised_have_ids(
 
 ///|
 /// Index shallow boundary commits by hex id for O(1) lookups during a walk.
-fn shallow_boundary_set(
-  shallow : Array[@bit.ObjectId],
-) -> Map[String, Bool] {
+fn shallow_boundary_set(shallow : Array[@bit.ObjectId]) -> Map[String, Bool] {
   let out : Map[String, Bool] = Map([])
   for id in shallow {
     out[id.to_hex()] = true
@@ -313,7 +311,7 @@ fn collect_commit_objects(
   commit_id : @bit.ObjectId,
   seen : Map[String, Bool],
   out : Array[@bit.PackObject],
-  shallow? : Map[String, Bool] = Map([]),
+  shallow~ : Map[String, Bool] = Map([]),
 ) -> Unit raise @bit.GitError {
   let hex = commit_id.to_hex()
   if seen.contains(hex) {

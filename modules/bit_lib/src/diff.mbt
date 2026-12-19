@@ -13,8 +13,8 @@ pub struct DiffFile {
   kind : DiffKind
   old_content : Bytes?
   new_content : Bytes?
-  old_mode : Int?
-  new_mode : Int?
+  old_mode : Int32?
+  new_mode : Int32?
 }
 
 ///|
@@ -330,7 +330,7 @@ fn diff_emit_index_line(
   out : Array[String],
   old_content : Bytes?,
   new_content : Bytes?,
-  mode : Int?,
+  mode : Int32?,
 ) -> Unit {
   let old_short = match old_content {
     Some(data) => diff_blob_short_id(data)
@@ -383,7 +383,7 @@ fn diff_emit_unified_hunk(
 }
 
 ///|
-fn diff_format_range(start : Int, count : Int) -> String {
+fn diff_format_range(start : Int32, count : Int32) -> String {
   if count == 0 {
     "\{start},0"
   } else if count == 1 {
@@ -467,7 +467,7 @@ pub fn diff_stat(files : Array[DiffFile]) -> Array[String] {
 }
 
 ///|
-fn count_line_changes(old : Bytes?, new : Bytes?) -> (Int, Int) {
+fn count_line_changes(old : Bytes?, new : Bytes?) -> (Int32, Int32) {
   let old_lines = match old {
     Some(data) => count_lines(data)
     None => 0
@@ -484,7 +484,7 @@ fn count_line_changes(old : Bytes?, new : Bytes?) -> (Int, Int) {
 }
 
 ///|
-fn count_lines(data : Bytes) -> Int {
+fn count_lines(data : Bytes) -> Int32 {
   let mut count = 0
   for b in data {
     if b == b'\n' {
@@ -518,7 +518,7 @@ fn diff_read_blob(
 ///|
 priv struct DiffHeadEntry {
   id : @bit.ObjectId
-  mode : Int
+  mode : Int32
 }
 
 ///|
@@ -573,7 +573,7 @@ fn diff_collect_tree(
         if diff_is_tree_mode(entry.mode) {
           diff_collect_tree(db, fs, entry.id, path, out)
         } else {
-          out[path] = { id: entry.id, mode: worktree_parse_octal(entry.mode) }
+          out[path] = { id: entry.id, mode: worktree_parse_octal(entry.mode), }
         }
       }
     }

@@ -174,7 +174,7 @@ fn parse_shorthand(input : String) -> RepoPath? {
 
 ///|
 /// Find index of character in string
-fn find_char(s : String, c : Char) -> Int? {
+fn find_char(s : String, c : Char) -> Int32? {
   for i = 0; i < s.length(); i = i + 1 {
     match s.get_char(i) {
       Some(ch) if ch == c => return Some(i)
@@ -186,7 +186,7 @@ fn find_char(s : String, c : Char) -> Int? {
 
 ///|
 /// Join array of string views from start to end with "/"
-fn join_parts(parts : Array[StringView], start : Int, end : Int) -> String {
+fn join_parts(parts : Array[StringView], start : Int32, end : Int32) -> String {
   let buf = StringBuilder()
   for i = start; i < end; i = i + 1 {
     if i > start {

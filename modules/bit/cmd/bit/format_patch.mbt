@@ -2,7 +2,7 @@
 struct FormatPatchOptions {
   output_dir : String?
   output_file : String?
-  start_number : Int
+  start_number : Int32
   numbered : Bool
   stdout_mode : Bool
   cover_letter : Bool
@@ -243,11 +243,15 @@ async fn handle_format_patch(args : Array[String]) -> Unit raise Error {
   let opts = parse_format_patch_options(args)
   if opts.stdout_mode &&
     (opts.output_dir is Some(_) || opts.output_file is Some(_)) {
-    @stdio.stderr.write(@utf8.encode("fatal: multiple output destinations specified\n"))
+    @stdio.stderr.write(
+      @utf8.encode("fatal: multiple output destinations specified\n"),
+    )
     @sys.exit(128)
   }
   if opts.output_dir is Some(_) && opts.output_file is Some(_) {
-    @stdio.stderr.write(@utf8.encode("fatal: multiple output destinations specified\n"))
+    @stdio.stderr.write(
+      @utf8.encode("fatal: multiple output destinations specified\n"),
+    )
     @sys.exit(128)
   }
   let (base_commit, commits) = parse_format_patch_revisions(
@@ -496,7 +500,7 @@ fn collect_commits_in_range(
 fn collect_last_n_commits_from(
   rfs : &@bitcore.RepoFileSystem,
   git_dir : String,
-  n : Int,
+  n : Int32,
   end_ref : String,
 ) -> Array[@bitcore.ObjectId] raise Error {
   let db = @bitlib.ObjectDb::load(rfs, git_dir)
@@ -548,7 +552,7 @@ fn filter_format_patch_commits_by_grep(
 }
 
 ///|
-fn generate_cover_letter(num_patches : Int, signature : String?) -> String {
+fn generate_cover_letter(num_patches : Int32, signature : String?) -> String {
   let sb = StringBuilder()
   sb.write_string(
     "From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001\n",
@@ -568,8 +572,8 @@ fn generate_patch(
   git_dir : String,
   commit_id : @bitcore.ObjectId,
   _base : @bitcore.ObjectId?,
-  patch_num : Int,
-  total : Int,
+  patch_num : Int32,
+  total : Int32,
   numbered : Bool,
   signature : String?,
 ) -> String raise Error {
@@ -632,8 +636,8 @@ fn format_patch_filename(
   db : @bitlib.ObjectDb,
   rfs : &@bitcore.RepoFileSystem,
   commit_id : @bitcore.ObjectId,
-  patch_num : Int,
-  _total : Int,
+  patch_num : Int32,
+  _total : Int32,
   _numbered : Bool,
 ) -> String raise Error {
   let obj = db.get(rfs, commit_id)

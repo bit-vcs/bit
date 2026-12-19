@@ -15,7 +15,9 @@ fn ls_refs_repo() -> (@bit.TestFs, @bit.ObjectId) raise Error {
 }
 
 ///|
-fn ls_refs_request(args : Array[String]) -> @bit_lib.UploadPackRequestV2 raise Error {
+fn ls_refs_request(
+  args : Array[String],
+) -> @bit_lib.UploadPackRequestV2 raise Error {
   let chunks : Array[Bytes] = [@protocol.pktline_encode("command=ls-refs\n")]
   chunks.push(Bytes::from_array([b'0', b'0', b'0', b'1']))
   for arg in args {
@@ -53,7 +55,11 @@ test "ls-refs: lists HEAD and branches, flush-terminated" {
 ///|
 test "ls-refs: a ref-prefix restricts the listing" {
   let (fs, id) = ls_refs_repo()
-  let out = @bit_lib.ls_refs_v2(fs, "/repo", ls_refs_request(["ref-prefix refs/heads/"]))
+  let out = @bit_lib.ls_refs_v2(
+    fs,
+    "/repo",
+    ls_refs_request(["ref-prefix refs/heads/"]),
+  )
   let text = @utf8.decode_lossy(out[:])
   assert_true(text.contains("refs/heads/main"))
   // HEAD does not start with the prefix, so it must not be listed.
@@ -63,7 +69,11 @@ test "ls-refs: a ref-prefix restricts the listing" {
 ///|
 test "ls-refs: a prefix matching nothing yields only a flush" {
   let (fs, _) = ls_refs_repo()
-  let out = @bit_lib.ls_refs_v2(fs, "/repo", ls_refs_request(["ref-prefix refs/tags/"]))
+  let out = @bit_lib.ls_refs_v2(
+    fs,
+    "/repo",
+    ls_refs_request(["ref-prefix refs/tags/"]),
+  )
   let text = @utf8.decode_lossy(out[:])
   assert_true(text == "0000")
 }
@@ -99,7 +109,11 @@ test "ls-refs: upload_pack_v2 dispatches the command" {
   // The bug this covers: v2 multiplexes commands over one endpoint, and a
   // server answering only `fetch` cannot complete a default `git clone`.
   let (fs, id) = ls_refs_repo()
-  let config = @bit_lib.build_upload_pack_config_with_overrides(fs, "/repo", Map([]))
+  let config = @bit_lib.build_upload_pack_config_with_overrides(
+    fs,
+    "/repo",
+    Map([]),
+  )
   let out = @bit_lib.upload_pack_v2(fs, "/repo", ls_refs_request([]), config)
   assert_true(@utf8.decode_lossy(out[:]).contains("\{id.to_hex()} HEAD"))
 }
@@ -113,7 +127,11 @@ test "ls-refs: an unknown command is still rejected" {
     @protocol.pktline_flush(),
   ]
   let req = @bit_lib.parse_upload_pack_request_v2(test_concat_bytes(chunks))
-  let config = @bit_lib.build_upload_pack_config_with_overrides(fs, "/repo", Map([]))
+  let config = @bit_lib.build_upload_pack_config_with_overrides(
+    fs,
+    "/repo",
+    Map([]),
+  )
   let rejected = try {
     ignore(@bit_lib.upload_pack_v2(fs, "/repo", req, config))
     false
@@ -146,7 +164,9 @@ test "receive-pack: side-band-64k wraps the report in band 1" {
   // selects it and then fails with "protocol error: bad band" if the report
   // arrives unframed.
   let status = ls_refs_status_bytes()
-  let out = @bit_lib.receive_apply_side_band(status, ["report-status", "side-band-64k"])
+  let out = @bit_lib.receive_apply_side_band(status, [
+    "report-status", "side-band-64k",
+  ])
   assert_true(out != status)
   // pkt-line length covers the payload plus its 4-byte header and band byte.
   let expected_len = status.length() + 5
@@ -178,7 +198,9 @@ test "receive-pack: a report larger than one packet is split across bands" {
 }
 
 ///|
-fn v2_fetch_request(args : Array[String]) -> @bit_lib.UploadPackRequestV2 raise Error {
+fn v2_fetch_request(
+  args : Array[String],
+) -> @bit_lib.UploadPackRequestV2 raise Error {
   let chunks : Array[Bytes] = [@protocol.pktline_encode("command=fetch\n")]
   chunks.push(Bytes::from_array([b'0', b'0', b'0', b'1']))
   for arg in args {
@@ -191,10 +213,16 @@ fn v2_fetch_request(args : Array[String]) -> @bit_lib.UploadPackRequestV2 raise 
 ///|
 test "v2 fetch: a negotiation round always names the acknowledgments section" {
   let (fs, id) = ls_refs_repo()
-  let config = @bit_lib.build_upload_pack_config_with_overrides(fs, "/repo", Map([]))
+  let config = @bit_lib.build_upload_pack_config_with_overrides(
+    fs,
+    "/repo",
+    Map([]),
+  )
   // `have` for an object the server knows, and no `done`.
   let req = v2_fetch_request(["want \{id.to_hex()}", "have \{id.to_hex()}"])
-  let text = @utf8.decode_lossy(@bit_lib.upload_pack_v2(fs, "/repo", req, config)[:])
+  let text = @utf8.decode_lossy(
+    @bit_lib.upload_pack_v2(fs, "/repo", req, config)[:],
+  )
   assert_true(text.contains("acknowledgments"))
   assert_true(text.contains("ACK \{id.to_hex()}"))
   // Without `ready`, nothing else may follow.
@@ -206,12 +234,18 @@ test "v2 fetch: a negotiation round always names the acknowledgments section" {
 ///|
 test "v2 fetch: an unrecognised have still gets a NAK, not an empty response" {
   let (fs, id) = ls_refs_repo()
-  let config = @bit_lib.build_upload_pack_config_with_overrides(fs, "/repo", Map([]))
+  let config = @bit_lib.build_upload_pack_config_with_overrides(
+    fs,
+    "/repo",
+    Map([]),
+  )
   // Not ce013625... — that is the SHA-1 of "hello\n", which this fixture
   // repository actually contains, so the server would rightly ACK it.
   let unknown = "0123456789abcdef0123456789abcdef01234567"
   let req = v2_fetch_request(["want \{id.to_hex()}", "have \{unknown}"])
-  let text = @utf8.decode_lossy(@bit_lib.upload_pack_v2(fs, "/repo", req, config)[:])
+  let text = @utf8.decode_lossy(
+    @bit_lib.upload_pack_v2(fs, "/repo", req, config)[:],
+  )
   assert_true(text.contains("acknowledgments"))
   assert_true(text.contains("NAK"))
   assert_true(!text.contains("packfile"))
@@ -223,11 +257,19 @@ test "v2 fetch: done sends the pack with no acknowledgments section" {
   // section is followed by a packfile without an intervening `ready` —
   // "expected no other sections to be sent after no 'ready'".
   let (fs, id) = ls_refs_repo()
-  let config = @bit_lib.build_upload_pack_config_with_overrides(fs, "/repo", Map([]))
+  let config = @bit_lib.build_upload_pack_config_with_overrides(
+    fs,
+    "/repo",
+    Map([]),
+  )
   let req = v2_fetch_request([
-    "want \{id.to_hex()}", "have \{id.to_hex()}", "done",
+    "want \{id.to_hex()}",
+    "have \{id.to_hex()}",
+    "done",
   ])
-  let text = @utf8.decode_lossy(@bit_lib.upload_pack_v2(fs, "/repo", req, config)[:])
+  let text = @utf8.decode_lossy(
+    @bit_lib.upload_pack_v2(fs, "/repo", req, config)[:],
+  )
   assert_true(text.contains("packfile"))
   assert_true(!text.contains("acknowledgments"))
   assert_true(!text.contains("ACK "))
@@ -236,9 +278,15 @@ test "v2 fetch: done sends the pack with no acknowledgments section" {
 ///|
 test "v2 fetch: a clone with no haves sends the pack directly" {
   let (fs, id) = ls_refs_repo()
-  let config = @bit_lib.build_upload_pack_config_with_overrides(fs, "/repo", Map([]))
+  let config = @bit_lib.build_upload_pack_config_with_overrides(
+    fs,
+    "/repo",
+    Map([]),
+  )
   let req = v2_fetch_request(["want \{id.to_hex()}", "done"])
-  let text = @utf8.decode_lossy(@bit_lib.upload_pack_v2(fs, "/repo", req, config)[:])
+  let text = @utf8.decode_lossy(
+    @bit_lib.upload_pack_v2(fs, "/repo", req, config)[:],
+  )
   assert_true(text.contains("packfile"))
   assert_true(!text.contains("acknowledgments"))
 }

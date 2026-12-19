@@ -122,7 +122,7 @@ fn parse_reflog_line(line : String) -> ReflogEntry? {
   if i < parts.length() {
     timezone = parts[i]
   }
-  Some({ old_id, new_id, author, email, timestamp, timezone, message })
+  Some({ old_id, new_id, author, email, timestamp, timezone, message, })
 }
 
 ///|

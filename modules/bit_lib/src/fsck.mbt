@@ -2,7 +2,7 @@
 
 ///|
 pub struct FsckResult {
-  errors : Int
+  errors : Int32
   reachable : Map[String, Bool]
   missing : Map[String, Bool]
   root_commits : Array[String]
@@ -17,8 +17,8 @@ pub fn fsck_connectivity_check(
   db : ObjectDb,
   fs : &@bit.RepoFileSystem,
   tips : Array[@bit.ObjectId],
-  collect_extra? : Bool = false,
-  shallow? : Array[@bit.ObjectId] = [],
+  collect_extra~ : Bool = false,
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> FsckResult {
   // Commits on the shallow boundary are grafted: their parents were never
   // fetched, so following those links would report a well-formed shallow
@@ -109,7 +109,7 @@ pub fn fsck_connectivity_check(
         }
     }
   }
-  { errors, reachable, missing, root_commits, tag_objects }
+  { errors, reachable, missing, root_commits, tag_objects, }
 }
 
 ///|

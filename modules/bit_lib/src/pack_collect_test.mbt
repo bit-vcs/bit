@@ -18,7 +18,9 @@ test "collect_diff_objects: collects only new objects" {
   // Modify one file and add another
   fs.write_file("/repo/src/foo.mbt", b"modified foo")
   fs.write_file("/repo/src/bar.mbt", b"new bar")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "Update", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "Update", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   // Collect diff objects
@@ -81,7 +83,9 @@ test "collect_diff_objects: preserves unchanged nested trees" {
   }
   // Only modify root file
   fs.write_file("/repo/root.mbt", b"root modified")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "Update", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "Update", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
@@ -148,11 +152,15 @@ test "collect_commit_tree_only: does not walk parent commits" {
     _ => return ()
   }
   fs.write_file("/repo/v2.txt", b"version 2")
-  let tip = @bit_lib.commit(fs, fs, "/repo", "v2", "test <test@test.com>", 2000L) catch {
+  let tip = @bit_lib.commit(
+    fs, fs, "/repo", "v2", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
-  let objects = @bit_lib.collect_commit_tree_only(db, fs, tip) catch { _ => return () }
+  let objects = @bit_lib.collect_commit_tree_only(db, fs, tip) catch {
+    _ => return ()
+  }
   // Should only have 1 commit (commit2), not 2
   let mut commit_count = 0
   for obj in objects {
@@ -174,7 +182,9 @@ test "collect_reachable_objects: walks parent commits" {
     _ => return ()
   }
   fs.write_file("/repo/v2.txt", b"version 2")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "v2", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "v2", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
@@ -254,7 +264,9 @@ test "collect_diff_objects: handles file deletion" {
   }
   // Delete a file
   fs.remove_file("/repo/delete.txt")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "Delete", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "Delete", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
@@ -324,11 +336,15 @@ test "collect_reachable_objects_from_commits: deduplicates" {
     _ => ()
   }
   fs.write_file("/repo/shared.txt", b"shared")
-  let commit1 = @bit_lib.commit(fs, fs, "/repo", "v1", "test <test@test.com>", 1000L) catch {
+  let commit1 = @bit_lib.commit(
+    fs, fs, "/repo", "v1", "test <test@test.com>", 1000L,
+  ) catch {
     _ => return ()
   }
   fs.write_file("/repo/v2.txt", b"v2 only")
-  let commit2 = @bit_lib.commit(fs, fs, "/repo", "v2", "test <test@test.com>", 2000L) catch {
+  let commit2 = @bit_lib.commit(
+    fs, fs, "/repo", "v2", "test <test@test.com>", 2000L,
+  ) catch {
     _ => return ()
   }
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git") catch { _ => return () }
@@ -361,15 +377,22 @@ test "collect_reachable_objects_excluding_commits: stops at have commits" {
   fs.mkdir_p("/repo/nested")
   fs.write_file("/repo/nested/shared.txt", b"nested shared")
   @bit_lib.add_paths(fs, fs, "/repo", ["."])
-  let base = @bit_lib.commit(fs, fs, "/repo", "base", "test <test@test.com>", 1000L)
+  let base = @bit_lib.commit(
+    fs, fs, "/repo", "base", "test <test@test.com>", 1000L,
+  )
   fs.write_file("/repo/new.txt", b"new")
   @bit_lib.add_paths(fs, fs, "/repo", ["new.txt"])
-  let tip = @bit_lib.commit(fs, fs, "/repo", "tip", "test <test@test.com>", 2000L)
+  let tip = @bit_lib.commit(
+    fs, fs, "/repo", "tip", "test <test@test.com>", 2000L,
+  )
   let db = @bit_lib.ObjectDb::load(fs, "/repo/.git")
 
-  let objects = @bit_lib.collect_reachable_objects_excluding_commits(db, fs, [tip], [
-    base,
-  ])
+  let objects = @bit_lib.collect_reachable_objects_excluding_commits(
+    db,
+    fs,
+    [tip],
+    [base],
+  )
   let ids : Map[String, Bool] = Map([])
   let mut shared_blob_count = 0
   let mut nested_shared_blob_count = 0
@@ -420,7 +443,9 @@ test "collect_reachable_objects_excluding_commits: shallow tip whose parent is a
   }
   fs.write_file("/repo/base.txt", b"base")
   @bit_lib.add_paths(fs, fs, "/repo", ["."])
-  let base = @bit_lib.commit(fs, fs, "/repo", "base", "test <test@test.com>", 1000L)
+  let base = @bit_lib.commit(
+    fs, fs, "/repo", "base", "test <test@test.com>", 1000L,
+  )
   fs.write_file("/repo/boundary.txt", b"boundary")
   @bit_lib.add_paths(fs, fs, "/repo", ["."])
   let boundary = @bit_lib.commit(
@@ -428,7 +453,9 @@ test "collect_reachable_objects_excluding_commits: shallow tip whose parent is a
   )
   fs.write_file("/repo/new.txt", b"new")
   @bit_lib.add_paths(fs, fs, "/repo", ["."])
-  let tip = @bit_lib.commit(fs, fs, "/repo", "tip", "test <test@test.com>", 3000L)
+  let tip = @bit_lib.commit(
+    fs, fs, "/repo", "tip", "test <test@test.com>", 3000L,
+  )
   // A depth-1 clone (or a clone of an already shallow remote) holds `boundary`
   // but never received its parent.
   drop_loose_object(fs, "/repo/.git", base)
@@ -436,9 +463,12 @@ test "collect_reachable_objects_excluding_commits: shallow tip whose parent is a
 
   // The receiver advertises `boundary`, so the walk must stop there instead of
   // trying to load the absent parent.
-  let objects = @bit_lib.collect_reachable_objects_excluding_commits(db, fs, [tip], [
-    boundary,
-  ])
+  let objects = @bit_lib.collect_reachable_objects_excluding_commits(
+    db,
+    fs,
+    [tip],
+    [boundary],
+  )
   let ids : Map[String, Bool] = Map([])
   for obj in objects {
     ids[obj.id.to_hex()] = true
@@ -455,7 +485,9 @@ test "collect_reachable_objects: stops at a shallow boundary commit" {
   }
   fs.write_file("/repo/base.txt", b"base")
   @bit_lib.add_paths(fs, fs, "/repo", ["."])
-  let base = @bit_lib.commit(fs, fs, "/repo", "base", "test <test@test.com>", 1000L)
+  let base = @bit_lib.commit(
+    fs, fs, "/repo", "base", "test <test@test.com>", 1000L,
+  )
   fs.write_file("/repo/boundary.txt", b"boundary")
   @bit_lib.add_paths(fs, fs, "/repo", ["."])
   let boundary = @bit_lib.commit(
@@ -472,7 +504,9 @@ test "collect_reachable_objects: stops at a shallow boundary commit" {
   assert_true(failed)
 
   // Declaring the boundary grafts the history closed, as git's shallow file does.
-  let objects = @bit_lib.collect_reachable_objects(db, fs, boundary, shallow=[boundary])
+  let objects = @bit_lib.collect_reachable_objects(db, fs, boundary, shallow=[
+    boundary,
+  ])
   let ids : Map[String, Bool] = Map([])
   for obj in objects {
     ids[obj.id.to_hex()] = true

@@ -44,7 +44,7 @@ pub struct PromisorDb {
 pub fn PromisorDb::new(
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  lazy_load? : Bool = true,
+  lazy_load~ : Bool = true,
   fetch_fn~ : (async (String, Array[@bit.ObjectId]) -> Result[
     Array[@bit.PackObject],
     @bit.GitError,
@@ -56,7 +56,7 @@ pub fn PromisorDb::new(
     ObjectDb::load(fs, git_dir)
   }
   let promisor_remote = read_promisor_remote(fs, git_dir)
-  { db, git_dir, promisor_remote, fetched: Map([]), fetch_fn }
+  { db, git_dir, promisor_remote, fetched: Map([]), fetch_fn, }
 }
 
 ///|
@@ -123,7 +123,8 @@ pub async fn PromisorDb::fetch_missing(
     Err(e) => raise e
   }
   // Store them like git's lazy fetch: one pack marked as a promisor pack.
-  if objects.length() > 0 && !write_promisor_pack(write_fs, self.git_dir, objects) {
+  if objects.length() > 0 &&
+    !write_promisor_pack(write_fs, self.git_dir, objects) {
     for obj in objects {
       let _ = write_loose_object(write_fs, self.git_dir, obj.obj_type, obj.data)
     }
@@ -144,7 +145,9 @@ fn write_promisor_pack(
     let parsed = @pack.parse_packfile(pack)
     @pack.write_packfile_with_index(write_fs, git_dir, pack, parsed)
     let start = pack.length() - 20
-    let pack_id = @bit.ObjectId::new(FixedArray::makei(20, i => pack[start + i]))
+    let pack_id = @bit.ObjectId::new(
+      FixedArray::makei(20, i => pack[start + i]),
+    )
     write_fs.write_file(
       @bit.join_path(git_dir, "objects/pack/pack-\{pack_id.to_hex()}.promisor"),
       b"",

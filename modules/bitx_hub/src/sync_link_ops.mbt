@@ -47,7 +47,7 @@ pub fn Hub::get_sync_link(
 pub fn Hub::list_sync_links(
   self : Hub,
   objects : &@lib.ObjectStore,
-  repo? : String = "",
+  repo~ : String = "",
 ) -> Array[SyncLink] {
   let records = self.store.list_records(objects, "hub/sync-link/")
   let result : Array[SyncLink] = []
@@ -71,7 +71,7 @@ pub fn Hub::find_sync_link_by_remote(
   objects : &@lib.ObjectStore,
   provider : String,
   repo : String,
-  remote_number : Int,
+  remote_number : Int32,
 ) -> SyncLink? {
   let all = self.list_sync_links(objects)
   for link in all {

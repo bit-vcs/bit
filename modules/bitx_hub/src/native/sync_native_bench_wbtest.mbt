@@ -22,18 +22,18 @@ priv struct PushBenchFixture {
 
 ///|
 fn build_push_bench_fixture(
-  record_count : Int,
+  record_count : Int32,
 ) -> PushBenchFixture raise @bit.GitError {
   let fs = @bit.TestFs::new()
   let git_dir = "/bench-relay/.git"
   fs.mkdir_p(git_dir)
   let db = @lib.ObjectDb::load_lazy(fs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs: fs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs: fs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(objects, refs, node_id="node-bench")
-  let clock : BenchClock = { now_ts: 1700000000L }
+  let clock : BenchClock = { now_ts: 1700000000L, }
   let clock_ref : &@lib.Clock = clock
   for i in 0..<record_count {
     ignore(
@@ -48,7 +48,7 @@ fn build_push_bench_fixture(
       ),
     )
   }
-  { fs, git_dir }
+  { fs, git_dir, }
 }
 
 ///|

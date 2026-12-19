@@ -1,10 +1,10 @@
 ///| Suppress stdout during benchmarks (native-only, test-only)
 
 ///|
-extern "c" fn bench_suppress_stdout_ffi() -> Int = "bench_suppress_stdout"
+extern "c" fn bench_suppress_stdout_ffi() -> Int32 = "bench_suppress_stdout"
 
 ///|
-extern "c" fn bench_restore_stdout_ffi() -> Int = "bench_restore_stdout"
+extern "c" fn bench_restore_stdout_ffi() -> Int32 = "bench_restore_stdout"
 
 ///|
 fn bench_stdout_suppress() -> Unit {

@@ -12,7 +12,7 @@ struct TinyFs {
 fn TinyFs::new() -> TinyFs {
   let dirs : Map[String, Bool] = Map([])
   dirs["/store"] = true
-  { files: Map([]), dirs }
+  { files: Map([]), dirs, }
 }
 
 ///|
@@ -131,7 +131,11 @@ async test "fs store: round trip through real paths" {
 ///|
 async test "fs store: compare-and-swap enforces the expected version" {
   let store = fs_store()
-  let first = store.put("m", text("v1"), @bit_objstore.PutCondition::IfNotExists)
+  let first = store.put(
+    "m",
+    text("v1"),
+    @bit_objstore.PutCondition::IfNotExists,
+  )
   let etag = match first {
     Applied(e) => e
     _ => "<none>"
@@ -142,7 +146,9 @@ async test "fs store: compare-and-swap enforces the expected version" {
   )
   inspect(body_of(store.get("m")), content="v1")
   inspect(
-    store.put("m", text("v2"), @bit_objstore.PutCondition::IfMatch(etag)).is_applied(),
+    store
+    .put("m", text("v2"), @bit_objstore.PutCondition::IfMatch(etag))
+    .is_applied(),
     content="true",
   )
   inspect(body_of(store.get("m")), content="v2")
@@ -188,8 +194,15 @@ async test "fs store: listing resumes after a cursor" {
 ///|
 async test "fs store: range reads slice the file" {
   let store = fs_store()
-  let _ = store.put("r", text("0123456789"), @bit_objstore.PutCondition::Unconditional)
-  inspect(body_of(store.get_range("r", { start: 2L, end: 5L })), content="2345")
+  let _ = store.put(
+    "r",
+    text("0123456789"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
+  inspect(
+    body_of(store.get_range("r", { start: 2L, end: 5L, })),
+    content="2345",
+  )
 }
 
 ///|
@@ -218,6 +231,10 @@ async test "fs store: keys that would escape the root are refused" {
 ///|
 async test "fs store: a dotted key that does not escape is allowed" {
   let store = fs_store()
-  let put = store.put("a/..b/c", text("ok"), @bit_objstore.PutCondition::Unconditional)
+  let put = store.put(
+    "a/..b/c",
+    text("ok"),
+    @bit_objstore.PutCondition::Unconditional,
+  )
   inspect(put.is_applied(), content="true")
 }

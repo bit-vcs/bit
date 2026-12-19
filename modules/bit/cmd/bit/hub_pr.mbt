@@ -990,7 +990,7 @@ async fn handle_hub_pr_comment_add(args : Array[String]) -> Unit raise Error {
   let mut body : String? = None
   let mut reply_to : String? = None
   let mut file_path : String? = None
-  let mut line_number : Int? = None
+  let mut line_number : Int32? = None
   let mut commit_id : @bitcore.ObjectId? = None
   let mut i = 0
   while i < args.length() {

@@ -7,7 +7,7 @@
 
 ///|
 /// Index of the first `..` (range separator) in `s`, or None.
-fn lm_find_range_sep(s : String) -> Int? {
+fn lm_find_range_sep(s : String) -> Int32? {
   let mut k = 0
   while k + 1 < s.length() {
     if s[k] == '.' && s[k + 1] == '.' {

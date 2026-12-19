@@ -2,7 +2,7 @@
 
 ///|
 /// Convert an integer mode to its octal string representation.
-pub fn to_octal_string(value : Int) -> String {
+pub fn to_octal_string(value : Int32) -> String {
   if value == 0 {
     return "0"
   }
@@ -23,7 +23,7 @@ pub fn to_octal_string(value : Int) -> String {
 
 ///|
 /// Convert a file mode integer to its canonical string (e.g. 33188 → "100644").
-pub fn mode_to_string(mode : Int) -> String {
+pub fn mode_to_string(mode : Int32) -> String {
   if mode == 33188 {
     "100644"
   } else {

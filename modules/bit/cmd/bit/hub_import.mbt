@@ -84,7 +84,7 @@ fn resolve_github_repo(
 async fn gh_pr_list(
   repo : String,
   state : String,
-  limit : Int,
+  limit : Int32,
 ) -> (String, String) raise @bitcore.GitError {
   let fields = "number,title,body,headRefName,headRefOid,headRepository,baseRefName,baseRefOid,author,createdAt,updatedAt,state,labels"
   let jq = "[.[] | {id:(.number|tostring), title:.title, body:(.body // \"\"), source_branch:.headRefName, source_ref:(if (.headRefName // \"\") == \"\" then \"\" else (\"refs/heads/\" + .headRefName) end), source_repo:((.headRepository // {}) | .nameWithOwner // \"\"), source_commit:.headRefOid, target_branch:.baseRefName, target_commit:.baseRefOid, author:(.author.login // \"unknown\"), created_at:(.createdAt|fromdateiso8601), updated_at:(.updatedAt|fromdateiso8601), state:(.state|ascii_downcase), labels:(.labels|map(.name))}]"
@@ -109,7 +109,7 @@ async fn gh_pr_list(
 async fn gh_issue_list(
   repo : String,
   state : String,
-  limit : Int,
+  limit : Int32,
 ) -> (String, String) raise @bitcore.GitError {
   let fields = "number,title,body,author,createdAt,updatedAt,state,labels,assignees"
   let jq = "[.[] | {id:(.number|tostring), title:.title, body:(.body // \"\"), author:(.author.login // \"unknown\"), created_at:(.createdAt|fromdateiso8601), updated_at:(.updatedAt|fromdateiso8601), state:(.state|ascii_downcase), labels:(.labels|map(.name)), assignees:(.assignees|map(.login))}]"
@@ -143,13 +143,13 @@ async fn gh_collect_output(
   ) catch {
     err => raise @bitcore.GitError::IoError("gh failed: \{err}")
   }
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
-  let out = @utf8.decode(stdout) catch {
-    _ => ""
-  }
-  let err_text = @utf8.decode(stderr) catch {
-    _ => ""
-  }
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
+  let out = @utf8.decode(stdout) catch { _ => "" }
+  let err_text = @utf8.decode(stderr) catch { _ => "" }
   if code != 0 {
     let message = trim_string(err_text)
     raise @bitcore.GitError::InvalidObject("gh failed (\{code}): \{message}")

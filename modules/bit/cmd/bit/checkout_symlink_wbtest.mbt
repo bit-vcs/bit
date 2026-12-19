@@ -5,7 +5,7 @@ async fn checkout_symlink_wbtest_run(
   cwd : String,
   cmd : String,
   args : Array[String],
-) -> Int raise Error {
+) -> Int32 raise Error {
   @process.run(
     cmd,
     args[:],
@@ -145,7 +145,10 @@ async test "revert: does not restore a file through a symlinked parent" {
   add_test_run_git(repo_dir, ["commit", "-q", "-m", "P"])
   // C: `a` becomes a symlink to `.git`.
   add_test_run_git(repo_dir, ["rm", "-q", "-r", "a"])
-  @test.assert_eq(checkout_symlink_wbtest_run(repo_dir, "ln", ["-s", ".git", "a"]), 0)
+  @test.assert_eq(
+    checkout_symlink_wbtest_run(repo_dir, "ln", ["-s", ".git", "a"]),
+    0,
+  )
   add_test_run_git(repo_dir, ["add", "a"])
   add_test_run_git(repo_dir, ["commit", "-q", "-m", "C"])
   let config_before = fs.read_file(repo_dir + "/.git/config")
@@ -179,7 +182,9 @@ async test "verify_worktree_dir_path: a symlinked submodule path is refused" {
   fs.mkdir_p(root + "/repo/real")
   fs.mkdir_p(root + "/outside")
   @test.assert_eq(
-    checkout_symlink_wbtest_run(root + "/repo", "ln", ["-s", "../outside", "sub"]),
+    checkout_symlink_wbtest_run(root + "/repo", "ln", [
+      "-s", "../outside", "sub",
+    ]),
     0,
   )
   let rejected = fn(rel : String) -> Bool {

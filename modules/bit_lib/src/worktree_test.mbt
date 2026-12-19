@@ -157,7 +157,9 @@ test "worktree: cherry-pick into linked worktree uses shared objects and refs" {
   guard result.commit_id is Some(picked) else {
     fail("expected linked worktree cherry-pick to create a commit")
   }
-  assert_true(@bit_lib.ObjectDb::load(fs, "/repo/.git").get(fs, picked) is Some(_))
+  assert_true(
+    @bit_lib.ObjectDb::load(fs, "/repo/.git").get(fs, picked) is Some(_),
+  )
   @test.assert_eq(
     fs.read_string("/repo/.git/refs/heads/feature"),
     picked.to_hex() + "\n",
@@ -177,7 +179,9 @@ async test "worktree: add_paths writes cache-tree extension" {
     "TREE",
   )
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
-  @bit_lib.write_index_entries_preserving_cache_tree(fs, fs, "/repo/.git", entries)
+  @bit_lib.write_index_entries_preserving_cache_tree(
+    fs, fs, "/repo/.git", entries,
+  )
   let after_rewrite = worktree_test_bytes_contains_ascii(
     fs.read_file("/repo/.git/index"),
     "TREE",
@@ -298,7 +302,9 @@ async test "worktree: sha256 compat repo records loose-object-idx mappings" {
     @bit_lib.compat_lookup_loose_object_idx(fs, git_dir, blob_storage.to_hex()),
     Some(blob_compat.to_hex()),
   )
-  let commit_obj = @bit_lib.ObjectDb::load(fs, git_dir).get(fs, commit_id).unwrap()
+  let commit_obj = @bit_lib.ObjectDb::load(fs, git_dir)
+    .get(fs, commit_id)
+    .unwrap()
   let tree_id = @bit.parse_commit(commit_obj.data).tree
   let tree_obj = @bit_lib.ObjectDb::load(fs, git_dir).get(fs, tree_id).unwrap()
   let tree_entries = @bit.parse_tree(tree_obj.data)
@@ -342,7 +348,9 @@ async test "worktree: modified after commit" {
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "msg\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "msg\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   fs.write_string("/repo/a.txt", "changed\n")
   let st = @bit_lib.status(fs, "/repo")
@@ -355,7 +363,9 @@ async test "worktree: staged modified after add" {
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "msg\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "msg\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   fs.write_string("/repo/a.txt", "changed\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
@@ -370,7 +380,9 @@ async test "worktree: staged deleted after remove and add" {
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "msg\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "msg\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   fs.remove_file("/repo/a.txt")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
@@ -437,7 +449,9 @@ async test "worktree: amend preserves gitlink entries without local object" {
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "base\n", "Test <test@example.com>", 1700000000L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "base\n", "Test <test@example.com>", 1700000000L,
+    ),
   )
   let entries = @bit_lib.read_index_entries(fs, "/repo/.git")
   entries.push(

@@ -33,7 +33,7 @@ fn trim_newlines(s : String) -> String {
 
 ///|
 /// 文字列の先頭 n 文字を除去
-fn skip_chars(s : String, n : Int) -> String {
+fn skip_chars(s : String, n : Int32) -> String {
   let chars = s.to_array()
   if n >= chars.length() {
     return ""
@@ -160,7 +160,7 @@ pub fn SubdirRepo::from_commit(
   git_dir : String,
   commit_id : @bit.ObjectId,
   subdir_path : String,
-  config? : SubdirConfig = SubdirConfig::default(),
+  config~ : SubdirConfig = SubdirConfig::default(),
 ) -> SubdirRepo raise SubdirError {
   let normalized_path = normalize_subdir_path(subdir_path)
   if normalized_path == "" {
@@ -190,7 +190,7 @@ pub fn SubdirRepo::from_head(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   subdir_path : String,
-  config? : SubdirConfig = SubdirConfig::default(),
+  config~ : SubdirConfig = SubdirConfig::default(),
 ) -> SubdirRepo raise SubdirError {
   // HEAD を読み取る
   let head_content = rfs.read_file(git_dir + "/HEAD") catch {
@@ -221,7 +221,7 @@ pub fn SubdirRepo::from_branch(
   git_dir : String,
   branch : String,
   subdir_path : String,
-  config? : SubdirConfig = SubdirConfig::default(),
+  config~ : SubdirConfig = SubdirConfig::default(),
 ) -> SubdirRepo raise SubdirError {
   // ブランチリファレンスを読み取る
   let ref_path = git_dir + "/refs/heads/" + branch

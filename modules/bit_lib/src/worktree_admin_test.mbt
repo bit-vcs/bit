@@ -24,7 +24,11 @@ fn setup_worktree_repo_fs() -> @bit.TestFs {
   @bit_lib.add_paths(fs, fs, "/repo", ["init.t"]) catch {
     _ => ()
   }
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000700L)) catch {
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000700L,
+    ),
+  ) catch {
     _ => ()
   }
   fs
@@ -342,18 +346,38 @@ test "worktree admin: create_worktree resolves dash to previous checkout branch"
   }
   fs.write_string("/repo/init.t", "main\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["init.t"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000400L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000400L,
+    ),
+  )
 
-  @bit_lib.switch_branch(fs, fs, "/repo", "newbranch", create=true, checkout_files=true)
+  @bit_lib.switch_branch(
+    fs,
+    fs,
+    "/repo",
+    "newbranch",
+    create=true,
+    checkout_files=true,
+  )
   fs.write_string("/repo/init.t", "newbranch\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["init.t"])
   ignore(
-    @bit_lib.commit(fs, fs, "/repo", "newbranch\n", "Test <t@example.com>", 1700000401L),
+    @bit_lib.commit(
+      fs, fs, "/repo", "newbranch\n", "Test <t@example.com>", 1700000401L,
+    ),
   )
   ignore(@bit_lib.checkout(fs, fs, "/repo", "main"))
   fs.write_string("/repo/.git/bit-prev-checkout", "newbranch\n")
 
-  @bit_lib.create_worktree(fs, fs, "/repo", "short-hand", Some("-"), new_branch=None)
+  @bit_lib.create_worktree(
+    fs,
+    fs,
+    "/repo",
+    "short-hand",
+    Some("-"),
+    new_branch=None,
+  )
 
   @test.assert_eq(
     fs.read_string("/repo/.git/worktrees/short-hand/HEAD"),
@@ -366,7 +390,14 @@ test "worktree admin: create_worktree resolves dash to previous checkout branch"
 test "worktree admin: create_worktree with new branch writes branch and HEAD reflogs" {
   let fs = setup_worktree_repo_fs()
 
-  @bit_lib.create_worktree(fs, fs, "/repo", "wt", Some("main"), new_branch=Some("wt"))
+  @bit_lib.create_worktree(
+    fs,
+    fs,
+    "/repo",
+    "wt",
+    Some("main"),
+    new_branch=Some("wt"),
+  )
 
   let branch_entries = @bit_lib.read_reflog(fs, "/repo/.git", "refs/heads/wt")
   @test.assert_eq(branch_entries.length(), 1)
@@ -384,7 +415,11 @@ test "worktree admin: create_worktree resolves HEAD to detached commit" {
   }
   fs.write_string("/repo/init.t", "main\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["init.t"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000450L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000450L,
+    ),
+  )
 
   @bit_lib.create_worktree(
     fs,
@@ -408,11 +443,22 @@ test "worktree admin: create_worktree rejects nonempty existing directory" {
   }
   fs.write_string("/repo/init.t", "main\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["init.t"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000500L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000500L,
+    ),
+  )
   fs.mkdir_p("/repo/existing/subtree")
 
   let err = try {
-    @bit_lib.create_worktree(fs, fs, "/repo", "existing", Some("main"), new_branch=None)
+    @bit_lib.create_worktree(
+      fs,
+      fs,
+      "/repo",
+      "existing",
+      Some("main"),
+      new_branch=None,
+    )
     None
   } catch {
     err => Some(err.to_string())
@@ -430,7 +476,11 @@ test "worktree admin: create_worktree disambiguates duplicate basename" {
   }
   fs.write_string("/repo/init.t", "main\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["init.t"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000600L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "main\n", "Test <t@example.com>", 1700000600L,
+    ),
+  )
   fs.mkdir_p("/repo/sub")
 
   @bit_lib.create_worktree(
@@ -791,7 +841,11 @@ test "worktree admin: repair rejects explicit path that is not a directory" {
   fs.write_string("/repo/notdir", "file\n")
 
   let err = try {
-    ignore(@bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=["notdir"]))
+    ignore(
+      @bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=[
+        "notdir",
+      ]),
+    )
     None
   } catch {
     err => Some(err.to_string())
@@ -806,7 +860,9 @@ test "worktree admin: repair rejects invalid explicit path without linked worktr
 
   let err = try {
     ignore(
-      @bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=["/notvalid"]),
+      @bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=[
+        "/notvalid",
+      ]),
     )
     None
   } catch {
@@ -834,7 +890,9 @@ test "worktree admin: repair rejects explicit path whose .git is a directory" {
   }
 
   let err = try {
-    ignore(@bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=["repo"]))
+    ignore(
+      @bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=["repo"]),
+    )
     None
   } catch {
     err => Some(err.to_string())
@@ -1007,7 +1065,9 @@ test "worktree admin: repair rejects explicit path whose gitfile points to non r
   fs.write_string("/repo/side/.git", "gitdir: /repo/not-a-repo\n")
 
   let err = try {
-    ignore(@bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=["side"]))
+    ignore(
+      @bit_lib.repair_worktree_detailed(fs, fs, "/repo", worktree_paths=["side"]),
+    )
     None
   } catch {
     err => Some(err.to_string())

@@ -6,6 +6,6 @@ fn is_tree_mode(mode : String) -> Bool {
 }
 
 ///|
-fn is_gitlink_mode_int(mode : Int) -> Bool {
+fn is_gitlink_mode_int(mode : Int32) -> Bool {
   mode == 0o160000
 }

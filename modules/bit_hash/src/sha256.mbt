@@ -1,6 +1,6 @@
 ///|
 /// SHA-256 pure-MoonBit implementation
-let sha256_k : FixedArray[Int] = [
+let sha256_k : FixedArray[Int32] = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
   0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
   0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
@@ -14,35 +14,35 @@ let sha256_k : FixedArray[Int] = [
 ]
 
 ///|
-let sha256_h0 : Int = 0x6a09e667
+let sha256_h0 : Int32 = 0x6a09e667
 
 ///|
-let sha256_h1 : Int = 0xbb67ae85
+let sha256_h1 : Int32 = 0xbb67ae85
 
 ///|
-let sha256_h2 : Int = 0x3c6ef372
+let sha256_h2 : Int32 = 0x3c6ef372
 
 ///|
-let sha256_h3 : Int = 0xa54ff53a
+let sha256_h3 : Int32 = 0xa54ff53a
 
 ///|
-let sha256_h4 : Int = 0x510e527f
+let sha256_h4 : Int32 = 0x510e527f
 
 ///|
-let sha256_h5 : Int = 0x9b05688c
+let sha256_h5 : Int32 = 0x9b05688c
 
 ///|
-let sha256_h6 : Int = 0x1f83d9ab
+let sha256_h6 : Int32 = 0x1f83d9ab
 
 ///|
-let sha256_h7 : Int = 0x5be0cd19
+let sha256_h7 : Int32 = 0x5be0cd19
 
 ///|
 pub struct Sha256State {
-  h : FixedArray[Int]
+  h : FixedArray[Int32]
   block : FixedArray[Byte]
-  w : FixedArray[Int]
-  mut block_len : Int
+  w : FixedArray[Int32]
+  mut block_len : Int32
   mut total_len : Int64
 }
 
@@ -75,7 +75,7 @@ pub fn Sha256State::reset(self : Sha256State) -> Unit {
 }
 
 ///|
-fn sha256_rotr32(x : Int, n : Int) -> Int {
+fn sha256_rotr32(x : Int32, n : Int32) -> Int32 {
   (x.reinterpret_as_uint() >> n).reinterpret_as_int() | (x << (32 - n))
 }
 
@@ -142,8 +142,8 @@ pub fn Sha256State::update(self : Sha256State, data : Bytes) -> Unit {
 pub fn Sha256State::update_slice(
   self : Sha256State,
   data : Bytes,
-  offset : Int,
-  len : Int,
+  offset : Int32,
+  len : Int32,
 ) -> Unit {
   let mut pos = offset
   let end = offset + len
@@ -216,7 +216,7 @@ pub fn Sha256State::finish_raw(self : Sha256State) -> FixedArray[Byte] {
 }
 
 ///|
-pub fn sha256_prefix_raw(data : Bytes, len : Int) -> FixedArray[Byte] {
+pub fn sha256_prefix_raw(data : Bytes, len : Int32) -> FixedArray[Byte] {
   let msg_len = if len < 0 {
     0
   } else if len > data.length() {
@@ -232,7 +232,7 @@ pub fn sha256_prefix_raw(data : Bytes, len : Int) -> FixedArray[Byte] {
 ///|
 pub fn sha256_array_prefix_raw(
   data : Array[Byte],
-  len : Int,
+  len : Int32,
 ) -> FixedArray[Byte] {
   let msg_len = if len < 0 {
     0

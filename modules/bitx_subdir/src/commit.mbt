@@ -13,8 +13,8 @@ pub fn SubdirRepo::commit(
   fs : &@bit.FileSystem,
   rfs : &@bit.RepoFileSystem,
   message : String,
-  author? : String = "author <author@example.com>",
-  timestamp? : Int64 = 0L,
+  author~ : String = "author <author@example.com>",
+  timestamp~ : Int64 = 0L,
 ) -> @bit.ObjectId raise SubdirError {
   // 変更がなければエラー
   if !self.is_dirty() {
@@ -109,7 +109,7 @@ fn replace_tree_recursive(
   git_dir : String,
   current_tree : @bit.ObjectId,
   path_parts : Array[String],
-  depth : Int,
+  depth : Int32,
   new_leaf_tree : @bit.ObjectId,
 ) -> @bit.ObjectId raise SubdirError {
   // 現在のツリーを読み込む
@@ -261,7 +261,7 @@ fn write_object(
 
 ///|
 /// 文字列から部分文字列を取得
-fn hex_substring(s : String, start : Int, end : Int) -> String {
+fn hex_substring(s : String, start : Int32, end : Int32) -> String {
   let chars = s.to_array()
   let result = StringBuilder()
   for i = start; i < end && i < chars.length(); i = i + 1 {
@@ -368,7 +368,7 @@ fn trim_head_content(s : String) -> String {
 }
 
 ///|
-fn skip_prefix_commit(s : String, n : Int) -> String {
+fn skip_prefix_commit(s : String, n : Int32) -> String {
   let chars = s.to_array()
   if n >= chars.length() {
     return ""

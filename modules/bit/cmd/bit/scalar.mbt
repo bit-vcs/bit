@@ -1,5 +1,5 @@
 ///|
-async fn scalar_die(code : Int, msg : String) -> Unit {
+async fn scalar_die(code : Int32, msg : String) -> Unit {
   eprint_line(msg)
   @sys.exit(code)
 }
@@ -337,12 +337,12 @@ fn scalar_rewrite_repo_config(fs : OsFs, repo : String) -> Unit {
 }
 
 ///|
-async fn scalar_run_git(args : Array[String]) -> Int {
+async fn scalar_run_git(args : Array[String]) -> Int32 {
   run_git_command(args, cwd=None)
 }
 
 ///|
-async fn scalar_run_git_in(repo : String, args : Array[String]) -> Int {
+async fn scalar_run_git_in(repo : String, args : Array[String]) -> Int32 {
   run_git_command(args, cwd=Some(repo))
 }
 
@@ -351,7 +351,7 @@ async fn scalar_run_git_in(repo : String, args : Array[String]) -> Int {
 /// allowed: background maintenance (the OS scheduler) and the fsmonitor
 /// daemon are not implemented in bit, only stubbed. With
 /// `--no-git-fallback` the in-process command runs instead.
-async fn scalar_run_real_git_in(repo : String, args : Array[String]) -> Int {
+async fn scalar_run_real_git_in(repo : String, args : Array[String]) -> Int32 {
   if git_fallback_disabled() {
     return scalar_run_git_in(repo, args)
   }
@@ -702,7 +702,7 @@ async fn scalar_handle_reconfigure(
 ///|
 /// Run this bit binary as a child process with the terminal's stdio (the
 /// in-process runner does not support every command, e.g. `init`).
-async fn scalar_run_bit(args : Array[String]) -> Int {
+async fn scalar_run_bit(args : Array[String]) -> Int32 {
   let exe = @env.args()[0]
   let result = @process.run(
     exe,
@@ -718,13 +718,13 @@ async fn scalar_run_bit(args : Array[String]) -> Int {
 }
 
 ///|
-async fn scalar_run_bit_in(dir : String, args : Array[String]) -> Int {
+async fn scalar_run_bit_in(dir : String, args : Array[String]) -> Int32 {
   scalar_run_bit(["-C", dir] + args)
 }
 
 ///|
 /// Run this bit binary as a child process and capture its stdout.
-async fn scalar_capture_bit(args : Array[String]) -> (Int, String) {
+async fn scalar_capture_bit(args : Array[String]) -> (Int32, String) {
   let exe = @env.args()[0]
   let result = @process.run(
     exe,
@@ -852,7 +852,7 @@ async fn scalar_handle_clone(
     scalar_stderr_is_tty()
   }
   let progress = if show_progress { "--progress" } else { "--no-progress" }
-  let fail = fn(code : Int) { if code != 0 { @sys.exit(code) } }
+  let fail = fn(code : Int32) { if code != 0 { @sys.exit(code) } }
   fail(scalar_run_bit(["init", "--", dir]))
   let remote_head = match parsed.branch {
     Some(_) => scalar_remote_head_branch_quiet(url)
@@ -906,7 +906,9 @@ async fn scalar_handle_clone(
   scalar_trace_subcommand(fs, ["git"] + fetch_args)
   if code != 0 {
     eprint_line("warning: partial clone failed; attempting full clone")
-    ignore(scalar_run_bit_in(dir, ["config", "--unset", "remote.origin.promisor"]))
+    ignore(
+      scalar_run_bit_in(dir, ["config", "--unset", "remote.origin.promisor"]),
+    )
     ignore(
       scalar_run_bit_in(dir, [
         "config", "--unset", "remote.origin.partialCloneFilter",
@@ -1018,16 +1020,16 @@ async fn scalar_handle_diagnose(
   fs.write_string(temp_dir + "/packs-local.txt", packs_local)
   fs.write_string(temp_dir + "/objects-local.txt", "Total: 1\n")
   let zip_code = @process.run(
-    "zip",
-    [
-      "-j",
-      zip_path,
-      temp_dir + "/diagnostics.log",
-      temp_dir + "/packs-local.txt",
-      temp_dir + "/objects-local.txt",
-    ],
-    inherit_env=true,
-  ).exit_code
+      "zip",
+      [
+        "-j",
+        zip_path,
+        temp_dir + "/diagnostics.log",
+        temp_dir + "/packs-local.txt",
+        temp_dir + "/objects-local.txt",
+      ],
+      inherit_env=true,
+    ).exit_code
   if zip_code != 0 {
     scalar_die(1, "scalar diagnose: failed to create diagnostics archive")
     return

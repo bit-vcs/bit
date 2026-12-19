@@ -8,20 +8,20 @@
 #borrow(source, destination)
 extern "C" fn copy_delta_bytes_ffi(
   source : Bytes,
-  source_offset : Int,
+  source_offset : Int32,
   destination : FixedArray[Byte],
-  destination_offset : Int,
-  length : Int,
+  destination_offset : Int32,
+  length : Int32,
 ) -> Unit = "bit_pack_copy_delta_bytes"
 
 ///|
 #cfg(target="native")
 fn copy_delta_bytes(
   source : Bytes,
-  source_offset : Int,
+  source_offset : Int32,
   destination : FixedArray[Byte],
-  destination_offset : Int,
-  length : Int,
+  destination_offset : Int32,
+  length : Int32,
 ) -> Unit {
   copy_delta_bytes_ffi(
     source, source_offset, destination, destination_offset, length,
@@ -32,10 +32,10 @@ fn copy_delta_bytes(
 #cfg(not(target="native"))
 fn copy_delta_bytes(
   source : Bytes,
-  source_offset : Int,
+  source_offset : Int32,
   destination : FixedArray[Byte],
-  destination_offset : Int,
-  length : Int,
+  destination_offset : Int32,
+  length : Int32,
 ) -> Unit {
   for i in 0..<length {
     destination[destination_offset + i] = source[source_offset + i]

@@ -113,10 +113,10 @@ async fn handle_count_objects(args : Array[String]) -> Unit raise Error {
 }
 
 ///|
-fn count_objects_hex_byte(n : Int) -> String {
+fn count_objects_hex_byte(n : Int32) -> String {
   let hi = n / 16
   let lo = n % 16
-  let hex_char = fn(v : Int) -> String {
+  let hex_char = fn(v : Int32) -> String {
     match v {
       0 => "0"
       1 => "1"

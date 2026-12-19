@@ -18,7 +18,7 @@ fn resolve_in_cwd(path : String) -> String {
 ///|
 fn pack_hash_id(
   pack : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> @bitcore.ObjectId raise @bitcore.GitError {
   if pack.length() < hash_size {
     raise @bitcore.GitError::PackfileError("Packfile too short")
@@ -34,7 +34,7 @@ fn pack_hash_id(
 ///|
 fn pack_hash_hex(
   pack : Bytes,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> String raise @bitcore.GitError {
   pack_hash_id(pack, hash_size~).to_hex()
 }
@@ -43,7 +43,7 @@ fn pack_hash_hex(
 /// Scan a pack for REF_DELTA (type 7) entries and return their base object
 /// hex IDs.  This is used by --fix-thin to find which external bases need
 /// to be appended.
-fn scan_ref_delta_bases(pack : Bytes, hash_size? : Int = 20) -> Array[String] {
+fn scan_ref_delta_bases(pack : Bytes, hash_size~ : Int32 = 20) -> Array[String] {
   let result : Array[String] = []
   if pack.length() < 12 {
     return result
@@ -106,7 +106,7 @@ fn scan_ref_delta_bases(pack : Bytes, hash_size? : Int = 20) -> Array[String] {
 }
 
 ///|
-fn bytes_to_hex_at(data : Bytes, offset : Int, len : Int) -> String {
+fn bytes_to_hex_at(data : Bytes, offset : Int32, len : Int32) -> String {
   let hex_chars = "0123456789abcdef"
   let buf = StringBuilder()
   for i in 0..<len {
@@ -118,7 +118,7 @@ fn bytes_to_hex_at(data : Bytes, offset : Int, len : Int) -> String {
 }
 
 ///|
-fn skip_zlib_data(data : Bytes, offset : Int) -> Int {
+fn skip_zlib_data(data : Bytes, offset : Int32) -> Int32 {
   // zlib data starts with a 2-byte header (0x78xx).
   // We need to find the end of the compressed stream.
   // Use zlib decompression to find the consumed length.
@@ -225,7 +225,7 @@ fn get_pack_size_limit(git_dir : String) -> Int64? {
 }
 
 ///|
-fn parse_compression_level(value : String) -> Int? {
+fn parse_compression_level(value : String) -> Int32? {
   let parsed = @string.parse_int(value) catch { _ => return None }
   let mut level = parsed
   if level < 0 {
@@ -238,7 +238,7 @@ fn parse_compression_level(value : String) -> Int? {
 }
 
 ///|
-fn get_pack_compression_level(git_dir : String) -> Int? {
+fn get_pack_compression_level(git_dir : String) -> Int32? {
   if get_config_override("pack.compression") is Some(value) {
     return parse_compression_level(value)
   }

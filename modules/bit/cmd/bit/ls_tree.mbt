@@ -13,7 +13,7 @@ async fn handle_ls_tree(args : Array[String]) -> Unit raise Error {
   let mut format_str : String? = None
   let mut _full_name = false
   let mut _full_tree = false
-  let mut _abbrev : Int? = None
+  let mut _abbrev : Int32? = None
   let mut recurse_submodules = false
   let positional : Array[String] = []
   for arg in args {
@@ -181,7 +181,7 @@ async fn print_tree_entries(
   format_str : String?,
   long_mode : Bool,
   object_only : Bool,
-  abbrev : Int?,
+  abbrev : Int32?,
 ) -> Unit raise Error {
   let obj = db.get(fs, tree_id)
   guard obj is Some(o) else {
@@ -481,7 +481,7 @@ fn ls_tree_format_output(
 }
 
 ///|
-fn ls_tree_pad_size(size : String, width : Int) -> String {
+fn ls_tree_pad_size(size : String, width : Int32) -> String {
   if size.length() >= width {
     return size
   }
@@ -510,7 +510,7 @@ fn ls_tree_entry_size(
 }
 
 ///|
-fn hex_char_to_int(c : Char) -> Int {
+fn hex_char_to_int(c : Char) -> Int32 {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {

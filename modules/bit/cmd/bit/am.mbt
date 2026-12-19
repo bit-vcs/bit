@@ -71,9 +71,7 @@ async fn handle_am(args : Array[String]) -> Unit raise Error {
     let next_file = am_dir + "/next"
     if fs.is_file(next_file) {
       let next = fs.read_file(next_file) |> decode_bytes |> trim_string
-      let n = @string.parse_int(next) catch {
-        _ => 1
-      }
+      let n = @string.parse_int(next) catch { _ => 1 }
       fs.write_string(next_file, (n + 1).to_string())
     }
     continue_am = true
@@ -255,7 +253,7 @@ fn parse_mbox(input : String, keep_cr : Bool) -> Array[MboxPatch] {
 }
 
 ///|
-fn zero_pad(n : Int, width : Int) -> String {
+fn zero_pad(n : Int32, width : Int32) -> String {
   let s = n.to_string()
   if s.length() >= width {
     return s
@@ -276,12 +274,8 @@ async fn apply_remaining_patches(
 ) -> Unit raise Error {
   let last_str = fs.read_file(am_dir + "/last") |> decode_bytes |> trim_string
   let next_str = fs.read_file(am_dir + "/next") |> decode_bytes |> trim_string
-  let last = @string.parse_int(last_str) catch {
-    _ => 0
-  }
-  let mut next = @string.parse_int(next_str) catch {
-    _ => 1
-  }
+  let last = @string.parse_int(last_str) catch { _ => 0 }
+  let mut next = @string.parse_int(next_str) catch { _ => 1 }
   while next <= last {
     let patch_file = am_dir + "/" + zero_pad(next, 4)
     let msg_file = am_dir + "/msg-" + zero_pad(next, 4)
@@ -389,7 +383,7 @@ fn apply_patch_to_worktree(
   let mut current_file = ""
   let mut old_file = ""
   let mut new_file = ""
-  let hunks : Array[(Int, Int, Array[String])] = []
+  let hunks : Array[(Int32, Int32, Array[String])] = []
   let mut hunk_old_start = 0
   let mut hunk_old_count = 0
   let mut hunk_lines : Array[String] = []
@@ -472,7 +466,7 @@ fn apply_patch_to_worktree(
 }
 
 ///|
-fn parse_hunk_header(line : String) -> (Int, Int, Int, Int)? {
+fn parse_hunk_header(line : String) -> (Int32, Int32, Int32, Int32)? {
   if !line.has_prefix("@@ ") {
     return None
   }
@@ -502,7 +496,7 @@ fn parse_hunk_header(line : String) -> (Int, Int, Int, Int)? {
 }
 
 ///|
-fn parse_range(s : String) -> (Int, Int) {
+fn parse_range(s : String) -> (Int32, Int32) {
   match s.find(",") {
     Some(idx) => {
       let start_str = String::unsafe_substring(s, start=0, end=idx)
@@ -523,7 +517,7 @@ fn apply_hunks_to_file(
   fs : OsFs,
   root : String,
   file : String,
-  hunks : Array[(Int, Int, Array[String])],
+  hunks : Array[(Int32, Int32, Array[String])],
   _old_file : String,
   _new_file : String,
 ) -> Unit raise Error {

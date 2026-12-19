@@ -13,7 +13,7 @@ pub struct SyncDiff {
 
 ///|
 /// Convert a GitHub API issue to a local Issue
-pub fn gh_issue_to_issue(gh : GhIssue, existing_id? : String = "") -> Issue {
+pub fn gh_issue_to_issue(gh : GhIssue, existing_id~ : String = "") -> Issue {
   let created_at = parse_iso8601_to_unix(gh.created_at)
   let updated_at = parse_iso8601_to_unix(gh.updated_at)
   let author = gh.user
@@ -76,7 +76,7 @@ pub fn issue_diff_for_github(
 /// Convert a GitHub API pull request to a local PullRequest
 pub fn gh_pr_to_pull_request(
   gh : GhPullRequest,
-  existing_id? : String = "",
+  existing_id~ : String = "",
 ) -> PullRequest {
   let created_at = parse_iso8601_to_unix(gh.created_at)
   let updated_at = parse_iso8601_to_unix(gh.updated_at)

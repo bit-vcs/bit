@@ -6,21 +6,23 @@
 /// built on the same content-merge machinery as `merge()` in merge.mbt.
 
 ///|
+#derive(Eq)
 pub(all) enum HistoryEmptyAction {
   Drop
   Keep
   Abort
-} derive(Eq)
+}
 
 ///|
 pub extend HistoryEmptyAction with Eq::{not_equal, equal}
 
 ///|
+#derive(Eq)
 pub(all) struct HistoryRefUpdate {
   refname : String
   old_id : @bit.ObjectId
   new_id : @bit.ObjectId
-} derive(Eq)
+}
 
 ///|
 pub extend HistoryRefUpdate with Eq::{not_equal, equal}
@@ -81,7 +83,7 @@ fn history_merge_three_trees(
     } else {
       let (blob_id, compressed) = @bit.create_blob(@utf8.encode(cm.content))
       write_object_bytes(fs, git_dir, blob_id, compressed)
-      merged[candidate.path] = { id: blob_id, mode: candidate.mode }
+      merged[candidate.path] = { id: blob_id, mode: candidate.mode, }
     }
   }
   if !clean {
@@ -214,7 +216,7 @@ pub fn history_fixup(
   let updates = history_replay_descendants(
     db, fs, rfs, git_dir, target_id, rewrite_map, tips, empty, "fixup",
   )
-  { updates, rewritten: rewritten_target }
+  { updates, rewritten: rewritten_target, }
 }
 
 ///|
@@ -256,7 +258,7 @@ pub fn history_reword(
     HistoryEmptyAction::Keep,
     "reword",
   )
-  { updates, rewritten: Some(new_id) }
+  { updates, rewritten: Some(new_id), }
 }
 
 ///|

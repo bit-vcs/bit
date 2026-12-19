@@ -438,7 +438,7 @@ fn relay_resolve_control_endpoint(
   let room_token = relay_normalize_optional_text(
     relay_query_get(raw_query, "room_token"),
   )
-  { base_url, room, room_token }
+  { base_url, room, room_token, }
 }
 
 ///|
@@ -468,7 +468,11 @@ fn json_get_string(
 }
 
 ///|
-fn json_get_int(obj : Map[String, Json], key : String, fallback : Int) -> Int {
+fn json_get_int(
+  obj : Map[String, Json],
+  key : String,
+  fallback : Int32,
+) -> Int32 {
   match obj.get(key) {
     Some(Json::Number(value, ..)) => value.to_int()
     Some(Json::String(value)) =>
@@ -495,7 +499,7 @@ fn parse_relay_publish_accepted(text : String) -> Bool {
 ///|
 fn parse_relay_poll_body(
   text : String,
-) -> (Int, Array[@hub.HubRecord]) raise @bit.GitError {
+) -> (Int32, Array[@hub.HubRecord]) raise @bit.GitError {
   let parsed = @json.parse(text) catch {
     err =>
       raise @bit.GitError::InvalidObject(
@@ -538,9 +542,9 @@ fn relay_clone_announce_kind() -> String {
 ///|
 fn parse_relay_poll_clone_peers(
   text : String,
-  include_self? : Bool = false,
-  self_sender? : String = "",
-) -> (Int, Array[(String, String, String?)]) raise @bit.GitError {
+  include_self~ : Bool = false,
+  self_sender~ : String = "",
+) -> (Int32, Array[(String, String, String?)]) raise @bit.GitError {
   let parsed = @json.parse(text) catch {
     err =>
       raise @bit.GitError::InvalidObject(
@@ -811,7 +815,7 @@ fn read_relay_cursor(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   remote_url : String,
-) -> Int {
+) -> Int32 {
   let path = relay_cursor_path(git_dir, remote_url)
   if !rfs.is_file(path) {
     return 0
@@ -832,7 +836,7 @@ fn write_relay_cursor(
   fs : &@bit.FileSystem,
   git_dir : String,
   remote_url : String,
-  cursor : Int,
+  cursor : Int32,
 ) -> Unit raise @bit.GitError {
   let path = relay_cursor_path(git_dir, remote_url)
   let dir = parent_path(path)
@@ -860,8 +864,8 @@ fn relay_publish_url(
 fn relay_poll_url(
   base_url : String,
   room : String,
-  after : Int,
-  limit : Int,
+  after : Int32,
+  limit : Int32,
   room_token~ : String?,
 ) -> String {
   let base_query = "room=\{room}&after=\{after}&limit=\{limit}"
@@ -990,7 +994,7 @@ async fn relay_list_clone_peers_with_http(
   remote_url : String,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   auth_token~ : String?,
-  include_self? : Bool = false,
+  include_self~ : Bool = false,
 ) -> Array[(String, String, String?)] raise @bit.GitError {
   let endpoint = relay_resolve_control_endpoint(remote_url)
   let headers = relay_headers_with_auth(
@@ -1030,7 +1034,7 @@ async fn relay_push_with_http(
     Bytes,
   ) raise @bit.GitError,
   signing_key~ : String?,
-  require_signed? : Bool = false,
+  require_signed~ : Bool = false,
   auth_token~ : String?,
 ) -> @hub.PrSyncResult raise @bit.GitError {
   let ref_name = @hub.hub_notes_ref_name()
@@ -1046,8 +1050,8 @@ async fn relay_push_with_http(
   let endpoint = relay_resolve_control_endpoint(remote_url)
   let sender = relay_sender()
   let db = @lib.ObjectDb::load(rfs, git_dir)
-  let ro_objects : NativeReadObjectStore = { db, rfs }
-  let ro_refs : NativeReadRefStore = { rfs, git_dir }
+  let ro_objects : NativeReadObjectStore = { db, rfs, }
+  let ro_refs : NativeReadRefStore = { rfs, git_dir, }
   let objects : &@lib.ObjectStore = ro_objects
   let refs : &@lib.RefStore = ro_refs
   let store = @hub.HubStore::load(
@@ -1126,9 +1130,9 @@ async fn relay_fetch_with_http(
   remote_url : String,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   signing_key~ : String?,
-  require_signed? : Bool = false,
+  require_signed~ : Bool = false,
   auth_token~ : String?,
-  conflict_policy? : @hub.RecordMergePolicy = @hub.default_record_merge_policy(),
+  conflict_policy~ : @hub.RecordMergePolicy = @hub.default_record_merge_policy(),
 ) -> @hub.PrSyncResult raise @bit.GitError {
   let endpoint = relay_resolve_control_endpoint(remote_url)
   let cursor_remote_url = match endpoint.room_token {
@@ -1162,8 +1166,8 @@ async fn relay_fetch_with_http(
   let poll_text = @utf8.decode_lossy(data[:])
   let (next_cursor, records) = parse_relay_poll_body(poll_text)
   let db = @lib.ObjectDb::load(rfs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs, git_dir, }
   let objects : &@lib.ObjectStore = native_objects
   let refs : &@lib.RefStore = native_refs
   let store = @hub.HubStore::load(
@@ -1277,7 +1281,7 @@ async fn hub_fetch_git_http(
   rfs : &@bit.RepoFileSystem,
   git_dir : String,
   remote_url : String,
-  conflict_policy? : @hub.RecordMergePolicy = @hub.default_record_merge_policy(),
+  conflict_policy~ : @hub.RecordMergePolicy = @hub.default_record_merge_policy(),
 ) -> @hub.PrSyncResult raise @bit.GitError {
   let ref_name = @hub.hub_notes_ref_name()
   let (refs, _, _, _) = @bitnative.discover_upload_refs_http(remote_url, true)
@@ -1303,8 +1307,8 @@ async fn hub_fetch_git_http(
   fs.write_string(remote_ref_path, rid.to_hex() + "\n")
   let local_commit = @lib.resolve_ref(rfs, git_dir, ref_name)
   let db = @lib.ObjectDb::load(rfs, git_dir)
-  let native_objects : NativeObjectStore = { db, rfs, fs, git_dir }
-  let native_refs : NativeRefStore = { fs, rfs, git_dir }
+  let native_objects : NativeObjectStore = { db, rfs, fs, git_dir, }
+  let native_refs : NativeRefStore = { fs, rfs, git_dir, }
   let obj_store : &@lib.ObjectStore = native_objects
   let ref_store : &@lib.RefStore = native_refs
   match local_commit {
@@ -1423,7 +1427,7 @@ pub async fn relay_publish_clone_announce(
 pub async fn relay_list_clone_peers(
   remote_url : String,
   auth_token~ : String?,
-  include_self? : Bool = false,
+  include_self~ : Bool = false,
 ) -> Array[(String, String, String?)] raise @bit.GitError {
   let effective_auth_token = match auth_token {
     Some(value) => Some(value)

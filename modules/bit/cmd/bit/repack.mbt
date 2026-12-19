@@ -254,7 +254,11 @@ async fn handle_repack(args : Array[String]) -> Unit raise Error {
       return
     }
   }
-  let (code, stdout_data, stderr_data) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout_data, stderr_data) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   if code != 0 {
     let err_text = @utf8.decode(stderr_data) catch { _ => "" }
     if err_text.length() > 0 && !quiet {
@@ -450,9 +454,9 @@ async fn repack_fallback(
       }
       if all && delete_redundant {
         let git_dir = @bitlib.resolve_common_git_dir(
-    OsFs::new(),
-    resolve_git_dir(OsFs::new(), root),
-  )
+          OsFs::new(),
+          resolve_git_dir(OsFs::new(), root),
+        )
         let pack_dir = git_dir + "/objects/pack"
         let new_pack_name = "pack-" + info.pack_id.to_hex() + ".pack"
         let entries = fs.readdir(pack_dir) catch { _ => [] }

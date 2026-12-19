@@ -47,11 +47,7 @@ options(
     "moonbitlang/core/async",
     "moonbitlang/core/async/js_async",
   ],
-  link: {
-    "js": {
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
   targets: {
     "bench_config_test.mbt": [ "native" ],
     "bench_index_diff_test.mbt": [ "native" ],

@@ -99,14 +99,14 @@ async fn handle_merge_index(args : Array[String]) -> Unit raise Error {
     let ours_h = if ours_oid == null_oid { "" } else { ours_oid }
     let theirs_h = if theirs_oid == null_oid { "" } else { theirs_oid }
     let code = @process.run(
-      merge_program,
-      [base_h, base_mode, ours_h, ours_mode, theirs_h, theirs_mode, path],
-      inherit_env=true,
-      cwd=root,
-      stdin=Stdin,
-      stdout=Stdout,
-      stderr=Stderr,
-    ).exit_code
+        merge_program,
+        [base_h, base_mode, ours_h, ours_mode, theirs_h, theirs_mode, path],
+        inherit_env=true,
+        cwd=root,
+        stdin=Stdin,
+        stdout=Stdout,
+        stderr=Stderr,
+      ).exit_code
     if code != 0 {
       if !quiet {
         eprint_line("merge program failed for \{path}")
@@ -124,7 +124,7 @@ async fn handle_merge_index(args : Array[String]) -> Unit raise Error {
 }
 
 ///|
-fn merge_index_format_mode(mode : Int) -> String {
+fn merge_index_format_mode(mode : Int32) -> String {
   if mode == 0 {
     return ""
   }

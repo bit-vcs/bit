@@ -98,7 +98,10 @@ test "import pr proposal: stores notify-only proposal records" {
   let key = @bitx_hub.pr_proposal_meta_key("p1")
   let record = hub.store.get_record(objects, key)
   guard record is Some(r) else { panic() }
-  @test.assert_eq(@bitx_hub.classify_record_trigger(r), @bitx_hub.RecordTriggerClass::NotifyOnly)
+  @test.assert_eq(
+    @bitx_hub.classify_record_trigger(r),
+    @bitx_hub.RecordTriggerClass::NotifyOnly,
+  )
   @test.assert_eq(@bitx_hub.record_notify_topic(r), Some("hub.pr.proposal"))
 }
 

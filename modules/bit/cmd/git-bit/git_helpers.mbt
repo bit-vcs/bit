@@ -340,7 +340,7 @@ fn days_from_epoch(year : Int64, month : Int64, day : Int64) -> Int64 {
 }
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -349,7 +349,10 @@ fn pad2(n : Int) -> String {
 }
 
 ///|
-fn epoch_to_calendar(ts : Int64, tz : String) -> (Int, Int, Int, Int, Int, Int) {
+fn epoch_to_calendar(
+  ts : Int64,
+  tz : String,
+) -> (Int32, Int32, Int32, Int32, Int32, Int32) {
   let tz_offset_seconds = parse_tz_offset(tz)
   let adjusted = ts + tz_offset_seconds.to_int64()
   let mut days = (adjusted / 86400L).to_int()
@@ -367,7 +370,7 @@ fn epoch_to_calendar(ts : Int64, tz : String) -> (Int, Int, Int, Int, Int, Int) 
 }
 
 ///|
-fn parse_tz_offset(tz : String) -> Int {
+fn parse_tz_offset(tz : String) -> Int32 {
   if tz.length() < 5 {
     return 0
   }
@@ -381,7 +384,7 @@ fn parse_tz_offset(tz : String) -> Int {
 }
 
 ///|
-fn log_days_to_date(days_since_epoch : Int) -> (Int, Int, Int) {
+fn log_days_to_date(days_since_epoch : Int32) -> (Int32, Int32, Int32) {
   let z = days_since_epoch + 719468
   let era = (if z >= 0 { z } else { z - 146096 }) / 146097
   let doe = z - era * 146097

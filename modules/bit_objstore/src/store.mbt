@@ -56,7 +56,7 @@ pub async fn[S : ObjectStore] list_all(
 ///|
 /// Bound on `list_all` so a store that keeps handing back continuation tokens
 /// fails loudly instead of looping forever.
-const MAX_LIST_PAGES : Int = 10000
+const MAX_LIST_PAGES : Int32 = 10000
 
 ///|
 /// Write a content-addressed object, treating "already there" as success.

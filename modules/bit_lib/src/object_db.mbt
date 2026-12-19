@@ -2,7 +2,7 @@
 
 ///|
 #warnings("-deprecated")
-fn object_db_parse_int(value : StringView) -> Int raise {
+fn object_db_parse_int(value : StringView) -> Int32 raise {
   @string.parse_int(value)
 }
 
@@ -14,13 +14,13 @@ pub struct PackIndex {
   // on bytes and parsing never hex-encodes every entry. Hex is materialized
   // lazily via `hex_ids`/`id_hex_at` only for the object-enumeration paths.
   id_bytes : Bytes
-  hash_size : Int
+  hash_size : Int32
   offsets : Array[Int64]
-  version : Int
+  version : Int32
   mut hex_ids_cache : Array[String]?
   // Lazily-built offset -> entry-index map, so `find_id_by_offset` is O(1)
   // instead of scanning every offset on each delta-base resolution.
-  mut offset_index_cache : Map[Int64, Int]?
+  mut offset_index_cache : Map[Int64, Int32]?
   // Lazily-built ascending copy of `offsets`, so locating the next-higher
   // offset (an object's on-disk end) is a binary search instead of a full
   // linear scan of every entry.
@@ -40,7 +40,7 @@ pub fn LazyPackIndex::new(
   idx_path : String,
   pack_path : String,
 ) -> LazyPackIndex {
-  { idx_path, pack_path, loaded: None }
+  { idx_path, pack_path, loaded: None, }
 }
 
 ///|
@@ -81,13 +81,13 @@ pub fn LazyPackIndex::find_offset_hex(
 
 ///|
 /// Number of objects indexed.
-pub fn PackIndex::id_count(self : PackIndex) -> Int {
+pub fn PackIndex::id_count(self : PackIndex) -> Int32 {
   self.offsets.length()
 }
 
 ///|
 /// Object id at position `i` (raw bytes → ObjectId, no hex roundtrip).
-pub fn PackIndex::id_at(self : PackIndex, i : Int) -> @bit.ObjectId {
+pub fn PackIndex::id_at(self : PackIndex, i : Int32) -> @bit.ObjectId {
   @bit.ObjectId::from_bytes_at(
     self.id_bytes,
     i * self.hash_size,
@@ -97,7 +97,7 @@ pub fn PackIndex::id_at(self : PackIndex, i : Int) -> @bit.ObjectId {
 
 ///|
 /// Hex of the object id at position `i`.
-pub fn PackIndex::id_hex_at(self : PackIndex, i : Int) -> String {
+pub fn PackIndex::id_hex_at(self : PackIndex, i : Int32) -> String {
   self.id_at(i).to_hex()
 }
 
@@ -124,7 +124,11 @@ pub fn PackIndex::hex_ids(self : PackIndex) -> Array[String] {
 /// Compare the id at position `mid` against `target` (exactly `hash_size`
 /// bytes), unsigned byte order — identical ordering to hex lexicographic
 /// comparison, since hex is a monotonic per-byte encoding.
-fn PackIndex::compare_id_at(self : PackIndex, mid : Int, target : Bytes) -> Int {
+fn PackIndex::compare_id_at(
+  self : PackIndex,
+  mid : Int32,
+  target : Bytes,
+) -> Int32 {
   let base = mid * self.hash_size
   for j in 0..<self.hash_size {
     let a = self.id_bytes[base + j].to_int()
@@ -174,11 +178,11 @@ pub fn PackIndex::find_offset_hex(self : PackIndex, hex : String) -> Int64? {
 ///|
 /// Return (building lazily on first use) a map from pack offset to the
 /// entry index at that offset. Pack offsets are unique, so the map is exact.
-fn PackIndex::offset_index(self : PackIndex) -> Map[Int64, Int] {
+fn PackIndex::offset_index(self : PackIndex) -> Map[Int64, Int32] {
   match self.offset_index_cache {
     Some(m) => m
     None => {
-      let m : Map[Int64, Int] = Map([])
+      let m : Map[Int64, Int32] = Map([])
       for i in 0..<self.offsets.length() {
         m[self.offsets[i]] = i
       }
@@ -245,11 +249,11 @@ pub struct ObjectDb {
   lazy_packs : Array[LazyPackIndex] // lazily loaded pack indexes
   pack_cache : Map[String, Bytes]
   pack_cache_order : Array[String]
-  pack_cache_limit : Int
+  pack_cache_limit : Int32
   decoded_cache : Map[String, @bit.PackObject]
   decoded_cache_order : Array[String]
-  mut decoded_cache_bytes : Int
-  decoded_cache_limit : Int
+  mut decoded_cache_bytes : Int32
+  decoded_cache_limit : Int32
   mut prefer_packed : Bool
   mut saw_corrupt_pack : Bool
   mut skip_verify : Bool
@@ -257,7 +261,7 @@ pub struct ObjectDb {
 }
 
 ///|
-fn pack_cache_limit_from_env() -> Int {
+fn pack_cache_limit_from_env() -> Int32 {
   match @bitio.env_get("BIT_PACK_CACHE_LIMIT") {
     Some(v) =>
       try object_db_parse_int(v) catch {
@@ -273,7 +277,7 @@ fn pack_cache_limit_from_env() -> Int {
 /// Limit decoded packed-object cache memory. The cache is bounded by decoded
 /// object bytes rather than entry count because a single large blob should not
 /// crowd out many small delta bases.
-fn decoded_cache_limit_from_env() -> Int {
+fn decoded_cache_limit_from_env() -> Int32 {
   match @bitio.env_get("BIT_DECODED_OBJECT_CACHE_LIMIT") {
     Some(v) =>
       try object_db_parse_int(v) catch {
@@ -291,7 +295,7 @@ fn decoded_cache_limit_from_env() -> Int {
 /// expose their size only *inside* the deflate stream, so the check
 /// runs after `zlib_decompress` — this still bounds the downstream
 /// damage even if the initial allocation completed.
-const MAX_LOOSE_OBJECT_SIZE : Int = 0x7fff_ffff
+const MAX_LOOSE_OBJECT_SIZE : Int32 = 0x7fff_ffff
 
 ///|
 fn check_loose_object_size(bytes : Bytes) -> Unit raise @bit.GitError {
@@ -329,7 +333,7 @@ fn decoded_cache_key(pack_path : String, offset : Int64) -> String {
 }
 
 ///|
-fn decoded_cache_entry_size(obj : @bit.PackObject) -> Int {
+fn decoded_cache_entry_size(obj : @bit.PackObject) -> Int32 {
   obj.data.length() + 128
 }
 
@@ -633,7 +637,7 @@ pub fn ObjectDb::find_object_disk_size(
   self : ObjectDb,
   fs : &@bit.RepoFileSystem,
   id : @bit.ObjectId,
-) -> Int? raise @bit.GitError {
+) -> Int32? raise @bit.GitError {
   let hex = id.to_hex()
   match find_loose_path_by_hex(self, fs, hex) {
     Some(path) => Some(fs.read_file(path).length())
@@ -671,7 +675,7 @@ fn find_pack_object_disk_size_by_hex(
   db : ObjectDb,
   fs : &@bit.RepoFileSystem,
   hex : String,
-) -> Int? raise @bit.GitError {
+) -> Int32? raise @bit.GitError {
   for pack in db.packs {
     let offset = PackIndex::find_offset_hex(pack, hex)
     if offset is Some(found) {
@@ -694,7 +698,7 @@ fn pack_object_disk_size_at(
   fs : &@bit.RepoFileSystem,
   pack : PackIndex,
   offset : Int64,
-) -> Int? raise @bit.GitError {
+) -> Int32? raise @bit.GitError {
   let data = get_pack_bytes(db, fs, pack.pack_path)
   if data.length() <= 32 {
     return None
@@ -1198,7 +1202,7 @@ fn load_pack_objects(
 fn parse_pack_index_v1(
   data : Bytes,
   pack_path : String,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> PackIndex raise @bit.GitError {
   if data.length() < 256 * 4 {
     raise @bit.GitError::InvalidObject("Index file too short")
@@ -1248,7 +1252,7 @@ fn parse_pack_index_v1(
 fn parse_pack_index(
   data : Bytes,
   pack_path : String,
-  hash_size? : Int = 20,
+  hash_size~ : Int32 = 20,
 ) -> PackIndex raise @bit.GitError {
   if data.length() < 8 {
     raise @bit.GitError::InvalidObject("Index file too short")
@@ -1291,7 +1295,7 @@ fn parse_pack_index(
     raise @bit.GitError::InvalidObject("Index file truncated (offsets)")
   }
   let offsets : Array[Int64] = []
-  let large_indices : Array[Int] = []
+  let large_indices : Array[Int32] = []
   for i in 0..<count {
     let v = read_u32_be_at64(data, offset)
     offset += 4
@@ -1515,7 +1519,7 @@ fn object_type_from_string(s : String) -> @bit.ObjectType raise @bit.GitError {
 }
 
 ///|
-fn read_u32_be_at64(data : Bytes, start : Int) -> Int64 raise @bit.GitError {
+fn read_u32_be_at64(data : Bytes, start : Int32) -> Int64 raise @bit.GitError {
   if start + 4 > data.length() {
     raise @bit.GitError::InvalidObject("Unexpected end of index data")
   }
@@ -1527,7 +1531,7 @@ fn read_u32_be_at64(data : Bytes, start : Int) -> Int64 raise @bit.GitError {
 }
 
 ///|
-fn read_u64_be_at64(data : Bytes, start : Int) -> Int64 raise @bit.GitError {
+fn read_u64_be_at64(data : Bytes, start : Int32) -> Int64 raise @bit.GitError {
   if start + 8 > data.length() {
     raise @bit.GitError::InvalidObject("Unexpected end of index data")
   }
@@ -1537,7 +1541,7 @@ fn read_u64_be_at64(data : Bytes, start : Int) -> Int64 raise @bit.GitError {
 }
 
 ///|
-fn offset_to_int(offset : Int64) -> Int raise @bit.GitError {
+fn offset_to_int(offset : Int64) -> Int32 raise @bit.GitError {
   if offset < 0L || offset > 2147483647L {
     raise @bit.GitError::InvalidObject("Pack offset exceeds Int range")
   }

@@ -303,12 +303,12 @@ fn history_collect_tips_cmd(
     }
     match head_ref {
       Branch(name) =>
-        tips.push({ refname: "refs/heads/" + name, old_id: head, new_id: head })
-      Detached(_) => tips.push({ refname: "HEAD", old_id: head, new_id: head })
+        tips.push({ refname: "refs/heads/" + name, old_id: head, new_id: head, })
+      Detached(_) => tips.push({ refname: "HEAD", old_id: head, new_id: head, })
     }
   } else {
     for b in branches {
-      tips.push({ refname: "refs/heads/" + b.name, old_id: b.id, new_id: b.id })
+      tips.push({ refname: "refs/heads/" + b.name, old_id: b.id, new_id: b.id, })
     }
   }
 
@@ -484,7 +484,7 @@ fn history_write_ref_cmd(
 }
 
 ///|
-fn history_last_slash(s : String) -> Int {
+fn history_last_slash(s : String) -> Int32 {
   let mut idx = -1
   let mut k = 0
   while k < s.length() {

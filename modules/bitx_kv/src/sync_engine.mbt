@@ -2,9 +2,9 @@
 
 ///|
 pub fn SyncEngine::new(
-  config? : SyncEngineConfig = SyncEngineConfig::default(),
+  config~ : SyncEngineConfig = SyncEngineConfig::default(),
 ) -> SyncEngine {
-  { config, peers: Map([]) }
+  { config, peers: Map([]), }
 }
 
 ///|
@@ -46,7 +46,7 @@ pub fn SyncEngine::remove_peer(self : SyncEngine, node_id : NodeId) -> Bool {
 }
 
 ///|
-fn compare_peer_node_id(a : PeerInfo, b : PeerInfo) -> Int {
+fn compare_peer_node_id(a : PeerInfo, b : PeerInfo) -> Int32 {
   if a.node_id.id < b.node_id.id {
     -1
   } else if a.node_id.id > b.node_id.id {
@@ -94,7 +94,7 @@ pub fn SyncEngine::get_cursor(self : SyncEngine, node_id : NodeId) -> Int64? {
 }
 
 ///|
-fn retry_backoff_ms(config : SyncEngineConfig, retry_count : Int) -> Int64 {
+fn retry_backoff_ms(config : SyncEngineConfig, retry_count : Int32) -> Int64 {
   let mut value = config.retry_base_ms
   let mut i = 1
   while i < retry_count {
@@ -164,7 +164,7 @@ fn is_due_for_sync(
 ///|
 fn select_random_unique(
   peers : Array[PeerInfo],
-  count : Int,
+  count : Int32,
   seed : Int64,
 ) -> Array[PeerInfo] {
   if count <= 0 || peers.length() == 0 {
@@ -175,7 +175,7 @@ fn select_random_unique(
   }
   let selected : Array[PeerInfo] = []
   let mut current_seed = seed
-  let used : Map[Int, Bool] = Map([])
+  let used : Map[Int32, Bool] = Map([])
   while selected.length() < count && used.length() < peers.length() {
     current_seed = (current_seed * 1103515245L + 12345L) % 2147483648L
     let idx = (current_seed % peers.length().to_int64()).to_int()
@@ -190,7 +190,7 @@ fn select_random_unique(
 ///|
 pub fn SyncEngine::select_peers(
   self : SyncEngine,
-  count : Int,
+  count : Int32,
   seed : Int64,
   timestamp : Int64,
 ) -> Array[PeerInfo] {

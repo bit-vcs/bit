@@ -50,7 +50,7 @@ async fn handle_fmt_merge_msg(args : Array[String]) -> Unit raise Error {
 ///|
 fn fmt_merge_msg_format(
   input : String,
-  _log_count : Int,
+  _log_count : Int32,
   custom_message : String?,
 ) -> String {
   let merge_lines : Array[String] = []

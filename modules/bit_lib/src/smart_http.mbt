@@ -2,7 +2,7 @@
 
 ///|
 pub struct HttpResponse {
-  status : Int
+  status : Int32
   headers : Map[String, String]
   body : Bytes
 }
@@ -13,7 +13,7 @@ pub fn receive_pack_info_refs_response(
   root : String,
   auth_header : String?,
   token : String,
-  agent? : String = "git/moonbit",
+  agent~ : String = "git/moonbit",
 ) -> HttpResponse raise @bit.GitError {
   if !check_bearer_token(auth_header, token) {
     return {

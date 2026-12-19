@@ -22,7 +22,7 @@ async fn print_x_doc_usage() -> Unit {
 }
 
 ///|
-fn doc_message_from_args(args : Array[String], start : Int) -> String? {
+fn doc_message_from_args(args : Array[String], start : Int32) -> String? {
   let message = collect_args(args, start).join(" ")
   if message.length() == 0 {
     None

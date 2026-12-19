@@ -22,7 +22,10 @@ pub fn init_worktree_probe() -> Unit {
   @bitio.set_worktree_writer(
     @bitio.WorktreeWriterProvider::new(
       fn(target, path) {
-        bit_symlink(native_string_to_cstring(target), native_string_to_cstring(path)) ==
+        bit_symlink(
+          native_string_to_cstring(target),
+          native_string_to_cstring(path),
+        ) ==
         0
       },
       fn(path, mode) { bit_chmod(native_string_to_cstring(path), mode) == 0 },
@@ -32,11 +35,11 @@ pub fn init_worktree_probe() -> Unit {
 
 ///|
 #borrow(target_buf, path_buf)
-extern "c" fn bit_symlink(target_buf : Bytes, path_buf : Bytes) -> Int = "bit_symlink"
+extern "c" fn bit_symlink(target_buf : Bytes, path_buf : Bytes) -> Int32 = "bit_symlink"
 
 ///|
 #borrow(path_buf)
-extern "c" fn bit_chmod(path_buf : Bytes, mode : Int) -> Int = "bit_chmod"
+extern "c" fn bit_chmod(path_buf : Bytes, mode : Int32) -> Int32 = "bit_chmod"
 
 ///|
 fn native_lstat_meta(abs_path : String) -> @bitio.WorktreeEntryMeta? {
@@ -106,7 +109,7 @@ fn native_lstat_meta(abs_path : String) -> @bitio.WorktreeEntryMeta? {
 }
 
 ///|
-fn native_read_u32_le(buf : Bytes, offset : Int) -> Int {
+fn native_read_u32_le(buf : Bytes, offset : Int32) -> Int32 {
   buf[offset].to_int() |
   (buf[offset + 1].to_int() << 8) |
   (buf[offset + 2].to_int() << 16) |
@@ -114,7 +117,7 @@ fn native_read_u32_le(buf : Bytes, offset : Int) -> Int {
 }
 
 ///|
-fn native_read_i64_le(buf : Bytes, offset : Int) -> Int {
+fn native_read_i64_le(buf : Bytes, offset : Int32) -> Int32 {
   buf[offset].to_int() |
   (buf[offset + 1].to_int() << 8) |
   (buf[offset + 2].to_int() << 16) |
@@ -162,20 +165,24 @@ fn native_string_to_cstring(path : String) -> Bytes {
 
 ///|
 #borrow(path_buf, buf)
-extern "c" fn readlink(path_buf : Bytes, buf : Bytes, size : Int) -> Int = "bit_readlink"
+extern "c" fn readlink(path_buf : Bytes, buf : Bytes, size : Int32) -> Int32 = "bit_readlink"
 
 ///|
 #borrow(path_buf, buf)
-extern "c" fn bit_lstat(path_buf : Bytes, buf : Bytes) -> Int = "bit_lstat"
+extern "c" fn bit_lstat(path_buf : Bytes, buf : Bytes) -> Int32 = "bit_lstat"
 
 ///|
 #borrow(path_buf, buf)
-extern "c" fn bit_readdir(path_buf : Bytes, buf : Bytes, buf_size : Int) -> Int = "bit_readdir"
+extern "c" fn bit_readdir(
+  path_buf : Bytes,
+  buf : Bytes,
+  buf_size : Int32,
+) -> Int32 = "bit_readdir"
 
 ///|
 /// Read directory entries with d_type info via native readdir.
 /// Returns array of (name, d_type) pairs where d_type: 4=DT_DIR, 8=DT_REG, 10=DT_LNK, 0=DT_UNKNOWN.
-pub fn native_readdir_typed(path : String) -> Array[(String, Int)]? {
+pub fn native_readdir_typed(path : String) -> Array[(String, Int32)]? {
   let path_buf = native_string_to_cstring(path)
   let buf_size = 65536
   let buf = Bytes::make(buf_size, b'\x00')
@@ -184,7 +191,7 @@ pub fn native_readdir_typed(path : String) -> Array[(String, Int)]? {
     return None
   }
   let total = ret
-  let result : Array[(String, Int)] = []
+  let result : Array[(String, Int32)] = []
   let mut pos = 0
   while pos + 3 <= total {
     let name_len = buf[pos].to_int() | (buf[pos + 1].to_int() << 8)

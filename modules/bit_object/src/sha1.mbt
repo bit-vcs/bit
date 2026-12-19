@@ -7,7 +7,7 @@ pub struct Sha1State {
 
 ///|
 pub fn Sha1State::new() -> Sha1State {
-  { inner: @hash.Sha1State::new() }
+  { inner: @hash.Sha1State::new(), }
 }
 
 ///|
@@ -24,8 +24,8 @@ pub fn Sha1State::update(self : Sha1State, data : Bytes) -> Unit {
 pub fn Sha1State::update_slice(
   self : Sha1State,
   data : Bytes,
-  offset : Int,
-  len : Int,
+  offset : Int32,
+  len : Int32,
 ) -> Unit {
   self.inner.update_slice(data, offset, len)
 }
@@ -47,7 +47,7 @@ pub fn Sha1State::finish(self : Sha1State) -> ObjectId {
 
 ///|
 /// Compute SHA-1 hash of data prefix (first `len` bytes).
-pub fn sha1_prefix(data : Bytes, len : Int) -> ObjectId {
+pub fn sha1_prefix(data : Bytes, len : Int32) -> ObjectId {
   ObjectId::new(@hash.sha1_prefix_raw(data, len))
 }
 
@@ -59,7 +59,7 @@ pub fn sha1(data : Bytes) -> ObjectId {
 
 ///|
 /// Compute SHA-1 hash of Array prefix (first `len` bytes).
-pub fn sha1_array_prefix(data : Array[Byte], len : Int) -> ObjectId {
+pub fn sha1_array_prefix(data : Array[Byte], len : Int32) -> ObjectId {
   ObjectId::new(@hash.sha1_array_prefix_raw(data, len))
 }
 

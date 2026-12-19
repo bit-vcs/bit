@@ -119,7 +119,7 @@ async fn handle_fast_export(args : Array[String]) -> Unit raise Error {
     target_refs
   }
   // Load import marks if provided
-  let mark_map : Map[String, Int] = Map([]) // oid-hex -> mark
+  let mark_map : Map[String, Int32] = Map([]) // oid-hex -> mark
   let mut next_mark = 1
   if import_marks_file is Some(path) {
     let content = fs.read_file(path) catch { _ => b"" }
@@ -169,7 +169,7 @@ async fn handle_fast_export(args : Array[String]) -> Unit raise Error {
   let topo_order = topo_order.rev()
   // Output stream
   let buf = StringBuilder()
-  let blob_marks : Map[String, Int] = Map([]) // blob oid hex -> mark
+  let blob_marks : Map[String, Int32] = Map([]) // blob oid hex -> mark
   for oid_hex, mark_val in mark_map {
     blob_marks[oid_hex] = mark_val
   }
@@ -494,7 +494,7 @@ fn fast_export_extract_message(text : String) -> String {
 }
 
 ///|
-fn fast_export_format_mode(mode : Int) -> String {
+fn fast_export_format_mode(mode : Int32) -> String {
   match mode {
     0o100644 => "100644"
     0o100755 => "100755"
@@ -583,11 +583,11 @@ fn fast_export_ensure_blob(
   db : @bitlib.ObjectDb,
   fs : &@bitcore.RepoFileSystem,
   blob_id : @bitcore.ObjectId,
-  blob_marks : Map[String, Int],
+  blob_marks : Map[String, Int32],
   buf : StringBuilder,
   show_original_ids : Bool,
-  next_mark : Int,
-) -> (Int, Int) {
+  next_mark : Int32,
+) -> (Int32, Int32) {
   let hex = blob_id.to_hex()
   match blob_marks.get(hex) {
     Some(mark) => (mark, 0)

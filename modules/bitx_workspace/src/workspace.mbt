@@ -48,7 +48,7 @@ fn trim_string(s : String) -> String {
 }
 
 ///|
-fn collect_args(args : Array[String], start : Int) -> Array[String] {
+fn collect_args(args : Array[String], start : Int32) -> Array[String] {
   let out : Array[String] = []
   for i in start..<args.length() {
     out.push(args[i])
@@ -210,7 +210,7 @@ priv struct WorkspaceTask {
 
 ///|
 priv struct WorkspaceManifest {
-  version : Int
+  version : Int32
   nodes : Array[WorkspaceNode]
 }
 
@@ -238,13 +238,13 @@ fn workspace_new_node() -> WorkspaceNode {
 }
 
 ///|
-fn workspace_new_task(cmd? : String = "") -> WorkspaceTask {
-  { cmd, srcs: [], outs: [], env: Map([]), cwd: "", trigger_mode: "auto" }
+fn workspace_new_task(cmd~ : String = "") -> WorkspaceTask {
+  { cmd, srcs: [], outs: [], env: Map([]), cwd: "", trigger_mode: "auto", }
 }
 
 ///|
 fn workspace_default_manifest() -> WorkspaceManifest {
-  { version: 1, nodes: [workspace_new_node()] }
+  { version: 1, nodes: [workspace_new_node()], }
 }
 
 ///|
@@ -281,7 +281,7 @@ fn workspace_flow_template_manifest() -> WorkspaceManifest {
     cmd="echo extra >> \"$BIT_WORKSPACE_FLOW_LOG_DIR/extra.log\"",
   )
 
-  { version: 1, nodes: [root, dep, leaf, extra] }
+  { version: 1, nodes: [root, dep, leaf, extra], }
 }
 
 ///|
@@ -718,7 +718,7 @@ fn parse_workspace_manifest(text : String) -> WorkspaceManifest {
   if nodes.length() == 0 {
     workspace_default_manifest()
   } else {
-    { version, nodes }
+    { version, nodes, }
   }
 }
 
@@ -1601,7 +1601,7 @@ fn workspace_record_step_raw(
   required : Bool,
   message : String,
 ) -> Unit {
-  steps.push({ node_id, path, command, status, required, message })
+  steps.push({ node_id, path, command, status, required, message, })
 }
 
 ///|
@@ -1878,7 +1878,7 @@ async fn handle_workspace_status(args : Array[String]) -> Unit raise Error {
 async fn handle_workspace_commit(
   args : Array[String],
   run_repo_builtin_in_dir : async (String, String, Array[String]) -> (
-    Int,
+    Int32,
     String,
   ),
 ) -> Unit raise Error {
@@ -1977,7 +1977,7 @@ async fn handle_workspace_commit(
 async fn handle_workspace_push(
   args : Array[String],
   run_repo_builtin_in_dir : async (String, String, Array[String]) -> (
-    Int,
+    Int32,
     String,
   ),
 ) -> Unit raise Error {
@@ -2117,19 +2117,14 @@ async fn handle_workspace_run(args : Array[String]) -> Unit raise Error {
       Some(task_spec) => {
         println("workspace run[\{node.id}]: \{task_spec.cmd}")
         let code = @process.run(
-          "sh",
-          ["-lc", task_spec.cmd],
-          extra_env=task_spec.env,
-          inherit_env=true,
-          cwd=workspace_task_run_cwd(node_root, task_spec),
-        ).exit_code catch {
-          err =>
-            if @async.is_being_cancelled() {
-              raise err
-            } else {
-              1
-            }
-        }
+            "sh",
+            ["-lc", task_spec.cmd],
+            extra_env=task_spec.env,
+            inherit_env=true,
+            cwd=workspace_task_run_cwd(node_root, task_spec),
+          ).exit_code catch {
+            err => if @async.is_being_cancelled() { raise err } else { 1 }
+          }
         if code == 0 {
           workspace_record_step(steps, node, "run", "success", task)
         } else {
@@ -2170,7 +2165,7 @@ async fn handle_workspace_run(args : Array[String]) -> Unit raise Error {
 async fn handle_workspace_flow(
   args : Array[String],
   run_repo_builtin_in_dir : async (String, String, Array[String]) -> (
-    Int,
+    Int32,
     String,
   ),
 ) -> Unit raise Error {
@@ -2517,19 +2512,14 @@ async fn handle_workspace_flow(
       }
       println("workspace flow[\{task_spec.id}]: \{task_spec.cmd}")
       let code = @process.run(
-        "sh",
-        ["-lc", task_spec.cmd],
-        extra_env=task_spec.env,
-        inherit_env=true,
-        cwd=workspace_star_task_run_cwd(workspace_root, node_map, task_spec),
-      ).exit_code catch {
-        err =>
-          if @async.is_being_cancelled() {
-            raise err
-          } else {
-            1
-          }
-      }
+          "sh",
+          ["-lc", task_spec.cmd],
+          extra_env=task_spec.env,
+          inherit_env=true,
+          cwd=workspace_star_task_run_cwd(workspace_root, node_map, task_spec),
+        ).exit_code catch {
+          err => if @async.is_being_cancelled() { raise err } else { 1 }
+        }
       task_ran[task_spec.id] = true
       if code == 0 {
         workspace_record_step_raw(
@@ -2759,19 +2749,14 @@ async fn handle_workspace_flow(
         }
         println("workspace flow[\{node.id}]: \{task_spec.cmd}")
         let code = @process.run(
-          "sh",
-          ["-lc", task_spec.cmd],
-          extra_env=task_spec.env,
-          inherit_env=true,
-          cwd=workspace_task_run_cwd(node_root, task_spec),
-        ).exit_code catch {
-          err =>
-            if @async.is_being_cancelled() {
-              raise err
-            } else {
-              1
-            }
-        }
+            "sh",
+            ["-lc", task_spec.cmd],
+            extra_env=task_spec.env,
+            inherit_env=true,
+            cwd=workspace_task_run_cwd(node_root, task_spec),
+          ).exit_code catch {
+            err => if @async.is_being_cancelled() { raise err } else { 1 }
+          }
         if code == 0 {
           workspace_record_step(steps, node, "flow", "success", task)
           node_success[node.id] = true
@@ -2952,7 +2937,7 @@ async fn handle_workspace_doctor(args : Array[String]) -> Unit raise Error {
 pub async fn handle_workspace(
   args : Array[String],
   run_repo_builtin_in_dir : async (String, String, Array[String]) -> (
-    Int,
+    Int32,
     String,
   ),
 ) -> Unit raise Error {

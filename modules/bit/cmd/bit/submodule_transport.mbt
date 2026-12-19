@@ -95,8 +95,7 @@ fn submodule_effective_config_value(
 /// `is_transport_allowed`) for a transport not initiated by the user.
 fn submodule_file_transport_allowed(fs : OsFs, root : String) -> Bool {
   match @env.get_env_var("GIT_ALLOW_PROTOCOL") {
-    Some(list) =>
-      return list.split(":").any(p => p.to_owned() == "file")
+    Some(list) => return list.split(":").any(p => p.to_owned() == "file")
     None => ()
   }
   let policy = match

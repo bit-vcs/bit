@@ -39,7 +39,9 @@ test "build_receive_pack_body" {
     "ce013625030ba8dba906f756967f9e9ca394464a",
   )
   let packfile = Bytes::from_array([b'P', b'A', b'C', b'K'])
-  let req = @bit_protocol.PushRequest::new(old_id, new_id, "refs/heads/main", packfile)
+  let req = @bit_protocol.PushRequest::new(
+    old_id, new_id, "refs/heads/main", packfile,
+  )
   let body = @bit_protocol.build_receive_pack_body(req)
 
   // Should start with pkt-line
@@ -98,7 +100,7 @@ test "parse_receive_pack_response success" {
   let data = Bytes::from_array(
     FixedArray::makei(lines.length(), fn(i) { lines[i] }),
   )
-  let result = try Ok(@bit_protocol.parse_receive_pack_response(data)) catch {
+  let result = Ok(@bit_protocol.parse_receive_pack_response(data)) catch {
     e => Err(e)
   }
   match result {
@@ -132,7 +134,7 @@ test "parse_receive_pack_response failure" {
   let data = Bytes::from_array(
     FixedArray::makei(lines.length(), fn(i) { lines[i] }),
   )
-  let result = try Ok(@bit_protocol.parse_receive_pack_response(data)) catch {
+  let result = Ok(@bit_protocol.parse_receive_pack_response(data)) catch {
     e => Err(e)
   }
   match result {
@@ -237,7 +239,10 @@ test "ssh_remote_to_https returns none for non-ssh remotes" {
     @bit_protocol.ssh_remote_to_https("https://github.com/user/repo.git"),
     content="None",
   )
-  debug_inspect(@bit_protocol.ssh_remote_to_https("file:///tmp/repo.git"), content="None")
+  debug_inspect(
+    @bit_protocol.ssh_remote_to_https("file:///tmp/repo.git"),
+    content="None",
+  )
 }
 
 ///|

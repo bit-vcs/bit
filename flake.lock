@@ -57,11 +57,11 @@
     "moon-registry": {
       "flake": false,
       "locked": {
-        "lastModified": 1795019166,
-        "narHash": "sha256-wGRXx62KQK+KA516LyFXc+EmQgIbpZTSPQZDTOIlEug=",
+        "lastModified": 1797617366,
+        "narHash": "sha256-iE8IU6Rd9Rbdf3GV6Sl4Ja0YywDerCdJ0Fdw5itFhyM=",
         "ref": "refs/heads/main",
-        "rev": "e739694ea433ff1d6aaf65aa7da143c69e97333c",
-        "revCount": 24861,
+        "rev": "41d8241c56ac11a9b7c9ab629006620fa73bf574",
+        "revCount": 32744,
         "type": "git",
         "url": "https://mooncakes.io/git/index"
       },
@@ -76,11 +76,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1794910974,
-        "narHash": "sha256-RgB9LllrNf11RBcRc45TeW2S5cQ9wsOlnzs3/V41QcY=",
+        "lastModified": 1797580482,
+        "narHash": "sha256-wD+SjKllwF5HkSyVtt7t/vs3V9ti9ymwxnkAmdtPRP8=",
         "owner": "moonbit-community",
         "repo": "moonbit-overlay",
-        "rev": "09418527dd588fd56adf1698288f14a152ff91d4",
+        "rev": "49f1b17a1eefdccac85fcd0e68fc2d29eace75b3",
         "type": "github"
       },
       "original": {

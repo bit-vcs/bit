@@ -14,14 +14,14 @@
 ///|
 priv struct BitmapTip {
   id : @bitcore.ObjectId
-  pack_pos : Int
+  pack_pos : Int32
 }
 
 ///|
 fn bitmap_collect_tips(
   fs : OsFs,
   git_dir : String,
-  pos_by_oid : Map[String, Int],
+  pos_by_oid : Map[String, Int32],
 ) -> Array[BitmapTip] {
   let tips : Array[BitmapTip] = []
   let seen : Map[String, Bool] = Map([])
@@ -43,7 +43,7 @@ fn bitmap_collect_tips(
           match pos_by_oid.get(hex) {
             Some(pack_pos) => {
               seen[hex] = true
-              tips.push({ id, pack_pos })
+              tips.push({ id, pack_pos, })
             }
             None => ()
           }
@@ -61,7 +61,7 @@ fn bitmap_collect_tips(
         match pos_by_oid.get(hex) {
           Some(pack_pos) => {
             seen[hex] = true
-            tips.push({ id, pack_pos })
+            tips.push({ id, pack_pos, })
           }
           None => ()
         }
@@ -86,20 +86,20 @@ async fn write_pack_bitmap(
     return
   }
   // Build OID → pack position map (position = sorted order in index)
-  let pos_by_oid : Map[String, Int] = Map([])
+  let pos_by_oid : Map[String, Int32] = Map([])
   for pack_pos, obj in idx_objects {
     pos_by_oid[obj.id.to_hex()] = pack_pos
   }
   // Determine object types
-  let type_by_pos : Array[Int] = Array::make(object_count, -1)
+  let type_by_pos : Array[Int32] = Array::make(object_count, -1)
   for pack_pos, obj in idx_objects {
     type_by_pos[pack_pos] = midx_object_type_code(obj.obj_type)
   }
   // Build type bitmaps
-  let commit_positions : Array[Int] = []
-  let tree_positions : Array[Int] = []
-  let blob_positions : Array[Int] = []
-  let tag_positions : Array[Int] = []
+  let commit_positions : Array[Int32] = []
+  let tree_positions : Array[Int32] = []
+  let blob_positions : Array[Int32] = []
+  let tag_positions : Array[Int32] = []
   for pack_pos in 0..<object_count {
     match type_by_pos[pack_pos] {
       1 => commit_positions.push(pack_pos)
@@ -115,7 +115,7 @@ async fn write_pack_bitmap(
     // Find any commit as fallback tip
     for pack_pos in 0..<object_count {
       if type_by_pos[pack_pos] == 1 {
-        bitmap_tips.push({ id: idx_objects[pack_pos].id, pack_pos })
+        bitmap_tips.push({ id: idx_objects[pack_pos].id, pack_pos, })
         break
       }
     }
@@ -125,14 +125,14 @@ async fn write_pack_bitmap(
   }
   bitmap_tips.sort_by(fn(a, b) { a.pack_pos - b.pack_pos })
   // Collect reachable objects for each tip
-  let reachable_positions_by_tip : Array[Array[Int]] = []
+  let reachable_positions_by_tip : Array[Array[Int32]] = []
   for tip in bitmap_tips {
     let reachable = @bitlib.collect_reachable_objects(db, fs, tip.id) catch {
       _ =>
         // If we can't walk the graph, skip bitmap writing
         return
     }
-    let positions : Array[Int] = []
+    let positions : Array[Int32] = []
     for obj in reachable {
       match pos_by_oid.get(obj.id.to_hex()) {
         Some(pack_pos) => positions.push(pack_pos)

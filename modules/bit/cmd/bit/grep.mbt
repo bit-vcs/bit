@@ -728,7 +728,7 @@ async fn handle_grep(args : Array[String]) -> Unit raise Error {
 ///|
 fn grep_limit_file_matches(
   matches : Array[@bitgrep.GrepFileMatch],
-  max_count : Int,
+  max_count : Int32,
 ) -> Array[@bitgrep.GrepFileMatch] {
   if max_count < 0 {
     return matches
@@ -808,7 +808,7 @@ fn grep_token_is_treeish(
 ///|
 fn grep_has_future_pathspec_separator(
   args : Array[String],
-  start : Int,
+  start : Int32,
 ) -> Bool {
   let mut i = start
   while i < args.length() {
@@ -917,7 +917,7 @@ fn grep_expr_expects_pattern(
 }
 
 ///|
-fn grep_parse_context_length(value : String) -> Int raise Error {
+fn grep_parse_context_length(value : String) -> Int32 raise Error {
   let parsed = @string.parse_int(value) catch {
     _ =>
       raise @bitcore.GitError::InvalidObject(
@@ -933,7 +933,7 @@ fn grep_parse_context_length(value : String) -> Int raise Error {
 }
 
 ///|
-fn grep_parse_max_count(value : String) -> Int raise Error {
+fn grep_parse_max_count(value : String) -> Int32 raise Error {
   @string.parse_int(value) catch {
     _ =>
       raise @bitcore.GitError::InvalidObject(
@@ -1125,7 +1125,7 @@ fn grep_colorize_line(
     return grep_color_wrap(line, line_color)
   }
   let ordered = spans.copy()
-  ordered.sort_by((a, b) => Int::compare(a.start_column, b.start_column))
+  ordered.sort_by((a, b) => Int32::compare(a.start_column, b.start_column))
   let out = StringBuilder()
   let mut cursor = 0
   for span in ordered {
@@ -1165,8 +1165,8 @@ fn grep_colorize_line(
 ///|
 fn grep_build_prefix(
   file_path : String,
-  line_number : Int,
-  column : Int,
+  line_number : Int32,
+  column : Int32,
   show_line_numbers : Bool,
   show_column : Bool,
   show_heading : Bool,
@@ -1202,8 +1202,8 @@ async fn grep_print_file_match_with_context(
   file_match : @bitgrep.GrepFileMatch,
   show_line_numbers : Bool,
   show_column : Bool,
-  before_context : Int,
-  after_context : Int,
+  before_context : Int32,
+  after_context : Int32,
   show_heading : Bool,
   show_function : Bool,
   expr : @bitgrep.GrepExpr,
@@ -1228,13 +1228,13 @@ async fn grep_print_file_match_with_context(
     git_dir,
     file_match.path,
   )
-  let matched_columns : Map[Int, Int] = Map([])
+  let matched_columns : Map[Int32, Int32] = Map([])
   for item in file_match.matches {
     if !matched_columns.contains(item.line_number) {
       matched_columns[item.line_number] = item.column
     }
   }
-  let ranges : Array[(Int, Int)] = []
+  let ranges : Array[(Int32, Int32)] = []
   for item in file_match.matches {
     let range_start = if item.line_number - before_context > 1 {
       item.line_number - before_context
@@ -1263,7 +1263,7 @@ async fn grep_print_file_match_with_context(
   for i in 0..<ranges.length() {
     let (range_start, range_end) = ranges[i]
     let function_line = if show_function {
-      let mut first_match_line : Int? = None
+      let mut first_match_line : Int32? = None
       for item in file_match.matches {
         if item.line_number >= range_start && item.line_number <= range_end {
           first_match_line = Some(item.line_number)
@@ -1363,7 +1363,7 @@ async fn grep_print_whole_function_match(
     git_dir,
     file_match.path,
   )
-  let printed_ranges : Array[(Int, Int)] = []
+  let printed_ranges : Array[(Int32, Int32)] = []
   for item in file_match.matches {
     let range = grep_compute_whole_function_range(
       lines,
@@ -1384,7 +1384,7 @@ async fn grep_print_whole_function_match(
       printed_ranges.push(range)
     }
   }
-  let matched_columns : Map[Int, Int] = Map([])
+  let matched_columns : Map[Int32, Int32] = Map([])
   for item in file_match.matches {
     if !matched_columns.contains(item.line_number) {
       matched_columns[item.line_number] = item.column
@@ -1460,10 +1460,10 @@ fn grep_resolve_function_context_spec(
 ///|
 fn grep_find_function_context_line(
   lines : Array[String],
-  range_start : Int,
-  match_line : Int,
+  range_start : Int32,
+  match_line : Int32,
   header_pattern : String?,
-) -> Int? {
+) -> Int32? {
   let mut line_number = match_line
   while line_number >= range_start {
     let line = lines[line_number - 1]
@@ -1507,9 +1507,9 @@ fn grep_is_default_function_context_line(line : String) -> Bool {
 ///|
 fn grep_compute_whole_function_range(
   lines : Array[String],
-  match_line : Int,
+  match_line : Int32,
   function_spec : GrepFunctionContextSpec,
-) -> (Int, Int) {
+) -> (Int32, Int32) {
   match
     grep_find_function_context_line(
       lines,
@@ -1556,9 +1556,9 @@ fn grep_compute_whole_function_range(
 ///|
 fn grep_find_next_function_context_line(
   lines : Array[String],
-  start_line : Int,
+  start_line : Int32,
   header_pattern : String?,
-) -> Int? {
+) -> Int32? {
   let mut line_number = start_line
   while line_number <= lines.length() {
     if grep_is_function_context_line(lines[line_number - 1], header_pattern) {
@@ -1570,7 +1570,10 @@ fn grep_find_next_function_context_line(
 }
 
 ///|
-fn grep_find_paragraph_start(lines : Array[String], line_number : Int) -> Int {
+fn grep_find_paragraph_start(
+  lines : Array[String],
+  line_number : Int32,
+) -> Int32 {
   let mut current = line_number
   while current > 1 {
     if trim_string(lines[current - 2]) == "" {
@@ -1582,7 +1585,7 @@ fn grep_find_paragraph_start(lines : Array[String], line_number : Int) -> Int {
 }
 
 ///|
-fn grep_find_paragraph_end(lines : Array[String], line_number : Int) -> Int {
+fn grep_find_paragraph_end(lines : Array[String], line_number : Int32) -> Int32 {
   let mut current = line_number
   while current < lines.length() && trim_string(lines[current]) != "" {
     current += 1
@@ -1593,9 +1596,9 @@ fn grep_find_paragraph_end(lines : Array[String], line_number : Int) -> Int {
 ///|
 fn grep_trim_blank_range_end(
   lines : Array[String],
-  end_line : Int,
-  minimum_line : Int,
-) -> Int {
+  end_line : Int32,
+  minimum_line : Int32,
+) -> Int32 {
   let mut current = end_line
   while current > minimum_line && trim_string(lines[current - 1]) == "" {
     current -= 1
@@ -1606,8 +1609,8 @@ fn grep_trim_blank_range_end(
 ///|
 fn grep_extend_header_to_leading_comments(
   lines : Array[String],
-  header_line : Int,
-) -> Int {
+  header_line : Int32,
+) -> Int32 {
   let mut current = header_line
   while current > 1 {
     let prev = trim_string(lines[current - 2])
@@ -1622,8 +1625,8 @@ fn grep_extend_header_to_leading_comments(
 ///|
 async fn grep_print_match_line(
   file_path : String,
-  line_number : Int,
-  column : Int,
+  line_number : Int32,
+  column : Int32,
   line : String,
   show_line_numbers : Bool,
   show_column : Bool,
@@ -1658,7 +1661,7 @@ async fn grep_print_match_line(
 ///|
 async fn grep_print_context_line(
   file_path : String,
-  line_number : Int,
+  line_number : Int32,
   line : String,
   show_line_numbers : Bool,
   show_heading : Bool,
@@ -1964,7 +1967,7 @@ fn grep_collect_recurse_submodule_matches(
   ignore_case : Bool,
   invert_match : Bool,
   word_regexp : Bool,
-  max_depth : Int,
+  max_depth : Int32,
   cached : Bool,
   search_untracked : Bool,
 ) -> Array[@bitgrep.GrepFileMatch] raise Error {

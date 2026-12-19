@@ -1,10 +1,11 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum GrepPatternType {
   Fixed
   Basic
   Extended
   Perl
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GrepPatternType with Eq::{not_equal, equal}
@@ -13,10 +14,11 @@ pub extend GrepPatternType with Eq::{not_equal, equal}
 pub extend GrepPatternType with Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct GrepMatchSpan {
-  start_column : Int
-  end_column : Int
-} derive(Eq, Debug)
+  start_column : Int32
+  end_column : Int32
+}
 
 ///|
 pub extend GrepMatchSpan with Eq::{not_equal, equal}
@@ -25,6 +27,7 @@ pub extend GrepMatchSpan with Eq::{not_equal, equal}
 pub extend GrepMatchSpan with Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GrepExprToken {
   Pattern(String)
   And
@@ -32,7 +35,7 @@ pub(all) enum GrepExprToken {
   Not
   LParen
   RParen
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GrepExprToken with Eq::{not_equal, equal}
@@ -41,12 +44,13 @@ pub extend GrepExprToken with Eq::{not_equal, equal}
 pub extend GrepExprToken with Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GrepExpr {
   Pattern(String)
   And(GrepExpr, GrepExpr)
   Or(GrepExpr, GrepExpr)
   Not(GrepExpr)
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GrepExpr with Eq::{not_equal, equal}
@@ -55,10 +59,11 @@ pub extend GrepExpr with Eq::{not_equal, equal}
 pub extend GrepExpr with Debug::{to_repr}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct GrepExprMatch {
   matched : Bool
   span : GrepMatchSpan?
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GrepExprMatch with Eq::{not_equal, equal}
@@ -255,7 +260,7 @@ pub fn grep_eval_expr(
   expr : GrepExpr,
   pattern_type : GrepPatternType,
   ignore_case : Bool,
-  word_regexp? : Bool = false,
+  word_regexp~ : Bool = false,
 ) -> GrepExprMatch {
   match expr {
     GrepExpr::Pattern(pattern) => {
@@ -266,7 +271,7 @@ pub fn grep_eval_expr(
         ignore_case,
         word_regexp~,
       )
-      { matched: span is Some(_), span }
+      { matched: span is Some(_), span, }
     }
     GrepExpr::And(lhs, rhs) => {
       let left = grep_eval_expr(
@@ -316,7 +321,7 @@ pub fn grep_eval_expr(
         ignore_case,
         word_regexp~,
       )
-      { matched: !result.matched, span: result.span }
+      { matched: !result.matched, span: result.span, }
     }
   }
 }
@@ -327,7 +332,7 @@ pub fn grep_collect_expr_match_spans(
   expr : GrepExpr,
   pattern_type : GrepPatternType,
   ignore_case : Bool,
-  word_regexp? : Bool = false,
+  word_regexp~ : Bool = false,
 ) -> Array[GrepMatchSpan] {
   match expr {
     GrepExpr::Pattern(pattern) =>
@@ -488,12 +493,12 @@ pub fn grep_patterns_first_match_span(
   patterns : Array[String],
   pattern_type : GrepPatternType,
   ignore_case : Bool,
-  word_regexp? : Bool = false,
+  word_regexp~ : Bool = false,
 ) -> GrepMatchSpan? {
   match grep_or_expr_from_patterns(patterns) {
     Some(expr) =>
       grep_eval_expr(message, expr, pattern_type, ignore_case, word_regexp~).span
-    None => Some({ start_column: 1, end_column: 1 })
+    None => Some({ start_column: 1, end_column: 1, })
   }
 }
 
@@ -503,10 +508,10 @@ pub fn grep_first_match_span(
   pattern : String,
   pattern_type : GrepPatternType,
   ignore_case : Bool,
-  word_regexp? : Bool = false,
+  word_regexp~ : Bool = false,
 ) -> GrepMatchSpan? {
   if pattern == "" {
-    return Some({ start_column: 1, end_column: 1 })
+    return Some({ start_column: 1, end_column: 1, })
   }
   let source = if ignore_case { message.to_lower() } else { message }
   let needle = if ignore_case { pattern.to_lower() } else { pattern }
@@ -563,7 +568,7 @@ fn grep_fixed_first_match_span(
         let start = offset + rel_idx
         let end_column = start + pattern_len
         if !word_regexp || grep_is_word_match(chars, start, end_column) {
-          return Some({ start_column: start + 1, end_column })
+          return Some({ start_column: start + 1, end_column, })
         }
         offset = start + 1
       }
@@ -590,7 +595,7 @@ fn grep_collect_fixed_match_spans(
         let start = offset + rel_idx
         let end_column = start + pattern_len
         if !word_regexp || grep_is_word_match(chars, start, end_column) {
-          spans.push({ start_column: start + 1, end_column })
+          spans.push({ start_column: start + 1, end_column, })
           offset = if end_column > start { end_column } else { start + 1 }
         } else {
           offset = start + 1
@@ -619,7 +624,7 @@ fn grep_regex_like_first_match_span(
       ) {
       Some(end_column) =>
         if !word_regexp || grep_is_word_match(text_chars, start, end_column) {
-          return Some({ start_column: start + 1, end_column })
+          return Some({ start_column: start + 1, end_column, })
         }
       None => ()
     }
@@ -646,7 +651,7 @@ fn grep_collect_regex_like_match_spans(
       ) {
       Some(end_column) =>
         if !word_regexp || grep_is_word_match(text_chars, start, end_column) {
-          spans.push({ start_column: start + 1, end_column })
+          spans.push({ start_column: start + 1, end_column, })
           start = if end_column > start { end_column } else { start + 1 }
         } else {
           start += 1
@@ -660,10 +665,10 @@ fn grep_collect_regex_like_match_spans(
 ///|
 fn grep_regex_like_match_end_at(
   text : Array[Char],
-  start : Int,
+  start : Int32,
   pattern : Array[Char],
   pattern_type : GrepPatternType,
-) -> Int? {
+) -> Int32? {
   let mut pi = 0
   if pattern.length() > 0 && pattern[0] == '^' {
     if start != 0 {
@@ -677,11 +682,11 @@ fn grep_regex_like_match_end_at(
 ///|
 fn grep_regex_like_match_here(
   text : Array[Char],
-  ti : Int,
+  ti : Int32,
   pattern : Array[Char],
-  pi : Int,
+  pi : Int32,
   pattern_type : GrepPatternType,
-) -> Int? {
+) -> Int32? {
   if pi >= pattern.length() {
     return Some(ti)
   }
@@ -764,8 +769,8 @@ fn grep_regex_like_match_here(
 ///|
 fn grep_regex_like_parse_atom(
   pattern : Array[Char],
-  pi : Int,
-) -> (GrepRegexAtom, Int) {
+  pi : Int32,
+) -> (GrepRegexAtom, Int32) {
   let pc = pattern[pi]
   if pc == '\\' {
     if pi + 1 < pattern.length() {
@@ -792,7 +797,7 @@ fn grep_regex_like_parse_atom(
 }
 
 ///|
-fn grep_regex_like_class_end(pattern : Array[Char], start : Int) -> Int? {
+fn grep_regex_like_class_end(pattern : Array[Char], start : Int32) -> Int32? {
   let mut idx = start
   while idx < pattern.length() {
     if pattern[idx] == ']' {
@@ -806,9 +811,9 @@ fn grep_regex_like_class_end(pattern : Array[Char], start : Int) -> Int? {
 ///|
 fn grep_regex_like_parse_quantifier(
   pattern : Array[Char],
-  pi : Int,
+  pi : Int32,
   pattern_type : GrepPatternType,
-) -> (Char?, Int) {
+) -> (Char?, Int32) {
   if pi >= pattern.length() {
     return (None, pi)
   }
@@ -841,8 +846,8 @@ fn grep_regex_like_atom_matches(atom : GrepRegexAtom, c : Char) -> Bool {
 ///|
 fn grep_parse_or_expr(
   tokens : Array[GrepExprToken],
-  start : Int,
-) -> (GrepExpr, Int) raise @bit.GitError {
+  start : Int32,
+) -> (GrepExpr, Int32) raise @bit.GitError {
   let (initial_expr, initial_next_index) = grep_parse_and_expr(tokens, start)
   let mut expr = initial_expr
   let mut next_index = initial_next_index
@@ -862,8 +867,8 @@ fn grep_parse_or_expr(
 ///|
 fn grep_parse_and_expr(
   tokens : Array[GrepExprToken],
-  start : Int,
-) -> (GrepExpr, Int) raise @bit.GitError {
+  start : Int32,
+) -> (GrepExpr, Int32) raise @bit.GitError {
   let (initial_expr, initial_next_index) = grep_parse_unary_expr(tokens, start)
   let mut expr = initial_expr
   let mut next_index = initial_next_index
@@ -883,8 +888,8 @@ fn grep_parse_and_expr(
 ///|
 fn grep_parse_unary_expr(
   tokens : Array[GrepExprToken],
-  start : Int,
-) -> (GrepExpr, Int) raise @bit.GitError {
+  start : Int32,
+) -> (GrepExpr, Int32) raise @bit.GitError {
   if start >= tokens.length() {
     raise @bit.GitError::InvalidObject("fatal: invalid grep pattern expression")
   }
@@ -972,8 +977,8 @@ fn grep_append_unique_spans(
 ///|
 fn grep_is_word_match(
   text : Array[Char],
-  start : Int,
-  end_column : Int,
+  start : Int32,
+  end_column : Int32,
 ) -> Bool {
   let before_is_word = if start <= 0 {
     false

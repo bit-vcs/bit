@@ -20,7 +20,7 @@ async fn handle_update_index(args : Array[String]) -> Unit raise Error {
   let mut replace = false
   let mut current_chmod : String? = None
   let mut show_index_version = false
-  let mut set_index_version : Int? = None
+  let mut set_index_version : Int32? = None
   let cacheinfo : Array[(String, String, String)] = []
   let chmod_updates : Array[(String, String)] = []
   let mut index_info = false
@@ -364,7 +364,7 @@ async fn handle_update_index(args : Array[String]) -> Unit raise Error {
 ///|
 fn parse_update_index_info_line(
   line : String,
-) -> (Int, @bitcore.ObjectId, String, Int)? {
+) -> (Int32, @bitcore.ObjectId, String, Int32)? {
   match line.find("\t") {
     None => None
     Some(tab_idx) => {
@@ -445,7 +445,7 @@ fn parse_update_index_cacheinfo(
   mode_str : String,
   sha : String,
   path : String,
-) -> (Int, @bitcore.ObjectId, String)? {
+) -> (Int32, @bitcore.ObjectId, String)? {
   match parse_octal_mode(mode_str) {
     None => None
     Some(mode) => {
@@ -467,7 +467,7 @@ fn parse_update_index_cacheinfo(
 }
 
 ///|
-fn parse_update_index_stage(value : String) -> Int? {
+fn parse_update_index_stage(value : String) -> Int32? {
   let parsed = @string.parse_int(value) catch { _ => return None }
   if parsed >= 0 && parsed <= 3 {
     Some(parsed)
@@ -492,7 +492,7 @@ fn is_update_index_object_type(value : String) -> Bool {
 }
 
 ///|
-fn parse_octal_mode(s : String) -> Int? {
+fn parse_octal_mode(s : String) -> Int32? {
   let mut mode = 0
   if s.length() == 0 {
     return None
@@ -573,7 +573,7 @@ fn dedupe_index_entries_by_path(
 }
 
 ///|
-fn update_index_repo_hash_size(fs : OsFs, git_dir : String) -> Int {
+fn update_index_repo_hash_size(fs : OsFs, git_dir : String) -> Int32 {
   @bitlib.repo_hash_algorithm(fs, git_dir).hash_size()
 }
 
@@ -703,7 +703,7 @@ async fn update_index_usage() -> Unit {
 }
 
 ///|
-fn parse_update_index_version(value : String) -> Int? {
+fn parse_update_index_version(value : String) -> Int32? {
   let parsed = @string.parse_int(value) catch { _ => return None }
   if parsed == 2 || parsed == 3 || parsed == 4 {
     Some(parsed)
@@ -713,7 +713,7 @@ fn parse_update_index_version(value : String) -> Int? {
 }
 
 ///|
-fn update_index_read_header_version(fs : OsFs, git_dir : String) -> Int {
+fn update_index_read_header_version(fs : OsFs, git_dir : String) -> Int32 {
   let index_path = git_dir + "/index"
   if !fs.is_file(index_path) {
     return 2
@@ -735,7 +735,7 @@ fn update_index_read_header_version(fs : OsFs, git_dir : String) -> Int {
 fn update_index_write_header_version(
   fs : OsFs,
   git_dir : String,
-  version : Int,
+  version : Int32,
 ) -> Unit raise Error {
   let index_path = git_dir + "/index"
   let hash_size = update_index_repo_hash_size(fs, git_dir)
@@ -846,12 +846,12 @@ async fn update_index_apply_chmod(
 }
 
 ///|
-fn update_index_is_regular_file_mode(mode : Int) -> Bool {
+fn update_index_is_regular_file_mode(mode : Int32) -> Bool {
   mode == 0o100644 || mode == 0o100755
 }
 
 ///|
-fn update_index_is_gitlink_mode(mode : Int) -> Bool {
+fn update_index_is_gitlink_mode(mode : Int32) -> Bool {
   mode == 0o160000
 }
 
@@ -884,7 +884,7 @@ fn update_index_entries_equal(
 }
 
 ///|
-fn update_index_read_index_mtime(git_dir : String) -> (Int, Int)? {
+fn update_index_read_index_mtime(git_dir : String) -> (Int32, Int32)? {
   match @bitio.lstat_entry_meta(git_dir + "/index") {
     Some(meta) =>
       match (meta.mtime_sec, meta.mtime_nsec) {
@@ -898,7 +898,7 @@ fn update_index_read_index_mtime(git_dir : String) -> (Int, Int)? {
 ///|
 fn update_index_entry_is_racy(
   entry : @bitlib.IndexEntry,
-  index_mtime : (Int, Int)?,
+  index_mtime : (Int32, Int32)?,
 ) -> Bool {
   match index_mtime {
     Some((sec, nsec)) =>
@@ -956,7 +956,7 @@ fn update_index_preserve_existing_symlink_modes(
   before : Array[@bitlib.IndexEntry],
   after : Array[@bitlib.IndexEntry],
 ) -> Array[@bitlib.IndexEntry] {
-  let previous_modes : Map[String, Int] = Map([])
+  let previous_modes : Map[String, Int32] = Map([])
   for entry in before {
     previous_modes[normalize_update_index_path(entry.path) catch {
       _ => entry.path

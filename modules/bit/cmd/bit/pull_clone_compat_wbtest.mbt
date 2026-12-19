@@ -1,11 +1,12 @@
 ///| git-compat regressions for `pull --ff-only` and `clone --branch`, run
+
 ///| against the built bit.exe (pull exits the process on refusal).
 
 ///|
 async fn pcc_wbtest_bit(
   cwd : String,
   args : Array[String],
-) -> (Int, String) raise Error {
+) -> (Int32, String) raise Error {
   let bit_exe = wbtest_resolve_bit_exe(wbtest_resolve_repo_root())
   let fs = OsFs::new()
   if !fs.is_file(bit_exe) {
@@ -30,7 +31,10 @@ async fn pcc_wbtest_bit(
 }
 
 ///|
-async fn pcc_wbtest_git_out(cwd : String, args : Array[String]) -> String raise Error {
+async fn pcc_wbtest_git_out(
+  cwd : String,
+  args : Array[String],
+) -> String raise Error {
   let result = @process.run(
     "git",
     args[:],
@@ -47,7 +51,9 @@ async fn pcc_wbtest_git_out(cwd : String, args : Array[String]) -> String raise 
 /// `<root>/seed` via real git.
 async fn pcc_wbtest_upstream(fs : OsFs, root : String) -> Unit raise Error {
   fs.mkdir_p(root)
-  add_test_run_git(root, ["init", "-q", "--bare", "--initial-branch=main", "up.git"])
+  add_test_run_git(root, [
+    "init", "-q", "--bare", "--initial-branch=main", "up.git",
+  ])
   add_test_run_git(root, ["clone", "-q", "up.git", "seed"])
   let seed = root + "/seed"
   add_test_run_git(seed, ["config", "user.name", "T"])
@@ -114,7 +120,8 @@ async test "pull --ff-only still fast-forwards" {
   cmd_bit_wbtest_env_lock.acquire()
   defer cmd_bit_wbtest_env_lock.release()
   let fs = OsFs::new()
-  let root = "/tmp/bit-test-pull-ff-only-ok-" + get_current_timestamp().to_string()
+  let root = "/tmp/bit-test-pull-ff-only-ok-" +
+    get_current_timestamp().to_string()
   cleanup_tree(fs, root)
   pcc_wbtest_upstream(fs, root)
   let (code, _) = pcc_wbtest_bit(root, ["clone", "-q", root + "/up.git", "c"])
@@ -144,7 +151,9 @@ async test "clone --branch checks out a tracking local branch" {
   pcc_wbtest_upstream(fs, root)
   for source in [root + "/up.git", "file://" + root + "/up.git"] {
     let dest = if source.has_prefix("file://") { "cf" } else { "cp" }
-    let (code, err) = pcc_wbtest_bit(root, ["clone", "-q", "--branch", "develop", source, dest])
+    let (code, err) = pcc_wbtest_bit(root, [
+      "clone", "-q", "--branch", "develop", source, dest,
+    ])
     if code != 0 {
       fail("clone \{source} failed: \{err}")
     }

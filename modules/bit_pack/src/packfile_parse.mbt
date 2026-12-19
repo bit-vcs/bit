@@ -11,10 +11,10 @@
 /// 2 GiB matches `git`'s effective ceiling on 32-bit size fields.
 /// If/when we expose this as `BIT_MAX_OBJECT_SIZE`, the const becomes
 /// the default.
-const MAX_PACK_OBJECT_SIZE : Int = 0x7fff_ffff
+const MAX_PACK_OBJECT_SIZE : Int32 = 0x7fff_ffff
 
 ///|
-fn check_pack_object_size(size : Int) -> Unit raise @bit.GitError {
+fn check_pack_object_size(size : Int32) -> Unit raise @bit.GitError {
   if size < 0 || size > MAX_PACK_OBJECT_SIZE {
     raise @bit.GitError::PackfileError(
       "Pack object size out of range: \{size} (max \{MAX_PACK_OBJECT_SIZE})",
@@ -34,10 +34,10 @@ fn check_pack_object_size(size : Int) -> Unit raise @bit.GitError {
 /// REF_DELTA cycles are caught by the iterative `progress` flag and
 /// leave entries unresolved — but the resolved-chain depth is the
 /// remaining bound.
-const MAX_DELTA_DEPTH : Int = 50
+const MAX_DELTA_DEPTH : Int32 = 50
 
 ///|
-fn check_delta_depth(depth : Int) -> Unit raise @bit.GitError {
+fn check_delta_depth(depth : Int32) -> Unit raise @bit.GitError {
   if depth > MAX_DELTA_DEPTH {
     raise @bit.GitError::PackfileError(
       "Delta chain too deep: \{depth} (max \{MAX_DELTA_DEPTH})",
@@ -46,7 +46,7 @@ fn check_delta_depth(depth : Int) -> Unit raise @bit.GitError {
 }
 
 ///|
-fn hash_algo_from_size(hash_size : Int) -> @bit.HashAlgorithm {
+fn hash_algo_from_size(hash_size : Int32) -> @bit.HashAlgorithm {
   if hash_size == 32 {
     @bit.HashAlgorithm::Sha256
   } else {
@@ -58,8 +58,8 @@ fn hash_algo_from_size(hash_size : Int) -> @bit.HashAlgorithm {
 /// Parse a packfile into objects.
 pub fn parse_packfile(
   data : Bytes,
-  verify_checksum? : Bool = true,
-  hash_size? : Int = 20,
+  verify_checksum~ : Bool = true,
+  hash_size~ : Int32 = 20,
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   parse_packfile_with_bases(data, [], verify_checksum~, hash_size~)
 }
@@ -68,8 +68,8 @@ pub fn parse_packfile(
 /// Compute the maximum delta chain length in a packfile
 pub fn max_delta_chain_length(
   data : Bytes,
-  hash_size? : Int = 20,
-) -> Int raise @bit.GitError {
+  hash_size~ : Int32 = 20,
+) -> Int32 raise @bit.GitError {
   if data.length() < 32 {
     raise @bit.GitError::PackfileError("Packfile too short")
   }
@@ -86,11 +86,11 @@ pub fn max_delta_chain_length(
   let mut offset = 12
   let objects : Array[@bit.PackObject] = []
   let resolved : Array[Bool] = []
-  let depths : Array[Int] = []
+  let depths : Array[Int32] = []
   let pending : Array[PendingDelta] = []
-  let by_offset : Map[Int, Int] = Map([])
+  let by_offset : Map[Int32, Int32] = Map([])
   let by_id : Map[@bit.ObjectId, @bit.PackObject] = Map([])
-  let by_id_depth : Map[@bit.ObjectId, Int] = Map([])
+  let by_id_depth : Map[@bit.ObjectId, Int32] = Map([])
   let mut max_depth = 0
   for _ in 0..<count {
     let obj_offset = offset
@@ -375,10 +375,10 @@ pub fn max_delta_chain_length(
 pub fn parse_packfile_with_bases(
   data : Bytes,
   bases : Array[@bit.PackObject],
-  verify_checksum? : Bool = true,
-  hash_size? : Int = 20,
+  verify_checksum~ : Bool = true,
+  hash_size~ : Int32 = 20,
 ) -> Array[@bit.PackObject] raise @bit.GitError {
-  let by_offset : Map[Int, Int] = Map([])
+  let by_offset : Map[Int32, Int32] = Map([])
   let by_id : Map[@bit.ObjectId, @bit.PackObject] = Map([])
   for obj in bases {
     let id = @bit.hash_object_content_with_algo(
@@ -403,8 +403,8 @@ pub fn parse_packfile_with_bases(
 pub fn parse_packfile_stream(
   data : Bytes,
   emit : (@bit.PackObject) -> Unit,
-  verify_checksum? : Bool = true,
-  hash_size? : Int = 20,
+  verify_checksum~ : Bool = true,
+  hash_size~ : Int32 = 20,
 ) -> Unit raise @bit.GitError {
   parse_packfile_stream_with_bases(data, [], emit, verify_checksum~, hash_size~)
 }
@@ -415,10 +415,10 @@ pub fn parse_packfile_stream_with_bases(
   data : Bytes,
   bases : Array[@bit.PackObject],
   emit : (@bit.PackObject) -> Unit,
-  verify_checksum? : Bool = true,
-  hash_size? : Int = 20,
+  verify_checksum~ : Bool = true,
+  hash_size~ : Int32 = 20,
 ) -> Unit raise @bit.GitError {
-  let by_offset : Map[Int, @bit.PackObject] = Map([])
+  let by_offset : Map[Int32, @bit.PackObject] = Map([])
   let by_id : Map[@bit.ObjectId, @bit.PackObject] = Map([])
   for obj in bases {
     let id = @bit.hash_object_content_with_algo(
@@ -463,20 +463,20 @@ fn insert_pack_object_by_id(
 
 ///|
 priv enum DeltaBaseRef {
-  Ofs(Int)
+  Ofs(Int32)
   Ref(@bit.ObjectId)
 }
 
 ///|
 priv struct PendingDelta {
-  index : Int
+  index : Int32
   base : DeltaBaseRef
   delta : Bytes
 }
 
 ///|
 priv struct PendingDeltaStream {
-  offset : Int
+  offset : Int32
   base : DeltaBaseRef
   delta : Bytes
 }
@@ -484,10 +484,10 @@ priv struct PendingDeltaStream {
 ///|
 fn parse_packfile_internal(
   data : Bytes,
-  by_offset : Map[Int, Int],
+  by_offset : Map[Int32, Int32],
   by_id : Map[@bit.ObjectId, @bit.PackObject],
-  verify_checksum? : Bool = true,
-  hash_size? : Int = 20,
+  verify_checksum~ : Bool = true,
+  hash_size~ : Int32 = 20,
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   if data.length() < 32 {
     raise @bit.GitError::PackfileError("Packfile too short")
@@ -760,11 +760,11 @@ fn parse_packfile_internal(
 ///|
 fn parse_packfile_stream_internal(
   data : Bytes,
-  by_offset : Map[Int, @bit.PackObject],
+  by_offset : Map[Int32, @bit.PackObject],
   by_id : Map[@bit.ObjectId, @bit.PackObject],
   emit : (@bit.PackObject) -> Unit,
-  verify_checksum? : Bool = true,
-  hash_size? : Int = 20,
+  verify_checksum~ : Bool = true,
+  hash_size~ : Int32 = 20,
 ) -> Unit raise @bit.GitError {
   if data.length() < 32 {
     raise @bit.GitError::PackfileError("Packfile too short")
@@ -785,8 +785,8 @@ fn parse_packfile_stream_internal(
   // depth tracking — see MAX_DELTA_DEPTH (parse_packfile_with_bases
   // does the same). Stream variant emits objects as they resolve, so
   // we keep depth side-tables keyed by offset and id.
-  let depth_by_offset : Map[Int, Int] = Map([])
-  let depth_by_id : Map[@bit.ObjectId, Int] = Map([])
+  let depth_by_offset : Map[Int32, Int32] = Map([])
+  let depth_by_id : Map[@bit.ObjectId, Int32] = Map([])
   for _ in 0..<count {
     let obj_offset = offset
     let (type_id, size, next_offset) = decode_type_and_size_at(data, offset)
@@ -1011,8 +1011,8 @@ fn parse_packfile_stream_internal(
 /// Decode packfile object header and return (type_id, size, next_offset).
 pub fn decode_type_and_size_at(
   data : Bytes,
-  start : Int,
-) -> (Int, Int, Int) raise @bit.GitError {
+  start : Int32,
+) -> (Int32, Int32, Int32) raise @bit.GitError {
   if start < 0 || start >= data.length() {
     raise @bit.GitError::PackfileError("Unexpected end of packfile header")
   }
@@ -1038,7 +1038,7 @@ pub fn decode_type_and_size_at(
 ///|
 /// Convert packfile type id to ObjectType.
 pub fn packfile_type_to_object_type(
-  type_id : Int,
+  type_id : Int32,
 ) -> @bit.ObjectType raise @bit.GitError {
   match type_id {
     1 => @bit.ObjectType::Commit
@@ -1055,8 +1055,8 @@ pub fn packfile_type_to_object_type(
 ///|
 pub fn read_ofs_delta_offset(
   data : Bytes,
-  start : Int,
-) -> (Int, Int) raise @bit.GitError {
+  start : Int32,
+) -> (Int32, Int32) raise @bit.GitError {
   if start >= data.length() {
     raise @bit.GitError::PackfileError("Unexpected end of packfile delta")
   }
@@ -1079,9 +1079,9 @@ pub fn read_ofs_delta_offset(
 ///|
 fn read_ref_delta_object_id(
   data : Bytes,
-  start : Int,
-  hash_size? : Int = 20,
-) -> (@bit.ObjectId, Int) raise @bit.GitError {
+  start : Int32,
+  hash_size~ : Int32 = 20,
+) -> (@bit.ObjectId, Int32) raise @bit.GitError {
   if start + hash_size > data.length() {
     raise @bit.GitError::PackfileError("Unexpected end of packfile delta")
   }
@@ -1095,9 +1095,9 @@ fn read_ref_delta_object_id(
 ///|
 pub fn read_ref_delta_id(
   data : Bytes,
-  start : Int,
-  hash_size? : Int = 20,
-) -> (String, Int) raise @bit.GitError {
+  start : Int32,
+  hash_size~ : Int32 = 20,
+) -> (String, Int32) raise @bit.GitError {
   if start + hash_size > data.length() {
     raise @bit.GitError::PackfileError("Unexpected end of packfile delta")
   }
@@ -1230,7 +1230,10 @@ pub fn apply_delta(base : Bytes, delta : Bytes) -> Bytes raise @bit.GitError {
 }
 
 ///|
-fn read_delta_size(data : Bytes, start : Int) -> (Int, Int) raise @bit.GitError {
+fn read_delta_size(
+  data : Bytes,
+  start : Int32,
+) -> (Int32, Int32) raise @bit.GitError {
   let mut offset = start
   let mut size = 0
   let mut shift = 0
@@ -1262,7 +1265,7 @@ fn read_delta_size(data : Bytes, start : Int) -> (Int, Int) raise @bit.GitError 
 }
 
 ///|
-fn read_u32_be(data : Bytes, start : Int) -> Int raise @bit.GitError {
+fn read_u32_be(data : Bytes, start : Int32) -> Int32 raise @bit.GitError {
   if start < 0 || start + 4 > data.length() {
     raise @bit.GitError::PackfileError("Unexpected end of packfile header")
   }
@@ -1275,8 +1278,8 @@ fn read_u32_be(data : Bytes, start : Int) -> Int raise @bit.GitError {
 ///|
 fn read_trailer_id(
   data : Bytes,
-  start : Int,
-  hash_size? : Int = 20,
+  start : Int32,
+  hash_size~ : Int32 = 20,
 ) -> @bit.ObjectId {
   let bytes : FixedArray[Byte] = FixedArray::make(hash_size, b'\x00')
   for i in 0..<hash_size {

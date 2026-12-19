@@ -23,9 +23,7 @@ import {
 } for "wbtest"
 
 options(
-  "allow-experimental-packages": [
-    "moonbitlang/core/async",
-  ],
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
   targets: {
     "sync_native.mbt": [ "native" ],
     "sync_native_wbtest.mbt": [ "native" ],

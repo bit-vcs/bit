@@ -23,9 +23,7 @@ import {
 warnings = "-29"
 
 options(
-  "allow-experimental-packages": [
-    "moonbitlang/core/async",
-  ],
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
   targets: {
     "bench_test.mbt": [ "native" ],
     "remote_test.mbt": [ "native" ],

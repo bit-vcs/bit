@@ -10,7 +10,7 @@ fn remote_uses_http_transport(remote : String) -> Bool {
 
 ///|
 fn ensure_process_transport_options(
-  depth : Int,
+  depth : Int32,
   filter : @protocol.FilterSpec,
 ) -> Unit {
   ignore(depth)
@@ -66,10 +66,10 @@ pub async fn fetch_pack_http_result(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> @protocol.FetchPackResult raise @bit.GitError {
   if remote_uses_http_transport(remote) {
     fetch_pack_with_http_result(
@@ -102,10 +102,10 @@ pub async fn fetch_pack_http(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes raise @bit.GitError {
   fetch_pack_http_result(
     remote,
@@ -123,10 +123,10 @@ pub async fn fetch_objects_http(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   if remote_uses_http_transport(remote) {
     fetch_objects_with_http(
@@ -158,8 +158,8 @@ pub async fn fetch_objects_http(
 pub async fn clone_http(
   remote : String,
   prefer_v2 : Bool,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
 ) -> (Array[(@bit.ObjectId, String)], Array[@bit.PackObject]) raise @bit.GitError {
   if remote_uses_http_transport(remote) {
     clone_with_http(
@@ -181,9 +181,9 @@ pub async fn clone_http_to_fs(
   fs : &@bit.FileSystem,
   root : String,
   rfs : &@bit.RepoFileSystem,
-  depth? : Int = 0,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  no_checkout? : Bool = false,
+  depth~ : Int32 = 0,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  no_checkout~ : Bool = false,
 ) -> Array[(@bit.ObjectId, String)] raise @bit.GitError {
   if remote_uses_http_transport(remote) {
     clone_to_fs_with_http(

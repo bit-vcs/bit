@@ -11,7 +11,11 @@ async fn restore_test_run_git(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   assert_eq(code, 0)
 }
 
@@ -28,7 +32,11 @@ async fn restore_test_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   assert_eq(code, 0)
   @utf8.decode(stdout) catch {
     _ => ""
@@ -39,7 +47,7 @@ async fn restore_test_git_stdout(
 async fn restore_test_git_stderr(
   root : String,
   args : Array[String],
-) -> (Int, String) raise Error {
+) -> (Int32, String) raise Error {
   let proc_result = @process.run(
     "git",
     args[:],
@@ -48,7 +56,11 @@ async fn restore_test_git_stderr(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, _, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, _, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let text = @utf8.decode(stderr) catch { _ => "" }
   (code, text)
 }
@@ -57,7 +69,7 @@ async fn restore_test_git_stderr(
 async fn restore_test_git_output(
   root : String,
   args : Array[String],
-) -> (Int, String, String) raise Error {
+) -> (Int32, String, String) raise Error {
   let proc_result = @process.run(
     "git",
     args[:],
@@ -66,7 +78,11 @@ async fn restore_test_git_output(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, stderr) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, stderr) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   let stdout_text = @utf8.decode(stdout) catch { _ => "" }
   let stderr_text = @utf8.decode(stderr) catch { _ => "" }
   (code, stdout_text, stderr_text)

@@ -1,6 +1,10 @@
 ///|
 /// Parse digits from a character array between start (inclusive) and end (exclusive).
-pub fn parse_date_digits(chars : Array[Char], start : Int, end : Int) -> Int {
+pub fn parse_date_digits(
+  chars : Array[Char],
+  start : Int32,
+  end : Int32,
+) -> Int32 {
   let mut result = 0
   for i in start..<end {
     if i < chars.length() {
@@ -15,7 +19,7 @@ pub fn parse_date_digits(chars : Array[Char], start : Int, end : Int) -> Int {
 
 ///|
 /// Calculate the number of days since the Unix epoch (1970-01-01).
-pub fn days_since_epoch(year : Int, month : Int, day : Int) -> Int {
+pub fn days_since_epoch(year : Int32, month : Int32, day : Int32) -> Int32 {
   let mut days = 0
   for y in 1970..<year {
     days += if date_is_leap_year(y) { 366 } else { 365 }
@@ -32,13 +36,13 @@ pub fn days_since_epoch(year : Int, month : Int, day : Int) -> Int {
 
 ///|
 /// Check if a year is a leap year.
-pub fn date_is_leap_year(year : Int) -> Bool {
+pub fn date_is_leap_year(year : Int32) -> Bool {
   (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
 }
 
 ///|
 /// Parse a leading integer from a string, stopping at the first non-digit.
-pub fn parse_int_from_string(s : String) -> Int {
+pub fn parse_int_from_string(s : String) -> Int32 {
   let mut result = 0
   let mut found = false
   for c in s {
@@ -58,7 +62,7 @@ pub fn parse_int_from_string(s : String) -> Int {
 
 ///|
 /// Convert a month name (e.g. "jan", "february") to its number (1-12).
-pub fn month_name_to_number(name : String) -> Int? {
+pub fn month_name_to_number(name : String) -> Int32? {
   let lower = name.to_lower()
   if lower == "jan" || lower == "january" {
     Some(1)

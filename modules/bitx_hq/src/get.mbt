@@ -8,7 +8,7 @@ pub fn hq_get(
   config : HqConfig,
   options : HqGetOptions,
   /// Execute shell command and return (exit_code, stdout, stderr)
-  exec : (String) -> (Int, String, String),
+  exec : (String) -> (Int32, String, String),
   /// Check if path exists
   path_exists : (String) -> Bool,
 ) -> HqGetResult {
@@ -50,7 +50,7 @@ pub fn hq_get(
 }
 
 ///|
-fn resolve_hq_clone_depth(options : HqGetOptions) -> Int {
+fn resolve_hq_clone_depth(options : HqGetOptions) -> Int32 {
   if options.depth > 0 {
     options.depth
   } else if options.shallow {
@@ -65,7 +65,7 @@ fn clone_normal(
   repo : RepoPath,
   local_path : String,
   options : HqGetOptions,
-  exec : (String) -> (Int, String, String),
+  exec : (String) -> (Int32, String, String),
 ) -> Result[Unit, String] {
   let url = repo.clone_url(ssh=options.ssh)
   let depth = resolve_hq_clone_depth(options)
@@ -96,7 +96,7 @@ fn clone_sparse(
   repo : RepoPath,
   local_path : String,
   options : HqGetOptions,
-  exec : (String) -> (Int, String, String),
+  exec : (String) -> (Int32, String, String),
 ) -> Result[Unit, String] {
   let url = repo.clone_url(ssh=options.ssh)
   let depth = resolve_hq_clone_depth(options)

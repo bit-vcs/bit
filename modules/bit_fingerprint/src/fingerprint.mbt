@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum FingerprintMode {
   Fast
   GitCompat
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FingerprintMode with Eq::{not_equal, equal}
@@ -81,7 +82,7 @@ fn collect_fast_hash_files(
 pub fn fast_directory_fingerprint(
   fs : &@bit.RepoFileSystem,
   root : String,
-  ignore_entries? : Array[String] = [".", "..", ".git", ".bit"],
+  ignore_entries~ : Array[String] = [".", "..", ".git", ".bit"],
 ) -> String {
   if !fs.is_dir(root) {
     return @bit.hash_blob_string("missing").to_hex()
@@ -194,7 +195,7 @@ fn split_first(path : String) -> (String, String?) {
 }
 
 ///|
-fn compare_strings_lexicographic(a : String, b : String) -> Int {
+fn compare_strings_lexicographic(a : String, b : String) -> Int32 {
   let a_len = a.length()
   let b_len = b.length()
   let min_len = if a_len < b_len { a_len } else { b_len }
@@ -217,7 +218,7 @@ fn compare_strings_lexicographic(a : String, b : String) -> Int {
 }
 
 ///|
-fn to_octal_string(value : Int) -> String {
+fn to_octal_string(value : Int32) -> String {
   if value == 0 {
     return "0"
   }
@@ -237,7 +238,7 @@ fn to_octal_string(value : Int) -> String {
 }
 
 ///|
-fn mode_to_string(mode : Int) -> String {
+fn mode_to_string(mode : Int32) -> String {
   if mode == 33188 {
     "100644"
   } else {
@@ -347,7 +348,7 @@ fn index_entries_after_add_all(
 pub fn bit_compat_directory_fingerprint(
   fs : &@bit.RepoFileSystem,
   root : String,
-  ignore_entries? : Array[String] = [".", "..", ".git", ".bit"],
+  ignore_entries~ : Array[String] = [".", "..", ".git", ".bit"],
 ) -> String {
   if !fs.is_dir(root) {
     return @bit.hash_blob_string("missing").to_hex()
@@ -361,7 +362,7 @@ pub fn directory_fingerprint(
   fs : &@bit.RepoFileSystem,
   root : String,
   mode : FingerprintMode,
-  ignore_entries? : Array[String] = [".", "..", ".git", ".bit"],
+  ignore_entries~ : Array[String] = [".", "..", ".git", ".bit"],
 ) -> String {
   match mode {
     FingerprintMode::Fast =>

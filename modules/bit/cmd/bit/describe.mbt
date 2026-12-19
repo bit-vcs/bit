@@ -71,7 +71,9 @@ async fn handle_describe(args : Array[String]) -> Unit raise Error {
     exclude_patterns,
   )
   if tags.length() == 0 && !always {
-    @stdio.stderr.write(@utf8.encode("fatal: No names found, cannot describe anything."))
+    @stdio.stderr.write(
+      @utf8.encode("fatal: No names found, cannot describe anything."),
+    )
     @sys.exit(128)
   }
   // Find closest tag using BFS
@@ -101,7 +103,9 @@ async fn handle_describe(args : Array[String]) -> Unit raise Error {
         print_line(short_sha + dirty_mark)
       } else {
         @stdio.stderr.write(
-          @utf8.encode("fatal: No tags can describe '\{tid.to_hex()}'.\nTry --always, or create a tag."),
+          @utf8.encode(
+            "fatal: No tags can describe '\{tid.to_hex()}'.\nTry --always, or create a tag.",
+          ),
         )
         @sys.exit(128)
       }
@@ -222,16 +226,16 @@ fn find_closest_tag(
   git_dir : String,
   target : @bitcore.ObjectId,
   tags : Map[String, @bitcore.ObjectId],
-) -> (String, Int, @bitcore.ObjectId)? raise Error {
+) -> (String, Int32, @bitcore.ObjectId)? raise Error {
   // BFS from target to find closest tag
   // Queue entries: (commit_id, distance)
   let db = @bitlib.ObjectDb::load(rfs, git_dir)
   let visited : Map[String, Bool] = Map([])
-  let queue : Array[(@bitcore.ObjectId, Int)] = [(target, 0)]
+  let queue : Array[(@bitcore.ObjectId, Int32)] = [(target, 0)]
   while queue.length() > 0 {
     // Dequeue from front (FIFO for BFS)
     let (current, distance) = queue[0]
-    let new_queue : Array[(@bitcore.ObjectId, Int)] = []
+    let new_queue : Array[(@bitcore.ObjectId, Int32)] = []
     for i in 1..<queue.length() {
       new_queue.push(queue[i])
     }
@@ -271,7 +275,7 @@ fn find_closest_tag(
 }
 
 ///|
-fn parse_int(s : String) -> Int {
+fn parse_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {

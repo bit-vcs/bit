@@ -7,7 +7,7 @@ pub struct Sha256State {
 
 ///|
 pub fn Sha256State::new() -> Sha256State {
-  { inner: @hash.Sha256State::new() }
+  { inner: @hash.Sha256State::new(), }
 }
 
 ///|
@@ -24,8 +24,8 @@ pub fn Sha256State::update(self : Sha256State, data : Bytes) -> Unit {
 pub fn Sha256State::update_slice(
   self : Sha256State,
   data : Bytes,
-  offset : Int,
-  len : Int,
+  offset : Int32,
+  len : Int32,
 ) -> Unit {
   self.inner.update_slice(data, offset, len)
 }
@@ -51,12 +51,12 @@ pub fn sha256(data : Bytes) -> ObjectId {
 }
 
 ///|
-pub fn sha256_prefix(data : Bytes, len : Int) -> ObjectId {
+pub fn sha256_prefix(data : Bytes, len : Int32) -> ObjectId {
   ObjectId::new(@hash.sha256_prefix_raw(data, len))
 }
 
 ///|
-pub fn sha256_array_prefix(data : Array[Byte], len : Int) -> ObjectId {
+pub fn sha256_array_prefix(data : Array[Byte], len : Int32) -> ObjectId {
   ObjectId::new(@hash.sha256_array_prefix_raw(data, len))
 }
 

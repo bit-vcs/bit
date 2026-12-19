@@ -23,7 +23,11 @@ test "prune: removes unreachable loose objects" {
   let fs = setup_repo_prune()
   fs.write_string("/repo/a.txt", "hello\n")
   @bit_lib.add_paths(fs, fs, "/repo", ["a.txt"])
-  ignore(@bit_lib.commit(fs, fs, "/repo", "msg\n", "Test <t@example.com>", 1700000000L))
+  ignore(
+    @bit_lib.commit(
+      fs, fs, "/repo", "msg\n", "Test <t@example.com>", 1700000000L,
+    ),
+  )
   let git_dir = "/repo/.git"
   let orphan = @bit_lib.write_loose_object(
     fs,

@@ -1,5 +1,6 @@
 ///|
 /// Clone target result
+#derive(Eq, Debug)
 pub(all) enum GitHubShorthand {
   /// Full repo clone: user/repo -> https://github.com/user/repo
   Repo(String, String?) // github_url, ref?
@@ -7,7 +8,7 @@ pub(all) enum GitHubShorthand {
   Subdir(String, String, String?) // github_url, subdir_path, ref?
   /// Single file fetch: raw URL, filename
   File(String, String) // raw_url, filename
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend GitHubShorthand with Eq::{not_equal, equal}

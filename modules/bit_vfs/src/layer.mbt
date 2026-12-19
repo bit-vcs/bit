@@ -6,7 +6,7 @@ pub fn Fs::add_layer(
   backing_fs : &@bit.RepoFileSystem,
   tree_id : @bit.ObjectId,
   name : String,
-  commit_id? : @bit.ObjectId? = None,
+  commit_id~ : @bit.ObjectId? = None,
 ) -> Unit raise @bit.GitError {
   let db = self.get_db(backing_fs)
   let obj = db.get(backing_fs, tree_id)
@@ -16,7 +16,7 @@ pub fn Fs::add_layer(
   if o.obj_type != @bit.ObjectType::Tree {
     raise @bit.GitError::InvalidObject("Not a tree: \{tree_id}")
   }
-  self.layers.insert(0, { tree_id, commit_id, name })
+  self.layers.insert(0, { tree_id, commit_id, name, })
   self.cache.clear()
 }
 

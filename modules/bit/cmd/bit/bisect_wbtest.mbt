@@ -11,7 +11,11 @@ async fn bisect_wbtest_git_stdout(
     stdout=Collect,
     stderr=Collect,
   )
-  let (code, stdout, _) = (proc_result.exit_code, proc_result.stdout_binary(), proc_result.stderr_binary())
+  let (code, stdout, _) = (
+    proc_result.exit_code,
+    proc_result.stdout_binary(),
+    proc_result.stderr_binary(),
+  )
   assert_eq(code, 0)
   let s = @utf8.decode(stdout) catch { _ => "" }
   if s.has_suffix("\n") {
@@ -154,7 +158,7 @@ async test "bisect: run with injectable command finds first bad" {
   async fn mock_run_command(
     cwd : String,
     _command : String,
-  ) -> Int raise Error {
+  ) -> Int32 raise Error {
     let content = decode_bytes(fs.read_file(cwd + "/file.txt"))
     tested.push(content)
     if content.contains("bug") {

@@ -119,15 +119,15 @@ pub async fn fetch_pack_with_http_result(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
     @bit.HttpResponse,
     Bytes,
   ) raise @bit.GitError,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> FetchPackResult raise @bit.GitError {
   let (refs, caps, version, _symrefs) = discover_upload_refs_with_http(
     remote, prefer_v2, http_get, http_post,
@@ -176,15 +176,15 @@ pub async fn fetch_pack_with_http(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
     @bit.HttpResponse,
     Bytes,
   ) raise @bit.GitError,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Bytes raise @bit.GitError {
   fetch_pack_with_http_result(
     remote,
@@ -204,15 +204,15 @@ pub async fn fetch_objects_with_http(
   remote : String,
   wants : Array[@bit.ObjectId],
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
     @bit.HttpResponse,
     Bytes,
   ) raise @bit.GitError,
-  haves? : Array[@bit.ObjectId] = [],
-  shallow? : Array[@bit.ObjectId] = [],
+  haves~ : Array[@bit.ObjectId] = [],
+  shallow~ : Array[@bit.ObjectId] = [],
 ) -> Array[@bit.PackObject] raise @bit.GitError {
   let pack = fetch_pack_with_http(
     remote,
@@ -232,7 +232,7 @@ pub async fn fetch_objects_with_http(
 pub async fn clone_with_http(
   remote : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
@@ -266,7 +266,7 @@ priv struct PreparedClone {
 async fn prepare_clone_with_http(
   remote : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   http_get : async (String, Map[String, String]) -> (@bit.HttpResponse, Bytes) raise @bit.GitError,
   http_post : async (String, Bytes, Map[String, String]) -> (
@@ -306,7 +306,7 @@ async fn prepare_clone_with_http(
 pub async fn clone_to_fs_with_http(
   remote : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   fs : &@bit.FileSystem,
   root : String,
@@ -316,7 +316,7 @@ pub async fn clone_to_fs_with_http(
     Bytes,
   ) raise @bit.GitError,
   rfs : &@bit.RepoFileSystem,
-  no_checkout? : Bool = false,
+  no_checkout~ : Bool = false,
 ) -> Array[(@bit.ObjectId, String)] raise @bit.GitError {
   let (refs, prepared) = prepare_clone_with_http(
     remote, prefer_v2, depth, filter, http_get, http_post,
@@ -329,7 +329,11 @@ pub async fn clone_to_fs_with_http(
   fs.mkdir_p(@bit.join_path(git_dir, "objects/pack"))
   @pack.write_packfile_with_index(fs, git_dir, prepared.pack, prepared.objects)
   @repo.apply_shallow_updates(
-    fs, rfs, git_dir, prepared.shallow, prepared.unshallow,
+    fs,
+    rfs,
+    git_dir,
+    prepared.shallow,
+    prepared.unshallow,
   )
   if filter.is_partial() {
     write_promisor_file(fs, git_dir, remote)
@@ -364,12 +368,12 @@ pub async fn[
 ] clone_to_async_fs_with_http(
   remote : String,
   prefer_v2 : Bool,
-  depth : Int,
+  depth : Int32,
   filter : FilterSpec,
   fs : FS,
   root : String,
   client : Client,
-  no_checkout? : Bool = false,
+  no_checkout~ : Bool = false,
 ) -> Array[(@bit.ObjectId, String)] raise @bit.GitError {
   let http_get = async fn(
     url : String,

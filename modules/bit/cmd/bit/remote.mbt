@@ -48,7 +48,7 @@ async fn fetch_raw_file(url : String, target : String) -> Unit raise Error {
 }
 
 ///|
-async fn die_remote(code : Int, msg : String) -> Unit {
+async fn die_remote(code : Int32, msg : String) -> Unit {
   eprint_line(msg)
   @sys.exit(code)
 }
@@ -85,7 +85,11 @@ fn emit_trace_region(
 
 ///|
 fn append_text_file(fs : OsFs, path : String, text : String) -> Unit {
-  let current = decode_bytes(fs.read_file(path) catch { _ => Default::default() })
+  let current = decode_bytes(
+    fs.read_file(path) catch {
+      _ => Default::default()
+    },
+  )
   fs.write_string(path, current + text) catch {
     _ => ()
   }
@@ -672,7 +676,7 @@ fn remote_add(
   fetch_specs : Array[String],
   mirror : Bool,
   tagopt : String?,
-  master_branch? : String? = None,
+  master_branch~ : String? = None,
 ) -> Unit raise @bitcore.GitError {
   let config_path = git_dir + "/config"
   if rfs.is_file(config_path + ".lock") {
@@ -1678,7 +1682,7 @@ fn upsert_packed_refs(
     }
   }
   for entry in refs {
-    entries.push({ refname: entry.0, oid: entry.1.to_hex(), peeled: None })
+    entries.push({ refname: entry.0, oid: entry.1.to_hex(), peeled: None, })
   }
   fs.write_string(packed_path, @bitrefs.serialize_packed_refs_entries(entries))
 }
@@ -1889,13 +1893,13 @@ async fn clone_local_repo(
   remote_url : String,
   bare : Bool,
   filter : @protocol.FilterSpec,
-  mirror? : Bool = false,
-  no_checkout? : Bool = false,
-  separate_git_dir? : String? = None,
-  remote_name? : String = "origin",
-  reference_alternates? : Array[String] = [],
-  ref_format? : String = "files",
-  template_dir? : String? = None,
+  mirror~ : Bool = false,
+  no_checkout~ : Bool = false,
+  separate_git_dir~ : String? = None,
+  remote_name~ : String = "origin",
+  reference_alternates~ : Array[String] = [],
+  ref_format~ : String = "files",
+  template_dir~ : String? = None,
 ) -> Unit raise Error {
   guard @bitlib.detect_git_dir(fs, src_path) is Some((src_git_dir, _)) else {
     raise @bitcore.GitError::InvalidObject("Not a git repository: \{src_path}")
@@ -2051,10 +2055,10 @@ fn init_clone_destination(
   dest_path : String,
   default_branch : String,
   bare : Bool,
-  separate_git_dir? : String? = None,
-  ref_format? : String = "files",
-  object_format? : String = "sha1",
-  template_dir? : String? = None,
+  separate_git_dir~ : String? = None,
+  ref_format~ : String = "files",
+  object_format~ : String = "sha1",
+  template_dir~ : String? = None,
 ) -> String raise Error {
   if bare {
     @bitlib.init_repo_with_options_with_repo_fs(fs, fs, dest_path, {
@@ -2222,11 +2226,11 @@ async fn clone_local_bundle(
   dest_path : String,
   remote_url : String,
   bare : Bool,
-  no_checkout? : Bool = false,
-  separate_git_dir? : String? = None,
-  remote_name? : String = "origin",
-  ref_format? : String = "files",
-  template_dir? : String? = None,
+  no_checkout~ : Bool = false,
+  separate_git_dir~ : String? = None,
+  remote_name~ : String = "origin",
+  ref_format~ : String = "files",
+  template_dir~ : String? = None,
 ) -> Unit raise Error {
   let (_header, _prereqs, refs, pack_data) = parse_bundle_file(fs, bundle_path)
   let (head_id, default_branch, detached_head) = resolve_bundle_head(refs)
@@ -2409,7 +2413,7 @@ fn parse_fetch_refspecs_with_force(
       spec = String::unsafe_substring(spec, start=1, end=spec.length())
     }
     let (src, dst) = @bitlib.parse_refspec_pair(spec)
-    out.push(({ negative, src, dst }, force))
+    out.push(({ negative, src, dst, }, force))
   }
   out
 }
@@ -2673,8 +2677,8 @@ async fn fetch_local_repo(
   remote_name : String,
   remote_url : String,
   explicit_refspecs : Array[String],
-  update_head_ok? : Bool = false,
-  quiet? : Bool = false,
+  update_head_ok~ : Bool = false,
+  quiet~ : Bool = false,
 ) -> Unit raise Error {
   guard @bitlib.detect_git_dir(fs, src_path) is Some((src_git_dir, _)) else {
     raise @bitcore.GitError::InvalidObject("Not a git repository: \{src_path}")
@@ -3098,12 +3102,12 @@ async fn fetch_from_remote(
   remote_name : String,
   remote_url : String,
   explicit_refspecs : Array[String],
-  update_head_ok? : Bool = false,
-  filter? : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
-  depth? : Int = 0,
-  unshallow? : Bool = false,
-  force_transport? : Bool = false,
-  quiet? : Bool = false,
+  update_head_ok~ : Bool = false,
+  filter~ : @protocol.FilterSpec = @protocol.FilterSpec::NoFilter,
+  depth~ : Int32 = 0,
+  unshallow~ : Bool = false,
+  force_transport~ : Bool = false,
+  quiet~ : Bool = false,
 ) -> Unit raise Error {
   let local_root = match @env.get_env_var("GIT_SHIM_CWD") {
     Some(dir) => dir
@@ -3297,9 +3301,11 @@ async fn fetch_transport_configured_refs(
     guard refname.has_prefix("refs/") && !refname.has_suffix("^{}") else {
       continue
     }
-    let excluded = specs.iter().any(e => {
-      e.0.negative && @bitlib.refspec_capture(e.0.src, refname) is Some(_)
-    })
+    let excluded = specs
+      .iter()
+      .any(e => {
+        e.0.negative && @bitlib.refspec_capture(e.0.src, refname) is Some(_)
+      })
     if excluded {
       continue
     }
@@ -3865,7 +3871,7 @@ async fn remote_show(
     }
     let push_specs = @bitlib.parse_push_refspecs(rc.push)
     if push_specs.length() == 0 {
-      push_specs.push({ force: false, src: "", dst: "" })
+      push_specs.push({ force: false, src: "", dst: "", })
     }
     let push_lines : Array[(String, String, String, String?)] = []
     let local_db = @bitlib.ObjectDb::load(fs, git_dir)

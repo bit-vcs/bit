@@ -504,8 +504,8 @@ async fn resolve_fetch_remote_via_relay(
 
 ///|
 fn find_submodule_replaced_with_non_submodule(
-  from_modes : Map[String, Int],
-  to_modes : Map[String, Int],
+  from_modes : Map[String, Int32],
+  to_modes : Map[String, Int32],
 ) -> String? {
   for path, mode in from_modes {
     if mode != 0o160000 {
@@ -532,9 +532,9 @@ fn collect_commit_tree_modes(
   db : @bitlib.ObjectDb,
   fs : &@bitcore.RepoFileSystem,
   commit_id : @bitcore.ObjectId,
-) -> Map[String, Int] raise @bitcore.GitError {
+) -> Map[String, Int32] raise @bitcore.GitError {
   let files = @bitlib.collect_tree_files_from_commit(db, fs, commit_id)
-  let modes : Map[String, Int] = Map([])
+  let modes : Map[String, Int32] = Map([])
   for path, entry in files {
     modes[path] = entry.mode
   }
@@ -551,13 +551,13 @@ async fn delegate_fetch_to_real_git(args : Array[String]) -> Unit raise Error {
     argv.push(arg)
   }
   let code = @process.run(
-    resolve_real_git_for_dispatch(),
-    argv,
-    inherit_env=true,
-    stdin=Stdin,
-    stdout=Stdout,
-    stderr=Stderr,
-  ).exit_code
+      resolve_real_git_for_dispatch(),
+      argv,
+      inherit_env=true,
+      stdin=Stdin,
+      stdout=Stdout,
+      stderr=Stderr,
+    ).exit_code
   @sys.exit(code)
 }
 
